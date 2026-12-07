@@ -21,12 +21,14 @@ import { AppPengajuan } from './pages/AppPengajuan.jsx'
 import { AppProfil } from './pages/AppProfil.jsx'
 import { AppPayslip } from './pages/AppPayslip.jsx'
 import { Onboarding } from './Onboarding.jsx'
+import { TABS, PAGE_TITLE } from './menu.js'
 import LOGO from '../assets/logo-wordmark.png'
 
-const TABS = [['beranda', 'Beranda', 'home'], ['riwayat', 'Riwayat', 'clock'], ['pengajuan', 'Pengajuan', 'doc'], ['payslip', 'Payslip', 'wallet'], ['profil', 'Profil', 'user']]
-const TAB_OF = { cuti: 'pengajuan', lembur: 'pengajuan', reimbursement: 'pengajuan', absensi: 'riwayat', rekap: 'riwayat' }
+// Halaman yang dibuka dari grid Beranda menyorot tab Beranda; urusan pribadi menyorot tab Profil
+const TAB_OF = { kontrak: 'profil', biodata: 'profil', akun: 'profil', rekap: 'profil', lowongan: 'profil', jadwal: 'profil', pretest: 'profil' }
 const LABEL = { beranda: 'Beranda', riwayat: 'Riwayat absen', pengajuan: 'Pengajuan', payslip: 'Payslip', profil: 'Profil', absensi: 'Absensi', rekap: 'Rekap Saya', kontrak: 'Kontrak', biodata: 'Biodata & Berkas', inventaris: 'Inventaris', resign: 'Resign', inbox: 'Inbox', event: 'Event', karyawan: 'Rekan kerja', feedback: 'Feedback', review: 'Reviews & More', akun: 'Akun & keamanan', lowongan: 'Lowongan & Tawaran', jadwal: 'Jadwal Wawancara', pretest: 'Pre-test' }
 const OWN = { beranda: AppBeranda, riwayat: AppRiwayat, pengajuan: AppPengajuan, profil: AppProfil, payslip: AppPayslip }
+const IS_TAB = (k) => TABS.some(([t]) => t === k)
 
 function SyncPill({ go }) {
   const { online } = useNet(); const ob = useOutbox().filter((r) => r.emp === ME && r.status !== 'sent')
@@ -47,10 +49,10 @@ export default function AppShell({ page, sub }) {
   // akses mengikuti fase kontrak & Akses Talent (menu karier tersembunyi → halaman penjelas)
   const hidden = !OWN[key] && key !== 'absensi' && menuState(st, ME, key) === 'sembunyi' && !KARIER.some(([k]) => k === key)
   const Page = OWN[key] || (!hidden && PAGES[key])
-  const tab = OWN[key] && TABS.some(([k]) => k === key) ? key : TAB_OF[key] || 'profil'
-  const isRoot = TABS.some(([k]) => k === key) && (!sub || key === 'pengajuan')
+  const tab = IS_TAB(key) ? key : TAB_OF[key] || 'beranda'
+  const isRoot = IS_TAB(key) && !sub
   // rute lama → tab aplikasi (mis. setelah submit form cuti kembali ke Pengajuan › Cuti)
-  const ALIAS = { cuti: 'pengajuan/cuti', lembur: 'pengajuan/lembur', reimbursement: 'pengajuan/reimbursement', absensi: 'riwayat' }
+  const ALIAS = { absensi: 'riwayat', pengajuan: 'cuti', 'pengajuan/cuti': 'cuti', 'pengajuan/lembur': 'lembur', 'pengajuan/reimbursement': 'reimbursement' }
   const go = (k) => nav(`/app/talent/${ALIAS[k] || k}`)
   const title = useAppTitle()
   const unread = st.inbox.filter((n) => n.to === 'talent' && (!n.emp || n.emp === ME) && !n.read).length
@@ -84,9 +86,9 @@ export default function AppShell({ page, sub }) {
       <header className="app-bar">
         {isRoot ? (key === 'beranda' ? <span className="app-bar-l"><img src={LOGO} alt="Kirana" className="app-logo" /></span> : <span className="app-bar-sp" />)
           : <button type="button" className="app-back" onClick={back} aria-label="Kembali"><Icon name="back" size={22} /></button>}
-        <h1 className="app-title">{key === 'beranda' && !sub ? '' : (title || LABEL[key])}</h1>
+        <h1 className="app-title">{key === 'beranda' && !sub ? '' : ((!sub && PAGE_TITLE[key]) || title || LABEL[key])}</h1>
         <SyncPill go={go} />
-        <button type="button" className="app-bell" aria-label={`Notifikasi${unread ? `, ${unread} belum dibaca` : ''}`} onClick={() => go('inbox')}><Icon name="bell" size={22} />{unread > 0 && <span className="app-badge">{unread > 9 ? '9+' : unread}</span>}</button>
+        {key === 'beranda' && <button type="button" className="app-bell" aria-label={`Notifikasi${unread ? `, ${unread} belum dibaca` : ''}`} onClick={() => go('inbox')}><Icon name="bell" size={22} />{unread > 0 && <span className="app-badge">{unread > 9 ? '9+' : unread}</span>}</button>}
       </header>
       <main ref={main} className={`app-main page-${key}`} onTouchStart={onStart} onTouchMove={onMove} onTouchEnd={onEnd}>
         <div className="app-pull" style={{ height: pull }} aria-hidden={!pull}>{pull > 0 && <span className={pull >= 60 ? 'ready' : ''}><Icon name="refresh" size={18} />{pull >= 60 ? 'Lepas untuk menyegarkan' : 'Tarik untuk menyegarkan'}</span>}</div>
@@ -98,9 +100,9 @@ export default function AppShell({ page, sub }) {
       </main>
       <nav className="app-tabs" aria-label="Navigasi utama">
         {TABS.map(([k, l, ic]) => {
-          const badge = k === 'pengajuan' ? [...st.leaves, ...st.overtimes, ...st.reimbursements].filter((x) => x.emp === ME && x.status === 'Waiting').length : 0
+          const badge = k === 'inbox' ? unread : 0
           return <button key={k} type="button" className={tab === k ? 'on' : ''} aria-current={tab === k ? 'page' : undefined} onClick={() => { haptic.tap(); go(k) }}>
-            <span className="app-tab-ic"><Icon name={ic} size={22} />{badge > 0 && <span className="app-dot" aria-label={`${badge} menunggu`} />}</span><span>{l}</span></button>
+            <span className="app-tab-ic"><Icon name={ic} size={22} />{badge > 0 && <span className="app-tab-badge" aria-label={`${badge} belum dibaca`}>{badge > 9 ? '9+' : badge}</span>}</span><span>{l}</span></button>
         })}
       </nav>
       {!prefs.onboarded && me.id && <Onboarding me={me} onDone={() => go('beranda')} />}

@@ -6,6 +6,9 @@ import React, { useMemo, useState } from 'react'
 import { useStore, api } from '../services/store.js'
 import { rupiah, calcRow } from '../services/payroll.js'
 import { Btn, Card, Badge, Stat, Table, Tabs, Modal, Field, Toggle, useToast, Avatar, PageHead, Note, Icon, Empty } from '../components/ui.jsx'
+import { AppStats } from '../../app/AppStats.jsx'
+import { LeaveCal } from '../../app/LeaveCal.jsx'
+import { leaveDates } from '../../services/attendance.js'
 import { aktifCuti, useLookup, fmtDate, ApprovalLine, TalentBio, bioOf } from './shared.jsx'
 import { copyText } from '../lib/clipboard.js'
 import { DISCLAIMER } from '../data/disclaimer.js'
@@ -105,26 +108,29 @@ function RequestForm({ page, go, title, col, modul, form, validate }) {
   )
 }
 
-const days = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5) + 1
+// Hari cuti = hari kerja saja: akhir pekan & libur nasional di dalam rentang tidak ikut dihitung
 export function CutiT({ sub, go }) {
-  const s = useStore()
+  const s = useStore(); const bid = s.employees.find((e) => e.id === ME)?.branch || 'b1'
+  const days = (a, b, st = s) => (a && b ? leaveDates(st, { dari: a, sampai: b }, bid).length : 0)
   const usedOf = (n) => s.leaves.filter((l) => l.emp === ME && l.jenis === n && l.status !== 'Rejected').reduce((a, b) => a + b.hari, 0)
   return <RequestPage art="libur" page="cuti" sub={sub} go={go} title="Cuti" desc="Kalender di form menandai libur nasional & blackout dates." col="leaves" modul="Cuti"
-    summary={<div className="stats">{aktifCuti(s, ME).map((lt) => <Stat key={lt.name} label={lt.name} value={`${lt.kuota - usedOf(lt.name)}/${lt.kuota}`} hint="sisa hari" />)}</div>}
+    summary={APP_UI ? <AppStats icon="timeoff" items={aktifCuti(s, ME).map((lt) => ({ label: lt.name, value: `${lt.kuota - usedOf(lt.name)}/${lt.kuota}`, hint: 'sisa hari' }))} />
+      : <div className="stats">{aktifCuti(s, ME).map((lt) => <Stat key={lt.name} label={lt.name} value={`${lt.kuota - usedOf(lt.name)}/${lt.kuota}`} hint="sisa hari" />)}</div>}
     cols={[{ h: 'Jenis', k: 'jenis' }, { h: 'Tanggal', r: (r) => fmtDate(r.dari) + (r.sampai !== r.dari ? ' – ' + fmtDate(r.sampai) : '') }, { h: 'Hari', k: 'hari' }, { h: 'Alasan', k: 'alasan' }]}
-    form={{ init: { jenis: aktifCuti(s, ME)[0]?.name || 'Cuti Tahunan', dari: '', sampai: '', alasan: '' }, map: (f) => ({ jenis: f.jenis, dari: f.dari, sampai: f.sampai, hari: days(f.dari, f.sampai), alasan: f.alasan }),
+    form={{ init: { jenis: aktifCuti(s, ME)[0]?.name || 'Cuti Tahunan', dari: '', sampai: '', alasan: '' }, map: (f) => ({ jenis: f.jenis, dari: f.dari, sampai: f.sampai || f.dari, hari: days(f.dari, f.sampai || f.dari), alasan: f.alasan }),
       render: (f, setF, st) => <>
         <Field label="Jenis cuti"><select value={f.jenis} onChange={(e) => setF({ ...f, jenis: e.target.value })}>{aktifCuti(st, ME).map((l) => <option key={l.name}>{l.name}</option>)}</select></Field>
-        <div className="form two"><Field label="Dari"><input type="date" value={f.dari} onChange={(e) => setF({ ...f, dari: e.target.value, sampai: f.sampai || e.target.value })} /></Field><Field label="Sampai" hint={f.dari && f.sampai >= f.dari ? `${days(f.dari, f.sampai)} hari` : undefined}><input type="date" min={f.dari} value={f.sampai} onChange={(e) => setF({ ...f, sampai: e.target.value })} /></Field></div>
+        {APP_UI ? <Field label="Tanggal cuti" hint="Ketuk tanggal mulai, lalu tanggal selesai."><LeaveCal s={st} bid={bid} dari={f.dari} sampai={f.sampai} onChange={(r) => setF({ ...f, ...r })} /></Field>
+        : <div className="form two"><Field label="Dari"><input type="date" value={f.dari} onChange={(e) => setF({ ...f, dari: e.target.value, sampai: f.sampai || e.target.value })} /></Field><Field label="Sampai" hint={f.dari && f.sampai >= f.dari ? `${days(f.dari, f.sampai, st)} hari kerja` : undefined}><input type="date" min={f.dari} value={f.sampai} onChange={(e) => setF({ ...f, sampai: e.target.value })} /></Field></div>}
         <Field label="Alasan"><textarea rows={3} value={f.alasan} onChange={(e) => setF({ ...f, alasan: e.target.value })} placeholder="Contoh: acara keluarga di luar kota" /></Field>
         <Field label="Lampiran (opsional)"><input type="file" /></Field></>,
-      aside: (f, st) => <Card title="Hari libur & blackout"><ul className="hol-list">{[...st.holidays.map((h) => ({ t: fmtDate(h.tanggal), n: h.nama, k: 'Libur' })), ...st.blackout.map((b) => ({ t: fmtDate(b.dari) + (b.sampai !== b.dari ? ' – ' + fmtDate(b.sampai) : ''), n: b.nama, k: 'Blackout' }))].map((h) => <li key={h.t + h.n}><Badge t={h.k === 'Libur' ? 'bad' : 'neutral'}>{h.k}</Badge><span><b>{h.t}</b>{h.n}</span></li>)}</ul></Card> }}
+      aside: (f, st) => APP_UI ? null : <Card title="Hari libur & blackout"><ul className="hol-list">{[...st.holidays.map((h) => ({ t: fmtDate(h.tanggal), n: h.nama, k: 'Libur' })), ...st.blackout.map((b) => ({ t: fmtDate(b.dari) + (b.sampai !== b.dari ? ' – ' + fmtDate(b.sampai) : ''), n: b.nama, k: 'Blackout' }))].map((h) => <li key={h.t + h.n}><Badge t={h.k === 'Libur' ? 'bad' : 'neutral'}>{h.k}</Badge><span><b>{h.t}</b>{h.n}</span></li>)}</ul></Card> }}
     validate={(f, st) => {
       if (!f.dari || !f.sampai) return 'Pilih tanggal mulai dan selesai.'
       if (f.sampai < f.dari) return 'Tanggal selesai tidak boleh sebelum tanggal mulai.'
       if (st.blackout.some((b) => !(f.sampai < b.dari || f.dari > b.sampai))) return 'Tanggal yang kamu pilih masuk periode blackout days perusahaan. Pilih tanggal lain ya.'
-      if (st.holidays.some((h) => h.tanggal >= f.dari && h.tanggal <= f.sampai)) return 'Ada hari libur nasional di rentang itu, jadi tidak perlu ambil cuti di hari libur.'
-      const lt = aktifCuti(st, ME).find((l) => l.name === f.jenis); if (usedOf(f.jenis) + days(f.dari, f.sampai) > lt.kuota) return 'Kuota cutimu tidak cukup untuk rentang tanggal ini.'
+      if (!days(f.dari, f.sampai, st)) return 'Semua tanggal yang kamu pilih jatuh di hari libur, jadi tidak perlu mengambil cuti.'
+      const lt = aktifCuti(st, ME).find((l) => l.name === f.jenis); if (usedOf(f.jenis) + days(f.dari, f.sampai, st) > lt.kuota) return 'Kuota cutimu tidak cukup untuk rentang tanggal ini.'
       if (f.sampai > st.employees.find((e) => e.id === ME).end) return 'Cuti tidak boleh melewati tanggal akhir kontrak.'
       return ''
     }} />
@@ -134,7 +140,7 @@ export function LemburT({ sub, go }) {
   const total = s.overtimes.filter((o) => o.emp === ME && o.status === 'Approved').reduce((a, b) => a + b.durasi, 0)
   const dur = (f) => Math.max(0, (Number(f.selesai.slice(0, 2)) * 60 + Number(f.selesai.slice(3)) - Number(f.mulai.slice(0, 2)) * 60 - Number(f.mulai.slice(3))) / 60)
   return <RequestPage art="kerja" page="lembur" sub={sub} go={go} title="Lembur" desc="Lembur yang disetujui otomatis masuk remunerasi bulan berjalan." col="overtimes" modul="Lembur"
-    summary={<div className="stats"><Stat icon="star" label="Lembur bulan ini" value={total + ' jam'} /></div>}
+    summary={APP_UI ? <AppStats icon="overtime" items={[{ label: 'Lembur disetujui', value: total + ' jam', hint: 'bulan ini' }]} /> : <div className="stats"><Stat icon="star" label="Lembur bulan ini" value={total + ' jam'} /></div>}
     cols={[{ h: 'Kegiatan', k: 'judul' }, { h: 'Tanggal', r: (r) => fmtDate(r.tanggal) }, { h: 'Jam', k: 'jam' }, { h: 'Durasi', r: (r) => r.durasi + ' jam' }, { h: 'Tipe', k: 'tipe' }]}
     form={{ init: { tipe: s.overtimeTypes[0]?.name || '', tanggal: today(), mulai: '18:00', selesai: '21:00', judul: '' }, map: (f) => ({ tipe: f.tipe, tanggal: f.tanggal, jam: f.mulai + '–' + f.selesai, durasi: dur(f), judul: f.judul || 'Lembur' }),
       render: (f, setF, st) => <>
@@ -150,7 +156,8 @@ export function ReimburseT({ sub, go }) {
   const s = useStore()
   const used = (n) => s.reimbursements.filter((r) => r.emp === ME && r.jenis === n && r.status !== 'Rejected').reduce((a, b) => a + b.nominal, 0)
   return <RequestPage art="benefit" page="reimbursement" sub={sub} go={go} title="Reimbursement" desc="Limit per tahun. Dibayar bersama gaji setelah disetujui." col="reimbursements" modul="Reimbursement"
-    summary={<div className="stats">{s.reimburseTypes.map((r) => <Stat key={r.name} label={r.name} value={rupiah(r.limit - used(r.name))} hint={'sisa dari ' + rupiah(r.limit)} />)}</div>}
+    summary={APP_UI ? <AppStats icon="reimbursement" fit items={s.reimburseTypes.map((r) => ({ label: r.name, value: rupiah(r.limit - used(r.name)), hint: 'sisa dari ' + rupiah(r.limit) }))} />
+      : <div className="stats">{s.reimburseTypes.map((r) => <Stat key={r.name} label={r.name} value={rupiah(r.limit - used(r.name))} hint={'sisa dari ' + rupiah(r.limit)} />)}</div>}
     cols={[{ h: 'Jenis', k: 'jenis' }, { h: 'Judul', k: 'judul' }, { h: 'Tanggal', r: (r) => fmtDate(r.tanggal) }, { h: 'Nominal', r: (r) => rupiah(r.nominal) }]}
     form={{ init: { jenis: s.reimburseTypes[0]?.name || '', judul: '', tanggal: today(), nominal: '' }, map: (f) => ({ jenis: f.jenis, judul: f.judul || f.jenis, tanggal: f.tanggal, nominal: Number(f.nominal) }),
       render: (f, setF, st) => <>
@@ -174,7 +181,7 @@ export function PayslipT({ sub, go }) {
         <span className="lock-art"><Sticker name="gajian" size={140} /><span className="lock-ic"><Icon name="lock" size={22} /></span></span><h2>Password diperlukan</h2><p className="muted">Masukkan password akunmu untuk membuka payslip.</p>
         <Field label="Password" hint={err}><div className="pw"><input type={show ? 'text' : 'password'} value={pw} aria-invalid={!!err} onChange={(e) => { setPw(e.target.value); setErr('') }} autoComplete="current-password" /><button type="button" className="icon-btn" aria-label={show ? 'Sembunyikan password' : 'Tampilkan password'} onClick={() => setShow(!show)}><Icon name="eye" size={18} /></button></div></Field>
         <Btn disabled={!pw} type="submit" className="full">Buka payslip</Btn>
-        <Note>Akun demo: password <b>{payslipPassword()}</b></Note>
+        {!APP_UI && <Note>Akun demo: password <b>{payslipPassword()}</b></Note>}
       </form></Card></>)
   const list = s.payslips.filter((p) => p.emp === ME)
   const slipOf = (p) => calcRow({ thp: p.thp, skema: me.skema, additions: [], deductions: [] }, s.setup)

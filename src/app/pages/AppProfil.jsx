@@ -13,7 +13,7 @@ import { useInstall, promptInstall } from '../../services/pwa.js'
 import { usePrefs, setPrefs, isNative } from '../appState.js'
 import { fmtDate } from '../../talent/pages/shared.jsx'
 
-const VERSION = '1.2.4'
+const VERSION = '1.3.0'
 const Row = ({ ic, label, value, onClick, danger, badge }) => (
   <button type="button" className={`pf-row ${danger ? 'danger' : ''}`} onClick={onClick}>
     <span className="pf-ic"><Icon name={ic} size={19} /></span><span className="grow">{label}</span>
@@ -45,10 +45,9 @@ export function AppProfil({ go }) {
       <div className="pf-list">
         <Row ic="chart" label="Rekap Saya" onClick={() => go('rekap')} />
         {show('kontrak') && <Row ic="doc" label="Kontrak" onClick={() => go('kontrak')} />}
-        {show('inventaris') && <Row ic="box" label="Inventaris" onClick={() => go('inventaris')} />}
-        {show('event') && <Row ic="megaphone" label="Event" onClick={() => go('event')} />}
-        {show('karyawan') && <Row ic="users" label="Rekan kerja" onClick={() => go('karyawan')} />}
-        <Row ic="inbox" label="Inbox" badge={unread} onClick={() => go('inbox')} />
+        {show('inventaris') && <Row ic="box" label="Inventory" onClick={() => go('inventaris')} />}
+        {show('biodata') && <Row ic="user" label="Biodata & Berkas" onClick={() => go('biodata')} />}
+        <Row ic="wallet" label="Payslip" onClick={() => go('payslip')} />
       </div>
       {karier.length > 0 && <><h3 className="pf-h">Karier</h3><div className="pf-list">{karier.map(([k, l, ic]) => <Row key={k} ic={ic} label={l} onClick={() => go(k)} />)}</div></>}
 

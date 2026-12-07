@@ -328,3 +328,101 @@
 .ac-foot .btn { min-height:54px; border-radius:16px; font-size:16.5px; width:100% }
 @keyframes acIn { from { opacity:0; transform:translateY(16px) } to { opacity:1; transform:none } }
 @media (prefers-reduced-motion:reduce) { .ac { animation:none } }
+
+/* ======================================================================
+   V1.3 · Susunan ala Talent STA App
+   ====================================================================== */
+/* Kartu absen ringkas: jam di kiri, tombol bulat di kanan */
+.ab-card { justify-items:stretch; text-align:left; gap:4px; padding:18px 18px 16px }
+.ab-card-top { position:relative; z-index:1; display:flex; align-items:center; gap:14px }
+.ab-card-l { flex:1; min-width:0; display:grid; gap:4px }
+.ab-card .ab-clock { font-size:46px }
+.ab-card .ab-clock small { font-size:16px; top:4px }
+.ab-card .ab-shift { font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:flex }
+.ab-card .ab-btn { flex:none; width:112px; height:112px; margin:4px 6px 4px 0; gap:4px }
+.ab-card .ab-btn b { font-size:13.5px }
+.ab-card .ab-btn-ring { inset:-7px }
+.ab-card .ab-hint { position:relative; z-index:1; max-width:none; margin:10px 0 0; padding-top:10px; border-top:1px solid rgba(255,255,255,.16); font-size:13.5px }
+
+/* Grid menu: 4 kolom, halaman kedua digeser */
+.ab-menu { background:#fff; border-radius:24px; padding:14px 6px 10px }
+.ab-menu-pages { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none }
+.ab-menu-pages::-webkit-scrollbar { display:none }
+.ab-menu-page { flex:0 0 100%; scroll-snap-align:start; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); row-gap:12px; align-content:start }
+.ab-mi { display:grid; justify-items:center; align-content:start; gap:6px; border:0; background:none; padding:2px 2px 4px; min-height:88px; border-radius:16px; color:var(--ink) }
+.ab-mi:active { background:#f1f4ee }
+.ab-mi-ic { width:56px; height:56px; border-radius:18px; background:#f3f6ee; display:grid; place-items:center }
+.ab-mi-ic img { width:44px; height:44px; object-fit:contain; pointer-events:none }
+.ab-mi-l { font:700 12px/1.2 Nunito,sans-serif; text-align:center; max-width:100%; overflow-wrap:anywhere }
+.ab-menu-dots { display:flex; justify-content:center; gap:5px; margin-top:6px }
+.ab-menu-dots i { width:6px; height:6px; border-radius:99px; background:#d5dbd4; transition:width .2s }
+.ab-menu-dots i.on { width:18px; background:var(--g) }
+
+/* Lembar "More" */
+.ab-more { display:grid; gap:2px; margin:-4px -6px }
+.ab-more button { display:flex; align-items:center; gap:12px; min-height:54px; padding:6px 8px; border:0; border-radius:14px; background:none; font:700 15.5px Nunito,sans-serif; color:var(--ink); text-align:left }
+.ab-more button:active { background:#f3f6ee }
+.ab-more button > svg:last-child { color:#a3aba8 }
+
+/* Layar sukses: karakter masuk/pulang (ukuran setara ilustrasi Payslip) + lencana kecil */
+.ab-stamp { position:relative; width:auto; height:auto; background:none; box-shadow:none; animation:stamp .45s cubic-bezier(.2,1.4,.4,1) both }
+.ab-stamp .stk { display:block; filter:drop-shadow(0 12px 20px rgba(0,0,0,.25)) }
+.ab-stamp .ab-stamp-c { animation:none; position:absolute; right:-4px; bottom:6px; width:44px; height:44px; border-radius:50%; background:var(--y); color:var(--g); display:grid; place-items:center; box-shadow:0 0 0 4px var(--g) }
+.ab-success.off .ab-stamp .ab-stamp-c { background:#fff }
+
+/* Tab bawah: angka belum dibaca di Inbox */
+.app-tab-ic { position:relative }
+.app-tab-badge { position:absolute; top:-6px; right:-10px; min-width:18px; height:18px; padding:0 5px; border-radius:99px; background:#d23f2e; color:#fff; font:800 10.5px/18px Nunito,sans-serif; text-align:center; box-shadow:0 0 0 2px #fff }
+
+/* Kepala halaman dengan karakter kecil (tidak makan tempat) */
+.kirana-app .app-head.art { display:flex; align-items:center; gap:12px; background:#fff; border-radius:20px; padding:12px 14px; margin:2px 0 14px; min-height:84px }
+.kirana-app .app-head.art .grow { display:grid; gap:8px; min-width:0 }
+.kirana-app .app-head.art .app-sub { margin:0; font-size:13.5px; line-height:1.45 }
+.kirana-app .app-head.art .app-art { flex:none; width:72px; height:72px; display:grid; place-items:end center }
+.kirana-app .app-head.art .app-art .stk { width:auto !important; height:72px !important; max-width:96px; object-fit:contain }
+
+/* Kotak ringkasan (Time Off / Overtime / Reimbursement): ukuran seragam, rata tengah, digeser ke samping */
+.astats { display:grid; grid-auto-flow:column; grid-auto-columns:136px; gap:10px; overflow-x:auto; scroll-snap-type:x mandatory; margin:0 -16px 14px; padding:2px 16px 8px; scrollbar-width:none; align-items:stretch }
+.astats::-webkit-scrollbar { display:none }
+.astat { scroll-snap-align:start; display:flex; flex-direction:column; align-items:center; text-align:center; gap:2px; background:#fff; border-radius:20px; padding:12px 10px 12px; min-width:0 }
+.astat-ic { width:36px; height:36px; object-fit:contain; margin-bottom:4px }
+.astat-v { display:block; width:100%; font:800 20px/1.15 Poppins,sans-serif; color:var(--g); white-space:nowrap; overflow:hidden }
+.astat-l { font:800 13px/1.25 Nunito,sans-serif; color:var(--ink) }
+.astat-h { margin-top:auto; padding-top:2px; font-size:11.5px; color:var(--mut) }
+.astats.one { grid-auto-columns:150px }
+/* angka reimburse: kotak tetap, huruf menyesuaikan */
+.astats:has(.fit) { grid-auto-columns:150px }
+/* Label grid menu satu baris */
+.ab-mi-l { font-size:11px; letter-spacing:-.2px; white-space:normal; overflow-wrap:normal; word-break:keep-all; line-height:1.15 }
+
+/* Kalender pilih tanggal cuti: libur & blackout ditandai langsung di tanggalnya */
+.lcal { background:#fff; border:1.5px solid var(--line); border-radius:18px; padding:10px 10px 12px; display:grid; gap:8px }
+.lcal-h { display:flex; align-items:center; justify-content:space-between }
+.lcal-h b { font:700 16px Poppins,sans-serif }
+.lcal-g { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px 0 }
+.lcal-w { text-align:center; font:800 12px Nunito,sans-serif; color:var(--mut); padding:2px 0 }
+.lcal-w.we { color:#c0392b }
+.lcal-d { position:relative; height:42px; border:0; background:none; padding:0; display:grid; place-items:center; font:700 15px Nunito,sans-serif; color:var(--ink) }
+.lcal-d span { width:36px; height:36px; border-radius:50%; display:grid; place-items:center }
+.lcal-d.lb { color:#c0392b }
+.lcal-d.nas span { background:#fdecea }
+.lcal-d i { position:absolute; bottom:3px; width:5px; height:5px; border-radius:50%; background:#c0392b }
+.lcal-d.bo span { background:repeating-linear-gradient(135deg,#fde9c4 0 5px,#fff6e0 5px 10px); color:#8a5a00; text-decoration:line-through }
+.lcal-d.bo i { background:#e0a100 }
+.lcal-d.in { background:#e3efe9 }
+.lcal-d.in.skip span { color:#c0392b; opacity:.75 }
+.lcal-d.edge span { background:var(--g); color:#fff; opacity:1 }
+.lcal-d.edge.lb span { background:#7a9c93 }
+.lcal-leg { display:flex; gap:14px; flex-wrap:wrap; font-size:12.5px; color:var(--mut); font-weight:700 }
+.lcal-leg span { display:inline-flex; align-items:center; gap:6px }
+.lcal-leg i { width:12px; height:12px; border-radius:50% }
+.lcal-leg .k-lb { background:#fdecea; box-shadow:inset 0 0 0 2px #c0392b }
+.lcal-leg .k-bo { background:repeating-linear-gradient(135deg,#f0c060 0 3px,#fff6e0 3px 6px); border-radius:3px }
+.lcal-leg .k-in { background:var(--g) }
+.lcal-info { margin:0; padding:8px 10px; border-radius:12px; background:#fff3d6; color:#7a5300; font-size:13.5px; font-weight:700 }
+.lcal-notes { list-style:none; margin:0; padding:0; display:grid; gap:4px; font-size:13px }
+.lcal-notes li { display:flex; gap:8px; align-items:center }
+.lcal-notes span { flex:none; min-width:56px; padding:2px 8px; border-radius:99px; font-weight:800; font-size:12px; text-align:center }
+.lcal-notes .lb { background:#fdecea; color:#a5281b } .lcal-notes .bo { background:#fde9c4; color:#7a5300 }
+.lcal-sum { margin:0; padding:10px 12px; border-radius:12px; background:#eef5f2; font-size:14px; color:var(--ink) }
+.lcal-sum b { color:var(--g) }

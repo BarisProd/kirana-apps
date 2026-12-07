@@ -16,6 +16,9 @@ import { isWorkday } from '../../services/attendance.js'
 import { haptic } from '../../services/haptics.js'
 import { useInstall, promptInstall } from '../../services/pwa.js'
 import { usePrefs, setPrefs } from '../appState.js'
+import { Sticker } from '../../talent/components/Sticker.jsx'
+import { menuState } from '../../talent/services/talentAccess.js'
+import { GRID, MORE, ICON3D } from '../menu.js'
 
 const pad = (n) => String(n).padStart(2, '0')
 const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
@@ -33,7 +36,7 @@ export function AppBeranda({ go }) {
 
 function Absen({ go, s0, phase }) {
   const s = s0.clock?.emp === ME ? s0 : { ...s0, clock: { in: null, out: null } }
-  const now = useNow(); const ob = useOutbox(); const [cam, setCam] = useState(null); const [done, setDone] = useState(null); const [early, setEarly] = useState(false)
+  const now = useNow(); const ob = useOutbox(); const [cam, setCam] = useState(null); const [done, setDone] = useState(null); const [early, setEarly] = useState(false); const [more, setMore] = useState(false)
   const me = s.employees.find((e) => e.id === ME) || {}; const { lok, sh } = kerjaInfo(s, me)
   const first = (me.name || 'Kamu').split(' ')[0]
   const today = iso(now); const holiday = !isWorkday(s, me.branch || 'b1', today)
@@ -53,11 +56,11 @@ function Absen({ go, s0, phase }) {
   const gagal = mineOb.filter((r) => r.status === 'failed').length
   if (gagal) att.push(['bad', 'x', `${gagal} absen gagal terkirim`, 'Lihat alasannya', 'absensi/antrean'])
   const tolak = [...s.leaves.map((x) => ['cuti', x]), ...s.overtimes.map((x) => ['lembur', x]), ...s.reimbursements.map((x) => ['reimbursement', x])].filter(([, x]) => x.emp === ME && x.status === 'Rejected')
-  if (tolak.length) att.push(['bad', 'doc', `${tolak.length} pengajuan ditolak`, 'Cek catatan atasan', 'pengajuan/' + tolak[0][0]])
+  if (tolak.length) att.push(['bad', 'doc', `${tolak.length} pengajuan ditolak`, 'Cek catatan atasan', tolak[0][0]])
   const sisaKontrak = me.end ? Math.round((new Date(me.end) - new Date(today)) / 864e5) : 999
   if (sisaKontrak >= 0 && sisaKontrak <= 30) att.push(['warn', 'doc', `Kontrak berakhir ${fmtDate(me.end)}`, `${sisaKontrak} hari lagi`, 'kontrak'])
   const tunggu = [...s.leaves, ...s.overtimes, ...s.reimbursements].filter((x) => x.emp === ME && x.status === 'Waiting').length
-  if (tunggu) att.push(['info', 'clock', `${tunggu} pengajuan menunggu persetujuan`, 'Pantau statusnya', 'pengajuan'])
+  if (tunggu) att.push(['info', 'clock', `${tunggu} pengajuan menunggu persetujuan`, 'Pantau statusnya', 'cuti'])
 
   // Ringkasan singkat bulan ini
   const awal = `${today.slice(0, 8)}01`
@@ -77,13 +80,18 @@ function Absen({ go, s0, phase }) {
       {phase === 'resign' && <p className="ab-note">Resign-mu sudah disetujui. Absen tetap jalan sampai hari kerja terakhir.</p>}
 
       <section className={`ab-card ${step}`} aria-label="Absen hari ini">
-        <div className="ab-clock" aria-live="off">{pad(now.getHours())}.{pad(now.getMinutes())}<small>{pad(now.getSeconds())}</small></div>
-        <p className="ab-shift"><Icon name="pin" size={14} />{lok.nama} · {sh.nama} {dot(sh.masukDari)}–{dot(sh.pulangSampai || sh.pulangDari)}</p>
-        <button type="button" className={`ab-btn ${step}`} onClick={press} disabled={step === 'done' || step === 'libur'} aria-describedby="ab-hint">
-          <span className="ab-btn-ring" aria-hidden="true" />
-          <Icon name={step === 'done' ? 'check' : step === 'libur' ? 'sun' : step === 'out' ? 'door' : 'camera'} size={34} />
-          <b>{step === 'in' ? 'Absen masuk' : step === 'out' ? 'Absen pulang' : step === 'done' ? 'Selesai' : 'Hari libur'}</b>
-        </button>
+        <div className="ab-card-top">
+          <div className="ab-card-l">
+            <div className="ab-clock" aria-live="off">{pad(now.getHours())}.{pad(now.getMinutes())}<small>{pad(now.getSeconds())}</small></div>
+            <p className="ab-shift"><Icon name="pin" size={13} />{lok.nama}</p>
+            <p className="ab-shift">{sh.nama} · {dot(sh.masukDari)}–{dot(sh.pulangSampai || sh.pulangDari)}</p>
+          </div>
+          <button type="button" className={`ab-btn ${step}`} onClick={press} disabled={step === 'done' || step === 'libur'} aria-describedby="ab-hint">
+            <span className="ab-btn-ring" aria-hidden="true" />
+            <Icon name={step === 'done' ? 'check' : step === 'libur' ? 'sun' : step === 'out' ? 'door' : 'camera'} size={26} />
+            <b>{step === 'in' ? 'Absen masuk' : step === 'out' ? 'Absen pulang' : step === 'done' ? 'Selesai' : 'Libur'}</b>
+          </button>
+        </div>
         <p id="ab-hint" className="ab-hint">{hint}</p>
       </section>
 
@@ -97,11 +105,7 @@ function Absen({ go, s0, phase }) {
         {att.slice(0, 3).map(([tone, ic, t, d, to]) => <button key={t} type="button" className={`ab-att-i ${tone}`} onClick={() => go(to)}><span className="ab-att-ic"><Icon name={ic} size={18} /></span><span className="grow"><b>{t}</b><small>{d}</small></span><Icon name="chevron" size={18} /></button>)}
       </section>}
 
-      <section className="ab-stats" aria-label="Bulan ini">
-        <button type="button" onClick={() => go('pengajuan/cuti')}><b>{ct ? ct.kuota - pakai : '–'}<small> hari</small></b><span>Sisa cuti tahunan</span></button>
-        <button type="button" onClick={() => go('riwayat')}><b>{dihitung ? Math.round((tepat / dihitung) * 100) : 100}<small>%</small></b><span>Tepat waktu bulan ini</span></button>
-        <button type="button" onClick={() => go('pengajuan/lembur')}><b>{lembur}<small> jam</small></b><span>Lembur disetujui</span></button>
-      </section>
+      <MenuGrid s={s} go={go} onMore={() => setMore(true)} />
 
       {s.blasts.length > 0 && <section className="ab-ann">
         <div className="ab-sec-h"><h3>Pengumuman</h3><button type="button" className="lnk" onClick={() => go('inbox')}>Lihat semua</button></div>
@@ -119,6 +123,9 @@ function Absen({ go, s0, phase }) {
         <p style={{ margin: 0 }}>Jam pulang {sh.nama} mulai <b>{dot(sh.pulangDari)}</b>. Absen pulang sekarang akan tercatat pulang lebih awal. Absen pulang hanya bisa sekali per hari.</p>
       </Modal>
       {done && <Success rec={done} onClose={() => setDone(null)} />}
+      <Modal open={more} title="Menu lainnya" onClose={() => setMore(false)}>
+        <div className="ab-more">{MORE.filter(([k]) => k.includes('/') || menuState(s, ME, k) !== 'sembunyi').map(([k, l, ic]) => <button key={k} type="button" onClick={() => { setMore(false); go(k) }}><span className="ab-att-ic"><Icon name={ic} size={18} /></span><span className="grow">{l}</span><Icon name="chevron" size={18} /></button>)}</div>
+      </Modal>
     </div>
   )
 }
@@ -129,12 +136,31 @@ function Success({ rec, onClose }) {
   const masuk = rec.jenis === 'in'
   return (
     <div className={`ab-success ${rec.offline ? 'off' : ''}`} role="alertdialog" aria-live="assertive" aria-label="Absen berhasil" onClick={onClose}>
-      <div className="ab-stamp"><span className="ab-stamp-c"><Icon name={rec.offline ? 'smartphone' : 'check'} size={54} /></span></div>
+      <div className="ab-stamp"><Sticker name={masuk ? 'masuk' : 'pulang'} size={150} className="ab-s-stk" /><span className="ab-stamp-c"><Icon name={rec.offline ? 'smartphone' : 'check'} size={22} /></span></div>
       <h2>{rec.offline ? `Absen ${masuk ? 'masuk' : 'pulang'} tersimpan di HP` : `Absen ${masuk ? 'masuk' : 'pulang'} tercatat`}</h2>
       <div className="ab-s-time">{dot(rec.jam)}</div>
       <p>{rec.kantor ? `${rec.kantor.nama} · ${rec.mode}` : rec.mode}{rec.kesehatan ? ` · ${rec.kesehatan}` : ''}</p>
       <p className="ab-s-sub">{rec.offline ? 'Belum ada sinyal. Absenmu aman dan akan terkirim otomatis.' : masuk ? 'Selamat bekerja! 💪' : 'Terima kasih untuk hari ini! 🌙'}</p>
       <button type="button" className="ab-s-ok">Oke</button>
     </div>
+  )
+}
+
+// Grid menu 4 kolom × 2 baris, halaman kedua digeser (Inventory, Resign) — seperti Talent STA App
+function MenuGrid({ s, go, onMore }) {
+  const items = GRID.filter(([, , , acc]) => !acc || menuState(s, ME, acc) !== 'sembunyi')
+  const pages = []; for (let i = 0; i < items.length; i += 8) pages.push(items.slice(i, i + 8))
+  const [pg, setPg] = useState(0)
+  const onScroll = (e) => { const el = e.currentTarget; setPg(Math.round(el.scrollLeft / el.clientWidth)) }
+  return (
+    <section className="ab-menu" aria-label="Menu">
+      <div className="ab-menu-pages" onScroll={onScroll}>
+        {pages.map((p, i) => <div key={i} className="ab-menu-page">
+          {p.map(([k, l, ic]) => <button key={k} type="button" className="ab-mi" onClick={() => { haptic.tap(); k === 'more' ? onMore() : go(k) }}>
+            <span className="ab-mi-ic"><img src={ICON3D[ic]} alt="" draggable="false" /></span><span className="ab-mi-l">{l}</span></button>)}
+        </div>)}
+      </div>
+      {pages.length > 1 && <div className="ab-menu-dots" aria-hidden="true">{pages.map((_, i) => <i key={i} className={i === pg ? 'on' : ''} />)}</div>}
+    </section>
   )
 }

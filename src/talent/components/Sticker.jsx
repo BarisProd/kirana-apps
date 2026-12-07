@@ -32,7 +32,7 @@ export function Sticker({ name, size = 120, className = '' }) {
 
 // Header halaman berilustrasi: judul & aksi di kiri, karakter di kanan (dipakai di halaman talent)
 export function ArtHead({ art, title, sub, children }) {
-  if (typeof window !== 'undefined' && window.KIRANA_APP) return <AppHead title={title} sub={sub}>{children}</AppHead>
+  if (typeof window !== 'undefined' && window.KIRANA_APP) return <AppHead title={title} sub={sub} art={art ? <Sticker name={art} size={72} /> : null}>{children}</AppHead>
   return (
     <section className="art-head">
       <div className="art-txt"><h1>{title}</h1>{sub && <p>{sub}</p>}{children && <div className="art-act">{children}</div>}</div>

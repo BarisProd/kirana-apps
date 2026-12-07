@@ -200,8 +200,9 @@ export const Avatar = ({ name = '?', size = 36 }) => {
 
 // Mode aplikasi karyawan (APK/PWA): judul pindah ke top bar, aksi utama jadi tombol melayang (lihat app/app.css)
 const APP_MODE = typeof window !== 'undefined' && !!window.KIRANA_APP
-export const AppHead = ({ title, sub, children }) => {
+export const AppHead = ({ title, sub, children, art }) => {
   useEffect(() => { window.__kiranaSetTitle?.(title) }, [title])
+  if (art) return <div className="app-head art"><div className="grow">{sub && <p className="app-sub">{sub}</p>}{children && <div className="app-acts">{children}</div>}</div><span className="app-art" aria-hidden="true">{art}</span></div>
   return (sub || children) ? <div className="app-head">{sub && <p className="app-sub">{sub}</p>}{children && <div className="app-acts">{children}</div>}</div> : null
 }
 export const PageHead = ({ title, sub, children }) => APP_MODE ? <AppHead title={title} sub={sub}>{children}</AppHead> : (
