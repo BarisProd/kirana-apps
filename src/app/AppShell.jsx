@@ -56,6 +56,7 @@ export default function AppShell({ page, sub }) {
   const go = (k) => nav(`/app/talent/${ALIAS[k] || k}`)
   const title = useAppTitle()
   const unread = st.inbox.filter((n) => n.to === 'talent' && (!n.emp || n.emp === ME) && !n.read).length
+  const unreadMsg = st.messages.filter((m) => m.to === ME && !m.dibaca).length
   const main = useRef(null); const update = useUpdate()
 
   // judul default per halaman; PageHead/ArtHead di halaman menimpa lewat window.__kiranaSetTitle
@@ -100,7 +101,7 @@ export default function AppShell({ page, sub }) {
       </main>
       <nav className="app-tabs" aria-label="Navigasi utama">
         {TABS.map(([k, l, ic]) => {
-          const badge = k === 'inbox' ? unread : 0
+          const badge = k === 'inbox' ? unread + unreadMsg : 0
           return <button key={k} type="button" className={tab === k ? 'on' : ''} aria-current={tab === k ? 'page' : undefined} onClick={() => { haptic.tap(); go(k) }}>
             <span className="app-tab-ic"><Icon name={ic} size={22} />{badge > 0 && <span className="app-tab-badge" aria-label={`${badge} belum dibaca`}>{badge > 9 ? '9+' : badge}</span>}</span><span>{l}</span></button>
         })}

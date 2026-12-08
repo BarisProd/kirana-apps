@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react'
 import { useStore } from '../../services/store.js'
 import { ME } from '../../talent/services/session.js'
-import { Icon, Avatar, Btn, Modal } from '../../talent/components/ui.jsx'
+import { Icon, Avatar, Btn, Modal, appLayer } from '../../talent/components/ui.jsx'
 import { SyncChip } from '../../talent/components/OfflineAbsen.jsx'
 import { AppClock } from './AppClock.jsx'
 import { kerjaInfo } from '../../talent/pages/talent.jsx'
@@ -134,7 +134,7 @@ function Absen({ go, s0, phase }) {
 function Success({ rec, onClose }) {
   useEffect(() => { const t = setTimeout(onClose, 4200); return () => clearTimeout(t) }, [])
   const masuk = rec.jenis === 'in'
-  return (
+  return appLayer(
     <div className={`ab-success ${rec.offline ? 'off' : ''}`} role="alertdialog" aria-live="assertive" aria-label="Absen berhasil" onClick={onClose}>
       <div className="ab-stamp"><Sticker name={masuk ? 'masuk' : 'pulang'} size={150} className="ab-s-stk" /><span className="ab-stamp-c"><Icon name={rec.offline ? 'smartphone' : 'check'} size={22} /></span></div>
       <h2>{rec.offline ? `Absen ${masuk ? 'masuk' : 'pulang'} tersimpan di HP` : `Absen ${masuk ? 'masuk' : 'pulang'} tercatat`}</h2>

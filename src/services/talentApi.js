@@ -4,10 +4,18 @@ import { api, update, uid } from './store.js'
 import { ME } from '../talent/services/session.js'
 const today = () => new Date().toISOString().slice(0, 10)
 const nowTime = () => new Date().toTimeString().slice(0, 5)
+// Status "sudah dibaca" notifikasi disimpan di perangkat (aplikasi saja), supaya tidak kembali
+// jadi belum dibaca setiap aplikasi dibuka ulang — data demo lain tetap di memori.
+const READ_KEY = 'kirana.notifRead'; const MSG_KEY = 'kirana.msgRead'
+const loadRead = (k) => { try { return JSON.parse(localStorage.getItem(k) || '[]') } catch { return [] } }
+const isApp = () => typeof window !== 'undefined' && window.KIRANA_APP
+const saveRead = (s) => { if (!isApp()) return; try { localStorage.setItem(READ_KEY, JSON.stringify(s.inbox.filter((n) => n.read).map((n) => n.id))) } catch {} }
+const saveMsgRead = (s) => { if (!isApp()) return; try { localStorage.setItem(MSG_KEY, JSON.stringify(s.messages.filter((m) => m.dibaca).map((m) => m.id))) } catch {} }
+if (isApp()) { const ids = new Set(loadRead(READ_KEY)); const mids = new Set(loadRead(MSG_KEY)); if (ids.size || mids.size) update((s) => { s.inbox.forEach((n) => { if (ids.has(n.id)) n.read = true }); (s.messages || []).forEach((m) => { if (mids.has(m.id)) m.dibaca = true }) }) }
 Object.assign(api, {
   // Talent Pool & Mitra (kerja sama penyaluran kandidat)
-  readNotif: (id) => update((s) => { const n = s.inbox.find((x) => x.id === id); if (n) n.read = true }),
-  readAllNotif: (fn) => update((s) => { s.inbox.forEach((n) => { if (fn(n)) n.read = true }) }),
+  readNotif: (id) => update((s) => { const n = s.inbox.find((x) => x.id === id); if (n) n.read = true; saveRead(s) }),
+  readAllNotif: (fn) => update((s) => { s.inbox.forEach((n) => { if (fn(n)) n.read = true }); saveRead(s) }),
   mitraSendMsg: (d) => update((s) => { (s.mitraMsgs ||= []).unshift({ id: uid('mm'), arah: 'keluar', dibaca: true, waktu: today() + ' ' + nowTime(), ...d })
     if (d.dengan === 'Superadmin') s.inbox.unshift({ id: uid('n'), to: 'admin', judul: 'Pesan dari mitra: ' + d.judul, isi: d.isi, waktu: today() + ' ' + nowTime(), link: 'mitra/' + d.mitra }) }),
   mitraReadMsg: (id) => update((s) => { const m = (s.mitraMsgs || []).find((x) => x.id === id); if (m) m.dibaca = true }),
@@ -44,10 +52,10 @@ Object.assign(api, {
     s.inbox.unshift({ id: uid('n'), to: 'branch', branch: j?.branch, judul: 'Pelamar baru: ' + (j?.posisi || ''), isi: (p?.name || 'Talent') + ' melamar lewat akun talent.', waktu: today() + ' ' + nowTime(), link: 'seleksi' })
   }),
   finishPretest: (talent, modId) => update((s) => { const l = s.pretestDone[talent] || (s.pretestDone[talent] = []); if (!l.includes(modId)) l.push(modId) }),
-  readMessage: (id) => update((s) => { const m = s.messages.find((x) => x.id === id); if (m) m.dibaca = true }),
-  registerCandidate: (d) => { const pid = uid('p'); update((s) => {
-    s.pool.push({ id: pid, name: d.name, kelamin: d.kelamin, pendidikan: d.pendidikan, pengalaman: '—', spesialisasi: '—', skor: null, status: 'Registered', mitra: '—', ekspektasi: null, email: d.email, hp: d.hp })
-    if (d.job) { s.candidates.push({ id: uid('c'), name: d.name, pool: pid, job: d.job, tahap: 1, skor: null, dilamar: today(), riwayat: [] }); const j = s.jobs.find((x) => x.id === d.job); if (j) j.pelamar = (j.pelamar || 0) + 1 }
+  readMessage: (id) => update((s) => { const m = s.messages.find((x) => x.id === id); if (m) m.dibaca = true; saveMsgRead(s) }),
+  registerCandidate: (d) => { const pid = d.id || uid('p'); update((s) => {
+    s.pool.push({ id: pid, name: d.name, kelamin: d.kelamin, pendidikan: d.pendidikan, pengalaman: '—', spesialisasi: '—', skor: null, status: 'Registered', mitra: '—', ekspektasi: null, email: d.email, hp: d.hp, login: d.login || 'E-mail' })
+    if (d.job) { s.candidates.push({ id: d.id ? 'c' + pid : uid('c'), name: d.name, pool: pid, job: d.job, tahap: 1, skor: null, dilamar: today(), riwayat: [] }); const j = s.jobs.find((x) => x.id === d.job); if (j) j.pelamar = (j.pelamar || 0) + 1 }
   }); return pid },
   reportInventory: (id, catatan) => update((s) => { const it = s.inventories.find((x) => x.id === id); Object.assign(it, { status: 'Dilaporkan', laporan: catatan }); s.inbox.unshift({ id: uid('n'), to: 'admin', judul: 'Inventaris dilaporkan tidak sesuai', isi: `${it.item} (${it.nomor}): ${catatan}`, waktu: today() + ' ' + nowTime() }) }),
   requestInterview: (talent, jobId, slot) => update((s) => {

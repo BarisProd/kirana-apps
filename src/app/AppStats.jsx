@@ -15,7 +15,20 @@ export function FitText({ children, max = 22, min = 12, className = '' }) {
 }
 
 // items: [{ value, label, hint }] · icon: kunci ICON3D
-export function AppStats({ items, icon, fit }) {
+export function AppStats({ items, icon, fit, hintFirst }) {
+  // hintFirst (Time Off): urutan ikon › "sisa hari" › angka › nama jenis cuti, semua rata tengah & sama besar
+  if (hintFirst) return (
+    <div className="astats hf">
+      {items.map((x) => (
+        <div key={x.label} className="astat">
+          <img src={ICON3D[icon]} alt="" className="astat-ic" />
+          {x.hint && <small className="astat-h">{x.hint}</small>}
+          <b className="astat-v">{x.value}</b>
+          <span className="astat-l">{x.label}</span>
+        </div>
+      ))}
+    </div>
+  )
   return (
     <div className={`astats ${items.length === 1 ? 'one' : ''}`}>
       {items.map((x) => (

@@ -1,5 +1,9 @@
+import { createPortal } from 'react-dom'
 import React, { createContext, useContext, useEffect, useState } from 'react'
 import { Sticker } from './Sticker.jsx'
+
+// Mode app: dialog dipindah ke luar area gulir (.app-main) supaya di iPhone/PWA tidak terpotong tab bawah
+export const appLayer = (node) => { const host = typeof document !== 'undefined' && document.documentElement.classList.contains('kirana-app') && document.querySelector('.ta'); return host ? createPortal(node, host) : node }
 
 export const Icon = ({ name, size = 20 }) => {
   const p = ICONS[name] || ICONS.dot
@@ -168,7 +172,7 @@ export function Modal({ open, title, onClose, children, footer, wide }) {
     window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k)
   }, [open])
   if (!open) return null
-  return (
+  return appLayer(
     <div className="modal-bg" onClick={onClose}>
       <div className={`modal ${wide ? 'wide' : ''} ${wide === 'full' ? 'full' : ''}`} role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
         <header className="modal-h"><h3>{title}</h3><button className="icon-btn" onClick={onClose} aria-label="Tutup"><Icon name="x" /></button></header>

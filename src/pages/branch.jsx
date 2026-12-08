@@ -7,6 +7,7 @@ import { Sticker, ArtHead } from '../components/Sticker.jsx'
 import { useLookup, fmtDate, RemunSummary, Pager, pageOf, demoRemunRows } from './shared.jsx'
 import { ModulList, ModulCard, kata } from './pretest.jsx'
 import { TalentPoolView, DataKaryawan } from './admin.jsx'
+import { LowonganBaru } from './lowonganForm.jsx'
 
 const MY = () => getState().myBranch || 'b1'
 
@@ -38,16 +39,45 @@ export { BranchDashboard as Dashboard } from './branchDash.jsx'
 export { Remunerasi } from './remunBranch.jsx'
 
 // ---------- Lowongan ----------
-export function Lowongan() {
+export function Lowongan({ sub, go }) {
+  if (sub === 'baru') return <LowonganBaru go={go} />
+  if (sub) return <LowonganDetail id={sub} go={go} />
+  return <LowonganList go={go} />
+}
+// Detail lowongan (halaman baru, dibuka dari nama posisi di tabel Lowongan)
+function LowonganDetail({ id, go }) {
+  const s = useStore(); const j = s.jobs.find((x) => x.id === id && x.branch === MY())
+  const crumb = <nav className="crumb" aria-label="Breadcrumb"><button className="lnk" onClick={() => go('lowongan')}>Lowongan</button><span>›</span><b>{j ? j.posisi : 'Tidak ditemukan'}</b></nav>
+  if (!j) return <>{crumb}<Empty text="Lowongan tidak ditemukan di Branch ini." /></>
+  const t = (v) => (v ? fmtDate(v) : '—'); const rp = (n) => 'Rp ' + Number(n).toLocaleString('id-ID')
+  const gaji = j.gajiMin ? `${rp(j.gajiMin)} – ${rp(j.gajiMax)}` : j.gaji || '—'
+  const [lok, tipe] = j.lokasiKerja ? [j.lokasiKerja, j.tipeKerja] : (j.lokasi || '').split(' · ')
+  const sets = s.pretestSets || []; const pt = j.pretestNama || (Array.isArray(j.pretest) && j.pretest.length ? `${j.pretest.length} modul` : '')
+  const rows = [['Status', <Badge>{j.status}</Badge>], ['Approval admin', j.approval || '—'], ['Jenis kontrak', j.jenis], ['Tingkat', j.tingkat], ['Kuota', `${j.kuota} orang`], ['Rentang gaji', gaji], ['Lokasi kerja', lok || '—'], ['Tipe kerja', tipe || '—'],
+    ['Pendidikan', j.pendidikan || '—'], ['Pengalaman', j.pengalaman || '—'], ['Spesialisasi', j.spesialisasi || '—'], ['Periode lowongan', `${t(j.buka || j.posted)} – ${t(j.tutup)}`], ['Periode kerja', j.kerjaDari ? `${t(j.kerjaDari)} – ${t(j.kerjaSampai)}` : '—'], ['Pelamar', j.pelamar ?? 0], ['Pre-test', pt || '—']]
+  const ben = (j.benefit || '').split(',').map((x) => x.trim()).filter(Boolean)
+  return (
+    <>{crumb}
+      <PageHead title={j.posisi} sub={`${j.jenis} · ${j.tingkat} · ${j.lokasi || lok}`}>{j.status === 'Active' && <Btn kind="ghost" icon="users" onClick={() => go('seleksi')}>Seleksi kandidat</Btn>}</PageHead>
+      {j.status === 'Rejected' && j.catatan && <Note>Ditolak admin: {j.catatan}</Note>}
+      <Card title="Detail lowongan"><dl className="dl lw-dl">{rows.map(([k, v]) => <React.Fragment key={k}><dt>{k}</dt><dd>{v}</dd></React.Fragment>)}</dl></Card>
+      <Card title="Keuntungan dari perusahaan">{ben.length ? <ul className="lw-ben">{ben.map((b) => <li key={b}><Icon name="check" size={16} />{b}</li>)}</ul> : <p className="muted" style={{ margin: 0 }}>Belum diisi.</p>}</Card>
+      <Card title="Deskripsi pekerjaan"><p style={{ margin: 0, whiteSpace: 'pre-line', lineHeight: 1.7 }}>{j.deskripsi || 'Belum ada deskripsi.'}</p></Card>
+      {Array.isArray(j.pretest) && j.pretest.length > 0 && <Card title={`Pre-test${j.pretestNama ? ': ' + j.pretestNama : ''}`}><div style={{ display: 'grid', gap: 10 }}>{j.pretest.map((m, i) => typeof m === 'object' && m ? <ModulCard key={m.id || i} m={m} /> : <p key={i} style={{ margin: 0 }}>{sets.find((x) => x.id === m)?.nama || String(m)}</p>)}</div></Card>}
+      <div className="row-end"><Btn kind="ghost" onClick={() => go('lowongan')}>Kembali ke daftar</Btn></div>
+    </>
+  )
+}
+function LowonganList({ go }) {
   const s = useStore(); const [t, toast] = useToast(); const [open, setOpen] = useState(false); const [step, setStep] = useState(0); const [stop, setStop] = useState(null)
   const blank = { posisi: '', jenis: 'Kontrak', tingkat: 'Junior', kuota: 1, gaji: '', lokasi: 'Jakarta · Hybrid', pengalaman: '0–2 tahun', pendidikan: 'S1', deskripsi: '', pretest: [] }
   const [f, setF] = useState(blank)
   const steps = ['Isi detail', 'Set Pre-Test', 'Preview', 'Publish']
   return (
     <>
-      <PageHead title="Lowongan" sub="Buat lowongan → approval admin → tayang & bisa dibagikan."><Btn icon="plus" onClick={() => { setOpen(true); setStep(0); setF(blank) }}>Buat lowongan</Btn></PageHead>
+      <PageHead title="Lowongan" sub="Buat lowongan → approval admin → tayang & bisa dibagikan."><Btn icon="plus" onClick={() => go('lowongan/baru')}>Buat lowongan</Btn></PageHead>
       <Card pad={false}><Table rows={s.jobs.filter((j) => j.branch === MY())} cols={[
-        { h: 'Posisi', r: (r) => <div><strong>{r.posisi}</strong><div className="muted sm">{r.jenis} · {r.tingkat} · {r.lokasi}</div></div> },
+        { h: 'Posisi', r: (r) => <div><a className="lw-pos" href={'#/app/branch/lowongan/' + r.id} onClick={(e) => { e.preventDefault(); go('lowongan/' + r.id) }}>{r.posisi}</a><div className="muted sm">{r.jenis} · {r.tingkat} · {r.lokasi}</div></div> },
         { h: 'Kuota', k: 'kuota' }, { h: 'Gaji', k: 'gaji' }, { h: 'Pelamar', k: 'pelamar' }, { h: 'Status', r: (r) => <Badge>{r.status}</Badge> },
         { h: '', r: (r) => r.status === 'Active' && <div className="row-act"><button className="icon-btn" aria-label="Bagikan" title="Salin link lamaran" onClick={() => toast('Link lamaran disalin')}><Icon name="send" /></button><Btn kind="ghost" onClick={() => setStop(r)}>Hentikan</Btn></div> },
       ]} /></Card>

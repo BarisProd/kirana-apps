@@ -426,3 +426,92 @@
 .lcal-notes .lb { background:#fdecea; color:#a5281b } .lcal-notes .bo { background:#fde9c4; color:#7a5300 }
 .lcal-sum { margin:0; padding:10px 12px; border-radius:12px; background:#eef5f2; font-size:14px; color:var(--ink) }
 .lcal-sum b { color:var(--g) }
+/* kalender Event (v1.3.2) */
+.ecal { margin-bottom:12px }
+.lcal-d.has span { background:#e3efe9; color:var(--g) }
+.lcal-d i.ev { background:var(--g) }
+.lcal-d.now span { box-shadow:inset 0 0 0 2px var(--y) }
+.lcal-leg .k-ev { background:#e3efe9; box-shadow:inset 0 0 0 2px var(--g) }
+.ev-filter { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 0 10px; font-weight:700; font-size:14px }
+.kd-msg { margin-top:14px; padding-top:14px; border-top:1px solid var(--line) }
+.kd-msg .btn { width:100% }
+
+/* ---------- jarak seragam 10 pt (v1.3.2, permintaan Noona) ----------
+   Semua blok di halaman diberi jarak tetap 10 pt; tinggi tiap blok mengikuti panjang-pendek teksnya
+   (tidak ada tinggi minimum yang membuat jarak terlihat berbeda-beda). */
+.kirana-app { --sp:10pt }
+.kirana-app .app-content { display:flex; flex-direction:column; gap:var(--sp) }
+.kirana-app .app-content > * { margin-top:0 !important; margin-bottom:0 !important }
+.kirana-app .ta .dir-grid, .kirana-app .ta .slip-grid, .kirana-app .ta .inv-grid, .kirana-app .ta .rs-list, .kirana-app .ta .ev-cards,
+.kirana-app .ta .ret-list, .kirana-app .ta .qa-list, .kirana-app .ta .col-stack, .kirana-app .ta .pf-grid, .kirana-app .ta .kd-grid,
+.kirana-app .ta .berkas, .kirana-app .ar-list, .kirana-app .req-list, .kirana-app .ta .ct-rows, .kirana-app .ta .hol-list, .kirana-app .ta .req-aside { gap:var(--sp) }
+.kirana-app .ta .ct-rows { gap:0 }
+.kirana-app .ta .ct-row { min-height:0; padding:var(--sp) 0; row-gap:4px }
+.kirana-app .ta .ct-row:first-child { padding-top:0 } .kirana-app .ta .ct-row:last-child { padding-bottom:0 }
+.kirana-app .ta .card + .card, .kirana-app .ta .pf-card + .pf-card { margin-top:0 }
+.kirana-app .contact-copy { margin-top:0; gap:var(--sp) }
+.kirana-app .contact-copy, .kirana-app .cc-row, .kirana-app .cc-row .grow { min-width:0; box-sizing:border-box }
+.kirana-app .cc-row b { overflow-wrap:anywhere }
+.kirana-app .ta .kd-head { padding:16px; gap:14px }
+/* jalur persetujuan bergaya pelacakan (v1.3.5) */
+.atrack{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.atrack li{position:relative;display:flex;gap:14px;padding:0 0 18px}
+.atrack li:last-child{padding-bottom:0}
+.atrack li::before{content:'';position:absolute;left:10px;top:22px;bottom:-2px;width:2px;background:#d9dccf}
+.atrack li:last-child::before{display:none}
+.atrack li.ok::before,.atrack li.req::before{background:#1f8a5b}
+.atrack-dot{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#c9ccc0;color:#fff;margin-top:1px;z-index:1}
+.atrack li.req .atrack-dot,.atrack li.ok .atrack-dot{background:#1f8a5b}
+.atrack li.bad .atrack-dot{background:#c0452a}
+.atrack li.wait .atrack-dot{background:#fff;box-shadow:inset 0 0 0 2px #e0b23a}
+.atrack li.now .atrack-dot{background:#f9d730;box-shadow:0 0 0 5px rgba(249,215,48,.3);animation:atr 1.6s ease-in-out infinite}
+@keyframes atr{50%{box-shadow:0 0 0 9px rgba(249,215,48,.12)}}
+@media (prefers-reduced-motion:reduce){.atrack li.now .atrack-dot{animation:none}}
+.atrack-b{min-width:0;display:grid;gap:2px}.atrack-b p{margin:0;line-height:1.5}.atrack-b small{font-size:.8rem}
+.atrack-pill{display:inline-block;padding:1px 10px;border-radius:999px;font-weight:800;font-size:.86rem;background:#eef0e8;color:var(--k);margin-right:2px}
+.atrack li.ok .atrack-pill{background:#e2f3e9;color:#1d6b45}.atrack li.wait .atrack-pill{background:#fff4cf;color:#7a5800}
+.atrack li.bad .atrack-pill{background:#fbe5e0;color:#a33a24}.atrack li.skip .atrack-pill{background:#f1f2ec;color:#8a918d}
+.atrack li.end.off .atrack-dot{background:#fff;box-shadow:inset 0 0 0 2px #d9dccf}.atrack li.end.off b{color:var(--mut)}
+.app-det{display:grid;gap:var(--sp,10pt)}
+.app-det .dl-app{display:grid;gap:8px;margin:0}.app-det .dl-app div{display:flex;justify-content:space-between;gap:12px;padding-bottom:8px;border-bottom:1px dashed var(--line)}
+.app-det .dl-app div:last-child{border-bottom:0;padding-bottom:0}.app-det .dl-app dt{color:var(--mut);font-weight:700}.app-det .dl-app dd{margin:0;font-weight:800;text-align:right;overflow-wrap:anywhere}
+/* kalender (Time Off, Event, lembur, reimbursement) v1.3.7: bulatan lebih besar, angka & titik tepat di tengah bulatan */
+.lcal-g { gap:6px 0 }
+.lcal-d { height:44px }
+.lcal-d span { width:40px; height:40px; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; line-height:1 }
+.lcal-d span b { font:700 14px Nunito,sans-serif; line-height:1 }
+.lcal-d span i, .lcal-d i { position:static; display:block; width:5px; height:5px; border-radius:50%; background:#c0392b; flex:none }
+.lcal-d span i.ev { background:var(--g) }
+.lcal-d.edge span i { background:#fff }
+.lcal-d.in { border-radius:0 }
+.lb-sum { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; padding:10px 12px; border-radius:12px; background:#eef5f2; font-size:14px }
+.lb-sum b { color:var(--g); font-size:15px }
+/* v1.3.7 Time Off: kotak sisa cuti — ikon › sisa hari › angka › nama cuti; rata tengah; semua kotak sama ukuran */
+.astats.hf { grid-auto-columns:128px; grid-auto-rows:1fr }
+.astats.hf .astat { display:grid; grid-template-rows:40px 16px 28px 1fr; justify-items:center; align-items:center; gap:4px; height:100%; padding:12px 8px }
+.astats.hf .astat-ic { margin:0 }
+.astats.hf .astat-h { margin:0; padding:0; font-size:12px; font-weight:700; line-height:16px }
+.astats.hf .astat-v { line-height:28px }
+.astats.hf .astat-l { align-self:start; font-size:12.5px; line-height:1.25; width:100%; overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; min-height:calc(1.25em * 2) }
+/* v1.3.7 Event detail & jarak antar kotak 10pt */
+.kirana-app .ta .evd-body { padding:var(--sp); gap:var(--sp) }
+.kirana-app .ta .evd-dl { gap:var(--sp) }
+.kirana-app .ta .evd-act { gap:var(--sp) }
+.kirana-app .ta .ev-cards, .kirana-app .ta .slip-grid, .kirana-app .ta .astats { gap:var(--sp) }
+.kirana-app .ta .card + .card, .kirana-app .ta .card + section, .kirana-app .ta section + .card { margin-top:0 }
+/* v1.3.7 Tulis pesan (aplikasi): tanpa judul, format ala WhatsApp */
+.wa-in { display:grid; gap:8px }
+.wa-in textarea { width:100%; resize:vertical; min-height:64px; font:15px/1.5 Nunito,sans-serif }
+.wa-tools { display:flex; gap:6px }
+.wa-tool { min-width:40px; height:34px; padding:0 10px; border-radius:10px; border:1px solid var(--line,#e3e6dc); background:#fff; font:800 14px Nunito,sans-serif; color:var(--ink,#1d2a27) }
+.wa-tool.t-miring { font-style:italic; font-family:Georgia,serif } .wa-tool.t-coret { text-decoration:line-through } .wa-tool.t-monospace { font-family:ui-monospace,Menlo,monospace; font-size:12px }
+.wa-help { margin:0; font-size:11.5px; line-height:1.7; color:var(--mut) }
+.wa-help code { background:#f1f3ec; border-radius:5px; padding:0 4px; font-size:11px }
+.wa-prev { border:1px dashed #cfd6c8; border-radius:12px; padding:8px 10px; background:#fbfcf8 }
+.wa-prev > span { display:block; font-size:11px; font-weight:800; color:var(--mut); margin-bottom:4px }
+.wa-body p { margin:0 0 4px } .wa-body p:last-child { margin-bottom:0 }
+.wa-body ul, .wa-body ol { margin:2px 0 4px; padding-left:20px }
+.wa-body blockquote { margin:2px 0 4px; padding:2px 0 2px 10px; border-left:3px solid #9cc8bd; color:#4b5b57 }
+.wa-body code { font-family:ui-monospace,Menlo,monospace; font-size:.9em; background:rgba(0,0,0,.06); border-radius:4px; padding:0 4px }
+.wa-body code.wa-mono { background:none; padding:0 }
+.kirana-app .evd-img{position:relative;overflow:hidden;width:100%;aspect-ratio:1074/660;height:auto!important;min-height:0!important}.kirana-app .evd-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}

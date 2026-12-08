@@ -1,7 +1,7 @@
 // Absen di aplikasi: 2 langkah. (1) Kamera tegak layar penuh → jepret sekali. (2) Cek foto, lokasi, kondisi → konfirmasi.
 // Logika & aturan sama dengan web (useClockForm); hanya tampilannya yang dibuat untuk HP.
 import React, { useRef, useState } from 'react'
-import { Icon, Note } from '../../talent/components/ui.jsx'
+import { Icon, Note, appLayer } from '../../talent/components/ui.jsx'
 import { useCamera, CamError } from '../../talent/components/Camera.jsx'
 import { captureFrame } from '../../talent/services/camera.js'
 import { useClockForm, GpsBox, sampleSelfie } from '../../talent/components/OfflineAbsen.jsx'
@@ -11,7 +11,7 @@ import { haptic } from '../../services/haptics.js'
 export function AppClock({ kind, me, onClose, onDone }) {
   const f = useClockForm(kind, me, onDone)
   const judul = kind === 'in' ? 'Absen masuk' : 'Absen pulang'
-  return f.foto ? <Step2 f={f} kind={kind} judul={judul} onClose={onClose} me={me} /> : <Step1 f={f} judul={judul} onClose={onClose} me={me} />
+  return appLayer(f.foto ? <Step2 f={f} kind={kind} judul={judul} onClose={onClose} me={me} /> : <Step1 f={f} judul={judul} onClose={onClose} me={me} />)
 }
 
 function Step1({ f, judul, onClose, me }) {

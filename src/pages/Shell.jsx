@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { Icon, Avatar, Empty, PermCtx } from '../components/ui.jsx'
 import { useNavigate } from '../lib/router.jsx'
+import * as Sx from './seleksi.jsx'
 import { useStore, api, ScopeCtx } from '../services/store.js'
 import { ROLES, SUPER_ONLY, ACTIONS, capsOf, canDo, BRANCH_RO } from './menus.js'
 import { Logo } from './Landing.jsx'
@@ -12,7 +13,7 @@ import * as A2 from './admin2.jsx'
 import * as A3 from './admin3.jsx'
 import * as A5 from './admin5.jsx'
 import * as Jobs from './jobs.jsx'
-import { EventAdmin } from './event.jsx'
+import { EventAdmin, EventBranch } from './event.jsx'
 import { Penilaian } from './penilaian.jsx'
 import { PretestAdmin, PretestTalent } from './pretest.jsx'
 import * as Vd from './vendors.jsx'
@@ -34,7 +35,7 @@ const PAGES = {
     'data-karyawan': A2.DataKaryawan, absensi: A3.Absensi, cuti: A3.CutiAdmin, lembur: A3.LemburAdmin, reimbursement: A3.ReimburseAdmin, inventaris: A3.Inventaris, resign: A3.ResignAdmin,
     'admin-izin': A2.AdminIzin, 'setup-lowongan': A2.SetupLowongan, 'akun-branch': Admin.AkunBranch, 'setup-remunerasi': Admin.SetupRemun, 'setup-aktivitas': Admin.SetupAktivitas, 'akses-talent': AksesTalent, 'setup-dokumen': A5.SetupDokumen,
   },
-  branch: { dashboard: Branch.Dashboard, lowongan: Branch.Lowongan, seleksi: Branch.Seleksi, 'talent-pool': Branch.TalentPoolBranch, 'data-karyawan': Branch.DataKaryawanBranch, remunerasi: Branch.Remunerasi, payslip: Branch.PayslipBranch,
+  branch: { dashboard: Branch.Dashboard, event: EventBranch, lowongan: Branch.Lowongan, seleksi: Sx.Seleksi, 'talent-pool': Branch.TalentPoolBranch, 'data-karyawan': Branch.DataKaryawanBranch, remunerasi: Branch.Remunerasi, payslip: Branch.PayslipBranch,
     absensi: A3.Absensi, 'dashboard-absensi': Ab.AbsensiDashboard, cuti: A3.CutiAdmin, lembur: A3.LemburAdmin, reimbursement: A3.ReimburseAdmin, inventaris: A3.Inventaris, 'audit-aset': AuditAsetPage, resign: A3.ResignAdmin },
   talent: { beranda: Talent.Beranda, absensi: Talent.AbsensiT, cuti: Talent.CutiT, lembur: Talent.LemburT, reimbursement: Talent.ReimburseT, payslip: Talent.PayslipT, lowongan: Talent.LowonganT, jadwal: Talent.JadwalT, pretest: PretestTalent, kontrak: Talent.KontrakT, biodata: Talent.BiodataT, inventaris: Talent.InventarisT, resign: Talent.ResignT, inbox: Talent.InboxT },
   mitra: { dashboard: Mitra.Dashboard, lowongan: Mitra.Lowongan, talent: Mitra.TalentMitra, kerjasama: Mitra.KerjaSama, inbox: Mitra.InboxMitra, klien: Mitra.Klien, profil: Mitra.Profil },

@@ -1822,3 +1822,38 @@ button.tree-n{cursor:pointer}.tree-n.root{background:var(--g);color:#fff;border-
 .q-flags{padding-left:18px;color:#9a6b00;font-size:.88rem}
 .selfie-img{width:100%;max-width:220px;aspect-ratio:3/4;object-fit:cover;border-radius:14px}
 .off-set{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+
+/* Branch · menu lihat-saja (Absensi, Dashboard Absensi, Cuti, Lembur, Reimbursement, Inventaris, Audit Aset, Resign):
+   jarak antar kotak selalu 10 pt; kotak memanjang mengikuti isinya, jaraknya tetap (v1.3.5, permintaan Noona) */
+.ro-view{display:flex;flex-direction:column;gap:10pt}
+.ro-view>*{margin-top:0!important;margin-bottom:0!important}
+.ro-view .grid,.ro-view .kpis,.ro-view .stats,.ro-view .cards,.ro-view .two-col,.ro-view .split,.ro-view .rk-tiles,.ro-view .kpi-row{gap:10pt}
+/* v1.3.7: gambar event 1074 × 660 px (rasio ±1,63:1) di superadmin, admin, branch, talent */
+.ev-thumb{width:104px;height:auto;aspect-ratio:1074/660}
+.ev-img{width:260px;height:auto;aspect-ratio:1074/660}
+.ev-view{grid-template-columns:1fr !important}
+.ev-img-lg{max-width:640px;aspect-ratio:1074/660}
+.evd{grid-template-columns:1fr !important}
+.evd-img{min-height:0;aspect-ratio:1074/660}
+.evd-img img{aspect-ratio:1074/660}
+/* v1.3.7: panel gambar kiri login (Admin & Public) tampil mulai lebar 720px, termasuk panel artefak yang sempit */
+@media (min-width:720px){.login-wrap{grid-template-columns:1fr 1.05fr}.login-art{display:flex}.login-logo-m{display:none}}
+@media (min-width:720px) and (max-width:899px){.login-art{padding:24px}.login-art .login-stk{width:180px!important;height:auto!important}.login-art-c h2{font-size:1.2rem}.login .login-card{padding:24px}}
+/* v1.3.7 Payslip: pie 3D + kotak Benefit yang Dibayarkan Perusahaan terpisah */
+.pie3d{margin:0;display:grid;gap:10px;justify-items:center}
+.pie3d svg{width:100%;max-width:320px;height:auto}
+.pie3d-t{font:800 15px Nunito,sans-serif;fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.25);stroke-width:2px}
+.pie3d-l{display:grid;gap:8px;width:100%;max-width:360px}
+.pie3d-l span{display:grid;grid-template-columns:14px 1fr auto;column-gap:8px;align-items:center}
+.pie3d-l i{width:14px;height:14px;border-radius:4px}
+.pie3d-l em{font-style:normal;font-weight:800;color:var(--g)}
+.pie3d-l small{grid-column:2/4;color:var(--mut)}
+.slip-ben{background:#fff8e6;border:1.5px solid #f2d38a;padding:16px 18px;display:grid;gap:8px}
+.slip-ben h3{display:flex;gap:8px;align-items:center;margin:0;font-size:1rem;color:#8a5a00}
+.slip-ben p{margin:0}
+.slip-ben .slip div{border-bottom-color:#f1e2bb}
+.slip .slip-total.ben{background:#8a5a00}
+.lb-sum{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:#eef5f2;font-size:14px}.lb-sum b{color:var(--g);font-size:15px}
+.pie3d-t.out{fill:#8a5a00;stroke:none;font-size:14px}
+.msg-plain{width:100%;resize:vertical;font:inherit;line-height:1.5}
+.evd-img{position:relative;overflow:hidden;width:100%;aspect-ratio:1074/660;height:auto!important;min-height:0!important}.evd-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;aspect-ratio:auto}

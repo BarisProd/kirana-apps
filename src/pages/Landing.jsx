@@ -132,9 +132,9 @@ export default function Landing() {
 
       <section id="peran" className="l-sec dark">
         <span className="eyebrow">Peran</span>
-        <h2>Enam peran, satu alur</h2>
+        <h2>Lima peran, satu alur</h2>
         <div className="role-row">
-          {[['Root', 'Pemilik Kirana: mendaftarkan customer, memantau data & aktivitasnya.'], ['Superadmin', 'Grup customer: mengatur Branch, akun, izin, master data, setup remunerasi.'], ['Admin Operasional', 'Mengelola menu yang diizinkan, khusus Branch yang ditugaskan.'], ['Branch', 'Membuka lowongan, menyeleksi kandidat, mengajukan remunerasi.'], ['Talent', 'Melamar, tanda tangan kontrak, absen, cuti, dan cek payslip.'], ['Mitra Talent Pool', 'Menyalurkan kandidat dan memantau progresnya.']].map(([r, d]) => (
+          {[['Superadmin', 'Grup customer: mengatur Branch, akun, izin, master data, setup remunerasi.'], ['Admin Operasional', 'Mengelola menu yang diizinkan, khusus Branch yang ditugaskan.'], ['Branch', 'Membuka lowongan, menyeleksi kandidat, mengajukan remunerasi.'], ['Talent', 'Melamar, tanda tangan kontrak, absen, cuti, dan cek payslip.'], ['Mitra Talent Pool', 'Menyalurkan kandidat dan memantau progresnya.']].map(([r, d]) => (
             <div key={r} className="role-card role-stk"><span className="role-img role-av lg"><Sticker name={ROLE_STK[r]} size={150} /></span><div><h3>{r}</h3><p>{d}</p></div></div>
           ))}
         </div>

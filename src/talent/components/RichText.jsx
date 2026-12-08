@@ -3,7 +3,7 @@ import React, { useEffect, useRef } from 'react'
 import { Icon } from './ui.jsx'
 
 const clean = (html) => html.replace(/<(script|style|iframe)[\s\S]*?<\/\1>/gi, '').replace(/ on\w+="[^"]*"/gi, '')
-export const htmlText = (html) => String(html || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim()
+export const htmlText = (html) => String(html || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim()
 
 export function RichText({ value, onChange, placeholder = 'Tulis pesan…', label = 'Isi pesan', minHeight = 160 }) {
   const ref = useRef(null)

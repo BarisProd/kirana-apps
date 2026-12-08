@@ -124,7 +124,7 @@ export function bioOf(p) {
     nama: n, tempat: kota, lahir: `${1 + (h % 27)} ${pick(['Jan', 'Mar', 'Jun', 'Sep', 'Nov'], 2)} ${1992 + (h % 9)}`,
     email: `${first}.${(n.split(' ')[1] || 'talent').toLowerCase()}@contoh.id`, linkedin: `https://linkedin.com/in/${first}-contoh`,
     hp: `0812-55${String(h % 100).padStart(2, '0')}-0${100 + (h % 800)}`,
-    darurat: { nama: pick(['Sri Hartati', 'Budi Santosa', 'Marni Wulandari', 'Agus Setiawan']), hubungan: pick(['Orang tua', 'Saudara', 'Pasangan'], 1), hp: `0813-55${String((h * 3) % 100).padStart(2, '0')}-0${100 + ((h * 7) % 800)}` },
+    darurat: { nama: pick(['Sri Hartati', 'Budi Santosa', 'Marni Wulandari', 'Agus Setiawan']), hubungan: pick(['Orangtua', 'Saudara Kandung', 'Suami/Istri'], 1), hp: `0813-55${String((h * 3) % 100).padStart(2, '0')}-0${100 + ((h * 7) % 800)}` },
     kelamin: p.kelamin || pick(['Perempuan', 'Laki-laki']), nikah: pick(['Belum Menikah', 'Menikah'], 3),
     domisili: `Jl. Contoh No. ${1 + (h % 90)}, ${kota}`, ktp: `Jl. Kenangan No. ${1 + ((h * 2) % 90)}, ${pick(['Bogor', 'Malang', 'Solo', 'Cirebon'], 1)}`,
     ptkp: pick(['TK/0', 'K/0', 'K/1']), nik: `3174••••••••${String(1000 + (h % 9000))}`, npwp: h % 3 ? `••.•••.•••.•-${100 + (h % 800)}.000` : '—',
@@ -230,6 +230,8 @@ const Ro = ({ l, v, opt }) => <div className="ro"><span className="ro-l">{l}{opt
 
 // Detail talent/karyawan: kepala profil + kartu putih 2 kolom, tiap kartu berisi jumlah isian genap, berkas di bawah.
 // editable = dipakai talent di menu Biodata & Berkas (bisa ubah isian & unggah berkas).
+// Isian data diri yang dipilih dari daftar (dropdown), bukan diketik bebas
+const BIO_PILIHAN = { kelamin: ['Perempuan', 'Laki-laki'], nikah: ['Menikah', 'Belum Menikah'], darHub: ['Suami/Istri', 'Orangtua', 'Saudara Kandung', 'Teman', 'Tetangga'] }
 export function TalentBio({ person, backLabel, onBack, crumb, editable = false }) {
   const s = useStore(); const [t, toast] = useToast(); const [mod, setMod] = useState(null); const [edit, setEdit] = useState(''); const [draft, setDraft] = useState({})
   if (!person) return <div className="empty"><p>Data tidak ditemukan.</p><Btn kind="ghost" icon="back" onClick={onBack}>Kembali</Btn></div>
@@ -238,8 +240,8 @@ export function TalentBio({ person, backLabel, onBack, crumb, editable = false }
   const br = isEmp ? s.branches.find((x) => x.id === person.branch)?.name : null
   const avg = b.modul.length ? (b.modul.reduce((a, m) => a + Number(m.skor), 0) / b.modul.length).toFixed(1) : null
   const groups = [
-    { id: 'diri', title: 'Data diri', icon: 'user', rows: [['Jenis kelamin', 'kelamin'], ['Tempat, tanggal lahir', 'ttl', `${b.tempat}, ${b.lahir}`], ['Status pernikahan', 'nikah'], ['NIK', 'nik'], ['Alamat domisili', 'domisili'], ['Alamat KTP', 'ktp']] },
-    { id: 'kontak', title: 'Kontak', icon: 'mail', rows: [['E-mail', 'email'], ['No. handphone', 'hp'], ['LinkedIn', 'linkedin'], ['Kontak darurat', 'darNama', b.darurat.nama], ['Hubungan', 'darHub', b.darurat.hubungan], ['No. HP darurat', 'darHp', b.darurat.hp]] },
+    { id: 'diri', title: 'Data diri', icon: 'user', rows: [['Jenis kelamin', 'kelamin'], ['Tempat, tanggal lahir', 'ttl', b.ttl ?? `${b.tempat}, ${b.lahir}`], ['Status pernikahan', 'nikah'], ['NIK', 'nik'], ['Alamat domisili', 'domisili'], ['Alamat KTP', 'ktp']] },
+    { id: 'kontak', title: 'Kontak', icon: 'mail', rows: [['E-mail', 'email'], ['No. handphone', 'hp'], ['LinkedIn', 'linkedin'], ['Kontak darurat', 'darNama', b.darNama ?? b.darurat.nama], ['Hubungan', 'darHub', b.darHub ?? b.darurat.hubungan], ['No. HP darurat', 'darHp', b.darHp ?? b.darurat.hp]] },
     isEmp
       ? { id: 'kerja', title: 'Pekerjaan', icon: 'briefcase', rows: [['Posisi', 'role', person.role], ['Branch', 'branch', br], ['Divisi', 'divisi', person.divisi || '—'], ['Tipe karyawan', 'type', person.type], ['Tanggal masuk', 'start', fmtDate(person.start)], ['Tanggal akhir kontrak', 'end', fmtDate(person.end)]], lock: true }
       : { id: 'kerja', title: 'Lamaran', icon: 'briefcase', rows: [['Melamar posisi', 'posisi'], ['Ekspektasi gaji', 'eks', b.ekspektasi ? rupiah(b.ekspektasi) : '—'], ['Spesialisasi', 'spes', person.spesialisasi], ['Pengalaman', 'peng', person.pengalaman], ['Pendidikan terakhir', 'pend', person.pendidikan], ['Mitra', 'mitra', person.mitra]], lock: true },
@@ -262,7 +264,9 @@ export function TalentBio({ person, backLabel, onBack, crumb, editable = false }
             {editable && (g.lock ? <span className="pf-lock" title="Diatur HR"><Icon name="lock" size={14} /></span>
               : edit === g.id ? <span className="pf-act"><Btn kind="ghost" onClick={() => setEdit('')}>Batal</Btn><Btn onClick={() => save(g)}>Simpan</Btn></span>
                 : <Btn kind="ghost" icon="edit" onClick={() => { setEdit(g.id); setDraft(Object.fromEntries(g.rows.map((r) => [r[1], val(r)]))) }}>Ubah</Btn>)}</header>
-          <dl className="pf-dl">{g.rows.map((r) => <div key={r[0]}><dt>{r[0]}</dt><dd>{edit === g.id ? <input aria-label={r[0]} value={draft[r[1]] ?? ''} onChange={(e) => setDraft({ ...draft, [r[1]]: e.target.value })} /> : (val(r) || '—')}</dd></div>)}</dl>
+          <dl className="pf-dl">{g.rows.map((r) => <div key={r[0]}><dt>{r[0]}</dt><dd>{edit === g.id ? (BIO_PILIHAN[r[1]]
+            ? <select aria-label={r[0]} value={draft[r[1]] ?? ''} onChange={(e) => setDraft({ ...draft, [r[1]]: e.target.value })}>{!BIO_PILIHAN[r[1]].includes(draft[r[1]]) && <option value={draft[r[1]] ?? ''}>{draft[r[1]] || 'Pilih…'}</option>}{BIO_PILIHAN[r[1]].map((o) => <option key={o}>{o}</option>)}</select>
+            : <input aria-label={r[0]} value={draft[r[1]] ?? ''} onChange={(e) => setDraft({ ...draft, [r[1]]: e.target.value })} />) : (val(r) || '—')}</dd></div>)}</dl>
           {g.extra && b.modul.length > 0 && <div className="pf-mods">{b.modul.map((m) => <button key={m.nama} type="button" onClick={() => setMod(m)}><span>{m.nama}</span><b>{m.skor}</b></button>)}</div>}
         </section>))}</div>
       {LIST_SECTIONS.map((sec) => <BioList key={sec.k} sec={sec} items={b[sec.k] || []} editable={editable} onSave={(items, msg) => { api.saveBio(person.id, { [sec.k]: items }); toast(msg) }} />)}

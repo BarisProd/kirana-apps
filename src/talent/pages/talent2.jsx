@@ -7,7 +7,12 @@ import { useStore, api } from '../services/store.js'
 import { rupiah, calcRow } from '../services/payroll.js'
 import { Btn, Card, Badge, Stat, Table, Tabs, Modal, Field, Toggle, useToast, Avatar, PageHead, Note, Icon, Empty } from '../components/ui.jsx'
 import { AppStats } from '../../app/AppStats.jsx'
-import { LeaveCal } from '../../app/LeaveCal.jsx'
+import { LeaveCal, EventCal } from '../../app/LeaveCal.jsx'
+import { ApprovalTrack } from '../../app/ApprovalTrack.jsx'
+import { Pie3D } from '../../app/Pie3D.jsx'
+import { WaInput } from '../../app/WaInput.jsx'
+import { waToHtml } from '../../app/waFormat.js'
+import { EventForm } from '../../pages/event.jsx'
 import { leaveDates } from '../../services/attendance.js'
 import { aktifCuti, useLookup, fmtDate, ApprovalLine, TalentBio, bioOf } from './shared.jsx'
 import { copyText } from '../lib/clipboard.js'
@@ -59,7 +64,12 @@ export function PretestT(p) { return useKarier('pretest') !== 'buka' ? <KarierTu
 function RequestPage({ page, sub, go, title, desc, col, modul, cols, form, validate, summary, art }) {
   const s = useStore(); const [t, toast] = useToast(); const [tab, setTab] = useState('All')
   if (sub === 'ajukan') return <RequestForm page={page} go={go} title={title} col={col} modul={modul} form={form} validate={validate} />
-  if (sub) { const d = s[col].find((x) => x.id === sub); if (!d) return <Empty text="Pengajuan tidak ditemukan." />; return (
+  if (sub) { const d = s[col].find((x) => x.id === sub); if (!d) return <Empty text="Pengajuan tidak ditemukan." />
+    if (APP_UI) { const me = s.employees.find((e) => e.id === ME); const [lb, tn] = STATUS_ID[d.status] || [d.status, 'neutral']; return (
+      <div className="app-det"><Crumb items={[[title, () => go(page)], ['Detail']]} />
+        <Card title={`Detail ${title.toLowerCase()}`} action={<Badge t={tn}>{lb}</Badge>}><dl className="dl-app">{cols.map((c) => <div key={c.h}><dt>{c.h}</dt><dd>{c.r ? c.r(d) : d[c.k]}{c0(c)}</dd></div>)}</dl></Card>
+        <Card title="Jalur persetujuan"><ApprovalTrack s={s} me={me} modul={modul} d={d} /></Card></div>) }
+    return (
     <><Crumb items={[[title, () => go(page)], ['Detail']]} /><PageHead title={`Detail ${title.toLowerCase()}`}><Badge>{d.status}</Badge></PageHead>
       <div className="grid2"><Card title="Pengajuan"><dl className="dl">{cols.map((c) => <React.Fragment key={c.h}><dt>{c.h}</dt><dd>{c.r ? c.r(d) : d[c.k]}</dd></React.Fragment>)}<dt>Status</dt><dd><Badge>{d.status}</Badge></dd></dl></Card>
         <Card title="Approval line"><ApprovalLine line={d.line || [{ by: 'HR', status: d.status }]} /></Card></div></>) }
@@ -114,7 +124,7 @@ export function CutiT({ sub, go }) {
   const days = (a, b, st = s) => (a && b ? leaveDates(st, { dari: a, sampai: b }, bid).length : 0)
   const usedOf = (n) => s.leaves.filter((l) => l.emp === ME && l.jenis === n && l.status !== 'Rejected').reduce((a, b) => a + b.hari, 0)
   return <RequestPage art="libur" page="cuti" sub={sub} go={go} title="Cuti" desc="Kalender di form menandai libur nasional & blackout dates." col="leaves" modul="Cuti"
-    summary={APP_UI ? <AppStats icon="timeoff" items={aktifCuti(s, ME).map((lt) => ({ label: lt.name, value: `${lt.kuota - usedOf(lt.name)}/${lt.kuota}`, hint: 'sisa hari' }))} />
+    summary={APP_UI ? <AppStats hintFirst icon="timeoff" items={aktifCuti(s, ME).map((lt) => ({ label: lt.name, value: `${lt.kuota - usedOf(lt.name)}/${lt.kuota}`, hint: 'sisa hari' }))} />
       : <div className="stats">{aktifCuti(s, ME).map((lt) => <Stat key={lt.name} label={lt.name} value={`${lt.kuota - usedOf(lt.name)}/${lt.kuota}`} hint="sisa hari" />)}</div>}
     cols={[{ h: 'Jenis', k: 'jenis' }, { h: 'Tanggal', r: (r) => fmtDate(r.dari) + (r.sampai !== r.dari ? ' – ' + fmtDate(r.sampai) : '') }, { h: 'Hari', k: 'hari' }, { h: 'Alasan', k: 'alasan' }]}
     form={{ init: { jenis: aktifCuti(s, ME)[0]?.name || 'Cuti Tahunan', dari: '', sampai: '', alasan: '' }, map: (f) => ({ jenis: f.jenis, dari: f.dari, sampai: f.sampai || f.dari, hari: days(f.dari, f.sampai || f.dari), alasan: f.alasan }),
@@ -136,21 +146,30 @@ export function CutiT({ sub, go }) {
     }} />
 }
 export function LemburT({ sub, go }) {
-  const s = useStore()
+  const s = useStore(); const bid = s.employees.find((e) => e.id === ME)?.branch || 'b1'
   const total = s.overtimes.filter((o) => o.emp === ME && o.status === 'Approved').reduce((a, b) => a + b.durasi, 0)
-  const dur = (f) => Math.max(0, (Number(f.selesai.slice(0, 2)) * 60 + Number(f.selesai.slice(3)) - Number(f.mulai.slice(0, 2)) * 60 - Number(f.mulai.slice(3))) / 60)
+  // Durasi per hari = selesai − mulai (lewat tengah malam dihitung) − istirahat. Total = durasi per hari × jumlah hari.
+  const menit = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3))
+  const kotor = (f) => { let d = menit(f.selesai) - menit(f.mulai); if (d <= 0) d += 1440; return d / 60 }
+  const hariOf = (f) => (f.tanggal ? Math.round((new Date(f.sampai || f.tanggal) - new Date(f.tanggal)) / 864e5) + 1 : 0)
+  const bersih = (f) => Math.max(0, kotor(f) - Number(f.istirahat || 0))
+  const dur = (f) => Math.round(bersih(f) * Math.max(1, hariOf(f)) * 100) / 100
+  const jamTxt = (n) => `${Math.round(n * 100) / 100} jam`
   return <RequestPage art="kerja" page="lembur" sub={sub} go={go} title="Lembur" desc="Lembur yang disetujui otomatis masuk remunerasi bulan berjalan." col="overtimes" modul="Lembur"
     summary={APP_UI ? <AppStats icon="overtime" items={[{ label: 'Lembur disetujui', value: total + ' jam', hint: 'bulan ini' }]} /> : <div className="stats"><Stat icon="star" label="Lembur bulan ini" value={total + ' jam'} /></div>}
-    cols={[{ h: 'Kegiatan', k: 'judul' }, { h: 'Tanggal', r: (r) => fmtDate(r.tanggal) }, { h: 'Jam', k: 'jam' }, { h: 'Durasi', r: (r) => r.durasi + ' jam' }, { h: 'Tipe', k: 'tipe' }]}
-    form={{ init: { tipe: s.overtimeTypes[0]?.name || '', tanggal: today(), mulai: '18:00', selesai: '21:00', judul: '' }, map: (f) => ({ tipe: f.tipe, tanggal: f.tanggal, jam: f.mulai + '–' + f.selesai, durasi: dur(f), judul: f.judul || 'Lembur' }),
+    cols={[{ h: 'Kegiatan', k: 'judul' }, { h: 'Tanggal', r: (r) => fmtDate(r.tanggal) + (r.sampai && r.sampai !== r.tanggal ? ' – ' + fmtDate(r.sampai) : '') }, { h: 'Jam', k: 'jam' }, { h: 'Istirahat', r: (r) => (r.istirahat ? r.istirahat + ' jam' : '—') }, { h: 'Durasi', r: (r) => r.durasi + ' jam' }, { h: 'Tipe', k: 'tipe' }]}
+    form={{ init: { tipe: s.overtimeTypes[0]?.name || '', tanggal: APP_UI ? '' : today(), sampai: APP_UI ? '' : today(), mulai: '18:00', selesai: '21:00', istirahat: '0', judul: '' }, map: (f) => ({ tipe: f.tipe, tanggal: f.tanggal, sampai: f.sampai || f.tanggal, hari: hariOf(f), jam: f.mulai + '–' + f.selesai, istirahat: Number(f.istirahat), durasi: dur(f), judul: f.judul || 'Lembur' }),
       render: (f, setF, st) => <>
         <Field label="Tipe lembur"><select value={f.tipe} onChange={(e) => setF({ ...f, tipe: e.target.value })}>{st.overtimeTypes.map((o) => <option key={o.name}>{o.name}</option>)}</select></Field>
-        <Field label="Tanggal"><input type="date" value={f.tanggal} onChange={(e) => setF({ ...f, tanggal: e.target.value })} /></Field>
-        <div className="form two"><Field label="Mulai"><input type="time" value={f.mulai} onChange={(e) => setF({ ...f, mulai: e.target.value })} /></Field><Field label="Selesai" hint={f.selesai > f.mulai ? `${dur(f)} jam` : undefined}><input type="time" value={f.selesai} onChange={(e) => setF({ ...f, selesai: e.target.value })} /></Field></div>
+        {APP_UI ? <Field label="Tanggal lembur" hint="Ketuk tanggal mulai, lalu tanggal selesai. Satu hari: ketuk sekali."><LeaveCal plain s={st} bid={bid} dari={f.tanggal} sampai={f.sampai} onChange={(r) => setF({ ...f, tanggal: r.dari, sampai: r.sampai })} /></Field>
+          : <div className="form two"><Field label="Dari tanggal"><input type="date" value={f.tanggal} onChange={(e) => setF({ ...f, tanggal: e.target.value, sampai: f.sampai < e.target.value ? e.target.value : f.sampai })} /></Field><Field label="Sampai tanggal"><input type="date" min={f.tanggal} value={f.sampai} onChange={(e) => setF({ ...f, sampai: e.target.value })} /></Field></div>}
+        <div className="form two"><Field label="Mulai Lembur"><input type="time" value={f.mulai} onChange={(e) => setF({ ...f, mulai: e.target.value })} /></Field><Field label="Selesai Lembur"><input type="time" value={f.selesai} onChange={(e) => setF({ ...f, selesai: e.target.value })} /></Field></div>
+        <Field label="Istirahat"><select value={f.istirahat} onChange={(e) => setF({ ...f, istirahat: e.target.value })}>{Array.from({ length: 13 }, (_, i) => <option key={i} value={i}>{i} jam</option>)}</select></Field>
+        <div className="lb-sum" role="status"><span>{jamTxt(kotor(f))} lembur − {f.istirahat} jam istirahat{hariOf(f) > 1 ? ` × ${hariOf(f)} hari` : ''}</span><b>Total {jamTxt(dur(f))}</b></div>
         <Field label="Deskripsi pekerjaan"><textarea rows={3} value={f.judul} onChange={(e) => setF({ ...f, judul: e.target.value })} placeholder="Contoh: rilis aplikasi versi 2.4" /></Field>
         <Field label="Lampiran (opsional)"><input type="file" /></Field></>,
       aside: (f, st) => { const tp = st.overtimeTypes.find((o) => o.name === f.tipe); return tp ? <Card title={tp.name}><dl className="dl"><dt>Maks per bulan</dt><dd>{tp.maks} jam</dd><dt>Komponen</dt><dd>{tp.komponen}</dd><dt>Berlaku</dt><dd>{tp.hari || '—'}</dd></dl></Card> : null } }}
-    validate={(f) => (!f.tipe ? 'Tim HR belum mengatur jenis lembur. Hubungi HR ya.' : f.selesai <= f.mulai ? 'Jam selesai harus setelah jam mulai.' : '')} />
+    validate={(f) => (!f.tipe ? 'Tim HR belum mengatur jenis lembur. Hubungi HR ya.' : !f.tanggal ? 'Pilih tanggal lembur dulu.' : f.mulai === f.selesai ? 'Jam selesai harus berbeda dari jam mulai.' : Number(f.istirahat) >= kotor(f) ? `Istirahat (${f.istirahat} jam) tidak boleh sama atau lebih lama dari waktu lembur (${jamTxt(kotor(f))}).` : '')} />
 }
 export function ReimburseT({ sub, go }) {
   const s = useStore()
@@ -158,15 +177,17 @@ export function ReimburseT({ sub, go }) {
   return <RequestPage art="benefit" page="reimbursement" sub={sub} go={go} title="Reimbursement" desc="Limit per tahun. Dibayar bersama gaji setelah disetujui." col="reimbursements" modul="Reimbursement"
     summary={APP_UI ? <AppStats icon="reimbursement" fit items={s.reimburseTypes.map((r) => ({ label: r.name, value: rupiah(r.limit - used(r.name)), hint: 'sisa dari ' + rupiah(r.limit) }))} />
       : <div className="stats">{s.reimburseTypes.map((r) => <Stat key={r.name} label={r.name} value={rupiah(r.limit - used(r.name))} hint={'sisa dari ' + rupiah(r.limit)} />)}</div>}
-    cols={[{ h: 'Jenis', k: 'jenis' }, { h: 'Judul', k: 'judul' }, { h: 'Tanggal', r: (r) => fmtDate(r.tanggal) }, { h: 'Nominal', r: (r) => rupiah(r.nominal) }]}
-    form={{ init: { jenis: s.reimburseTypes[0]?.name || '', judul: '', tanggal: today(), nominal: '' }, map: (f) => ({ jenis: f.jenis, judul: f.judul || f.jenis, tanggal: f.tanggal, nominal: Number(f.nominal) }),
+    cols={[{ h: 'Jenis', k: 'jenis' }, { h: 'Judul', k: 'judul' }, { h: 'Tanggal', r: (r) => fmtDate(r.tanggal) + (r.sampai && r.sampai !== r.tanggal ? ' – ' + fmtDate(r.sampai) : '') }, { h: 'Nominal', r: (r) => rupiah(r.nominal) }]}
+    form={{ init: { jenis: s.reimburseTypes[0]?.name || '', judul: '', tanggal: APP_UI ? '' : today(), sampai: APP_UI ? '' : today(), nominal: '' }, map: (f) => ({ jenis: f.jenis, judul: f.judul || f.jenis, tanggal: f.tanggal, sampai: f.sampai || f.tanggal, nominal: Number(f.nominal) }),
       render: (f, setF, st) => <>
         <Field label="Jenis klaim"><select value={f.jenis} onChange={(e) => setF({ ...f, jenis: e.target.value })}>{st.reimburseTypes.map((o) => <option key={o.name}>{o.name}</option>)}</select></Field>
         <Field label="Judul"><input value={f.judul} onChange={(e) => setF({ ...f, judul: e.target.value })} placeholder="Contoh: Rawat jalan klinik" /></Field>
-        <div className="form two"><Field label="Tanggal"><input type="date" value={f.tanggal} onChange={(e) => setF({ ...f, tanggal: e.target.value })} /></Field><Field label="Nominal (Rp)"><input type="number" inputMode="numeric" value={f.nominal} onChange={(e) => setF({ ...f, nominal: e.target.value })} /></Field></div>
+        {APP_UI ? <><Field label="Tanggal pengeluaran" hint="Ketuk tanggal mulai, lalu tanggal selesai. Satu hari: ketuk sekali."><LeaveCal plain s={st} bid={st.employees.find((e) => e.id === ME)?.branch || 'b1'} dari={f.tanggal} sampai={f.sampai} onChange={(r) => setF({ ...f, tanggal: r.dari, sampai: r.sampai })} /></Field>
+          <Field label="Nominal (Rp)"><input type="number" inputMode="numeric" value={f.nominal} onChange={(e) => setF({ ...f, nominal: e.target.value })} /></Field></>
+        : <div className="form two"><Field label="Dari tanggal"><input type="date" value={f.tanggal} onChange={(e) => setF({ ...f, tanggal: e.target.value, sampai: (f.sampai || '') < e.target.value ? e.target.value : f.sampai })} /></Field><Field label="Sampai tanggal"><input type="date" min={f.tanggal} value={f.sampai} onChange={(e) => setF({ ...f, sampai: e.target.value })} /></Field><Field label="Nominal (Rp)"><input type="number" inputMode="numeric" value={f.nominal} onChange={(e) => setF({ ...f, nominal: e.target.value })} /></Field></div>}
         <Field label="Bukti (wajib)"><input type="file" multiple /></Field></>,
       aside: (f, st) => { const tp = st.reimburseTypes.find((r) => r.name === f.jenis); return tp ? <Card title="Sisa limit"><div className="big-num">{rupiah(tp.limit - used(tp.name))}</div><p className="muted sm" style={{ margin: 0 }}>dari limit {rupiah(tp.limit)} per tahun</p></Card> : null } }}
-    validate={(f, st) => { const lim = st.reimburseTypes.find((r) => r.name === f.jenis)?.limit || 0; if (!Number(f.nominal)) return 'Isi nominal klaim dulu.'; if (used(f.jenis) + Number(f.nominal) > lim) return 'Nominal melebihi sisa limit tahun ini.'; return '' }} />
+    validate={(f, st) => { const lim = st.reimburseTypes.find((r) => r.name === f.jenis)?.limit || 0; if (!f.tanggal) return 'Pilih tanggal pengeluaran dulu.'; if (!Number(f.nominal)) return 'Isi nominal klaim dulu.'; if (used(f.jenis) + Number(f.nominal) > lim) return 'Nominal melebihi sisa limit tahun ini.'; return '' }} />
 }
 
 // =====================================================================
@@ -200,17 +221,23 @@ export function PayslipT({ sub, go }) {
   if (sub) {
     const p = list.find((x) => x.id === sub); if (!p) return <Empty text="Payslip tidak ditemukan." />
     const c = slipOf(p)
-    const rows = [['Pendapatan', '', ''], ['Gaji Pokok', rupiah(c.gp), ''], ['Tunjangan Posisi', rupiah(c.tp), ''], ['Potongan', '', ''], ['BPJS Kesehatan (1%)', '', '− ' + rupiah(c.emp.kes)], ['JHT (2%)', '', '− ' + rupiah(c.emp.jht)], ['JP (1%)', '', '− ' + rupiah(c.emp.jp)], ['Take home pay', rupiah(c.net), ''], ['Ditanggung perusahaan', '', ''], [`PPh21 (TER ${c.rate}%)`, rupiah(c.pajak), ''], ['JKK + JKM', rupiah(c.comp.jkk + c.comp.jkm), ''], ['JHT + JP perusahaan', rupiah(c.comp.jht + c.comp.jp), ''], ['BPJS Kesehatan perusahaan', rupiah(c.comp.kes), '']]
+    const rows = [['Pendapatan', '', ''], ['Gaji Pokok', rupiah(c.gp), ''], ['Tunjangan Posisi', rupiah(c.tp), ''], ['Potongan', '', ''], ['BPJS Kesehatan (1%)', '', '− ' + rupiah(c.emp.kes)], ['JHT (2%)', '', '− ' + rupiah(c.emp.jht)], ['JP (1%)', '', '− ' + rupiah(c.emp.jp)], ['Take home pay', rupiah(c.net), ''], ['Benefit yang Dibayarkan Perusahaan', '', ''], [`PPh21 (TER ${c.rate}%)`, rupiah(c.pajak), ''], ['JKK + JKM', rupiah(c.comp.jkk + c.comp.jkm), ''], ['JHT + JP perusahaan', rupiah(c.comp.jht + c.comp.jp), ''], ['BPJS Kesehatan perusahaan', rupiah(c.comp.kes), '']]
     const pdf = () => { try { exportPdf({ title: `Payslip ${p.bulan}`, meta: `${me.name} · ${me.role} · ${bName(bOf(p))}`, cols: ['Komponen', 'Nominal', 'Potongan'], rows, file: `payslip_${p.bulan.replace(' ', '-')}_${me.name.replace(/ /g, '-')}` }); toast('Payslip PDF diunduh') } catch (e) { toast('Unduhan diblokir di pratinjau ini') } }
     return (
       <><Crumb items={bOf(p) === current ? [['Payslip', () => go('payslip')], [p.bulan]] : [['Payslip', () => go('payslip')], [bName(bOf(p)), () => go('payslip/f-' + bOf(p))], [p.bulan]]} />
         <PageHead title={`Payslip ${p.bulan}`} sub={`${me.name} · ${me.role} · ${bName(bOf(p))}`}><Btn icon="download" onClick={pdf}>Download PDF</Btn></PageHead>
+        {(() => { const gross = c.gp + c.tp; const pot = c.emp.kes + c.emp.jht + c.emp.jp
+          return <Card title="Komposisi gaji bulan ini"><Pie3D title="Komposisi gaji" items={[{ label: 'Diterima (take home pay)', value: Math.max(0, gross - pot), color: '#12806f', dark: '#0a5247', sub: rupiah(Math.max(0, gross - pot)) }, { label: 'Potongan', value: pot, color: '#f2b233', dark: '#b77f10', sub: rupiah(pot) }]} />
+            <p className="muted sm" style={{ margin: 0, textAlign: 'center' }}>Persentase dari total pendapatan {rupiah(gross)}.</p></Card> })()}
         <Card><div className="slip">
           <h4>Pendapatan</h4>{[['Gaji Pokok', c.gp], ['Tunjangan Posisi', c.tp]].map(([k, v]) => <div key={k}><span>{k}</span><b>{rupiah(v)}</b></div>)}
           <h4>Potongan</h4>{[['BPJS Kesehatan (1%)', c.emp.kes], ['JHT (2%)', c.emp.jht], ['JP (1%)', c.emp.jp]].map(([k, v]) => <div key={k}><span>{k}</span><b>− {rupiah(v)}</b></div>)}
           <div className="slip-total"><span>Take home pay</span><b>{rupiah(c.net)}</b></div>
-          <h4>Ditanggung perusahaan</h4>{[['PPh21 (TER ' + c.rate + '%)', c.pajak], ['JKK + JKM', c.comp.jkk + c.comp.jkm], ['JHT + JP perusahaan', c.comp.jht + c.comp.jp], ['BPJS Kesehatan perusahaan', c.comp.kes]].map(([k, v]) => <div key={k}><span>{k}</span><b>{rupiah(v)}</b></div>)}
-        </div></Card>{t}</>
+        </div></Card>
+        <section className="card slip-ben" aria-labelledby="slip-ben-h"><h3 id="slip-ben-h"><Icon name="star" size={18} />Benefit yang Dibayarkan Perusahaan</h3>
+          <p className="muted sm">Dibayar perusahaan di luar gajimu, tidak memotong take home pay.</p>
+          <div className="slip">{[['PPh21 (TER ' + c.rate + '%)', c.pajak], ['JKK + JKM', c.comp.jkk + c.comp.jkm], ['JHT + JP perusahaan', c.comp.jht + c.comp.jp], ['BPJS Kesehatan perusahaan', c.comp.kes]].map(([k, v]) => <div key={k}><span>{k}</span><b>{rupiah(v)}</b></div>)}
+            <div className="slip-total ben"><span>Total benefit</span><b>{rupiah(c.pajak + c.comp.jkk + c.comp.jkm + c.comp.jht + c.comp.jp + c.comp.kes)}</b></div></div></section>{t}</>
     )
   }
   return (
@@ -379,6 +406,7 @@ function ResignDetail({ r, go }) {
           <div key={x.inv} className="ret"><div className="ret-h"><span className="pf-ic"><Icon name="box" size={18} /></span><div className="grow"><strong>{it.item}</strong><small className="muted">No. seri {it.seri} · kondisi dari kamu: {x.kondisi}</small></div><Badge t={x.cek === 'Diterima' ? 'ok' : x.cek === 'Bermasalah' ? 'bad' : 'warn'}>{x.cek}</Badge></div>
             {x.cek !== 'Menunggu pemeriksaan' && <dl className="pf-dl"><div><dt>Diperiksa</dt><dd>{x.at}</dd></div><div><dt>Bukti serah terima</dt><dd>{x.bukti}</dd></div><div className="full"><dt>Catatan pemeriksa</dt><dd>{x.catatanAdmin || '—'}</dd></div></dl>}</div>) })}</div>}</Card>
       </div>
+      {APP_UI && (() => { const lv = s.approvalLine.find((a) => a.modul === 'Resign')?.level || ['HR']; const first = lv.length; const line = r.line || lv.map((by, i) => ({ by, status: r.status === 'Approved' ? 'Approved' : r.status === 'Rejected' ? (i === first - 1 ? 'Rejected' : 'Approved') : 'Waiting' })); return <Card title="Jalur persetujuan"><ApprovalTrack s={s} me={me} modul="Resign" d={r} line={line} /></Card> })()}
       {r.status === 'Approved' && <p className="quote">Terima kasih atas kebersamaan dan kontribusimu, {me.name.split(' ')[0]}. Sukses selalu di perjalanan berikutnya!</p>}</>
   )
 }
@@ -452,14 +480,20 @@ export function InboxT({ sub, go }) {
   // Notifikasi per akun: n.emp = penerima; notifikasi tanpa emp (blast, payslip, event) hanya untuk karyawan
   const notif = s.inbox.filter((n) => n.to === 'talent' && (n.emp ? n.emp === ME : !kandidat) && !(alumni && n.menu && KERJA_TUTUP.includes(n.menu.split('/')[0])))
   const list = tab === 'Notifikasi' ? notif : tab === 'Pesan masuk' ? masuk : keluar
+  // Angka belum dibaca per tab, supaya jelas angka merah di tab Inbox berasal dari mana
+  const nNotif = notif.filter((n) => !n.read).length; const nMasuk = masuk.filter((m) => !m.dibaca).length
+  const label = (t) => (t === 'Notifikasi' && nNotif ? `Notifikasi (${nNotif})` : t === 'Pesan masuk' && nMasuk ? `Pesan masuk (${nMasuk})` : t)
+  // Buka tab yang punya pesan belum dibaca (sekali saat halaman dibuka)
+  React.useEffect(() => { if (!nNotif && nMasuk) setTab('Pesan masuk') }, [])
   return (
     <><ArtHead art="surat" title="Inbox" sub={kandidat ? 'Kabar lamaran, tawaran, dan jadwal wawancara dari Branch.' : 'Notifikasi dari HR & sistem, dan pesan dari rekan kerja.'}>{!alumni && !kandidat && <Btn icon="send" onClick={() => go('inbox/tulis')}>Tulis pesan</Btn>}</ArtHead>
       {alumni && <Note><div>Kontrakmu sudah berakhir, jadi pesan dengan pegawai di tempat kerja sebelumnya disembunyikan. Pesan akan muncul lagi bersama rekan kerja baru saat kamu punya kontrak baru di perusahaan pengguna Kirana.</div></Note>}
-      <Tabs tabs={['Notifikasi', `Pesan masuk${masuk.filter((m) => !m.dibaca).length ? ` (${masuk.filter((m) => !m.dibaca).length})` : ''}`, 'Terkirim']} value={tab === 'Pesan masuk' ? `Pesan masuk${masuk.filter((m) => !m.dibaca).length ? ` (${masuk.filter((m) => !m.dibaca).length})` : ''}` : tab} onChange={(v) => setTab(v.startsWith('Pesan masuk') ? 'Pesan masuk' : v)} />
+      <Tabs tabs={['Notifikasi', 'Pesan masuk', 'Terkirim'].map(label)} value={label(tab)} onChange={(v) => setTab(['Notifikasi', 'Pesan masuk', 'Terkirim'].find((t) => v.startsWith(t)))} />
+      {tab === 'Notifikasi' && notif.some((n) => !n.read) && <div className="row-end"><button type="button" className="lnk" onClick={() => { const ids = new Set(notif.map((x) => x.id)); api.readAllNotif((n) => ids.has(n.id)) }}>Tandai semua dibaca</button></div>}
       <Card pad={false}>{list.length === 0 ? <Empty text={tab === 'Terkirim' ? 'Belum ada pesan terkirim.' : 'Belum ada pesan.'} /> : <ul className="msg-list">{list.map((m) => (
-        <li key={m.id}><button className={`msg ${tab === 'Pesan masuk' && !m.dibaca ? 'unread' : ''}`} onClick={() => { if (tab !== 'Notifikasi') go('inbox/c-' + (tab === 'Terkirim' ? m.to : m.from)); else if (m.menu) go(m.menu) }}>
+        <li key={m.id}><button className={`msg ${(tab === 'Pesan masuk' && !m.dibaca) || (tab === 'Notifikasi' && !m.read) ? 'unread' : ''}`} onClick={() => { if (tab !== 'Notifikasi') go('inbox/c-' + (tab === 'Terkirim' ? m.to : m.from)); else { if (!m.read) api.readNotif(m.id); if (m.menu) go(m.menu) } }}>
           <Avatar name={tab === 'Notifikasi' ? 'Kirana' : nameOf(tab === 'Terkirim' ? m.to : m.from)} size={36} />
-          <span className="grow"><span className="msg-top"><strong>{tab === 'Notifikasi' ? m.judul : nameOf(tab === 'Terkirim' ? m.to : m.from)}</strong><small>{m.waktu}</small></span><span className="msg-sub">{tab === 'Notifikasi' ? m.isi : <><b>{m.judul}</b> · {htmlText(m.html)}</>}</span></span></button></li>))}</ul>}</Card>
+          <span className="grow"><span className="msg-top"><strong>{tab === 'Notifikasi' ? m.judul : nameOf(tab === 'Terkirim' ? m.to : m.from)}</strong><small>{m.waktu}</small></span><span className="msg-sub">{tab === 'Notifikasi' ? m.isi : <>{m.judul ? <><b>{m.judul}</b> · </> : null}{htmlText(m.html)}</>}</span></span></button></li>))}</ul>}</Card>
       <Modal open={!!open} title={open?.judul || ''} onClose={() => setOpen(null)} footer={<>{open && open.from !== ME && <Btn kind="ghost" icon="send" onClick={() => go(`inbox/tulis?to=${open.from}&judul=${encodeURIComponent('Re: ' + open.judul)}`)}>Balas</Btn>}<Btn kind="ghost" onClick={() => setOpen(null)}>Tutup</Btn></>}>
         {open && <><p className="muted sm" style={{ margin: 0 }}>{open.from === ME ? 'Kepada ' + nameOf(open.to) : 'Dari ' + nameOf(open.from)} · {open.waktu}</p><div className="msg-body" dangerouslySetInnerHTML={{ __html: open.html }} /></>}
       </Modal></>
@@ -471,7 +505,7 @@ const chatTime = (w) => (w || '').slice(11, 16)
 const chatDay = (w) => { const d = (w || '').slice(0, 10); const t = today(); const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10); return d === t ? 'Hari ini' : d === y ? 'Kemarin' : fmtDate(d) }
 function ChatPage({ go, other }) {
   const s = useStore(); const { branch } = useLookup(); const [t, toast] = useToast()
-  const [q, setQ] = useState(''); const [judul, setJudul] = useState(''); const [html, setHtml] = useState(''); const [tried, setTried] = useState(false); const [key, setKey] = useState(0)
+  const [q, setQ] = useState(''); const [judul, setJudul] = useState(''); const [html, setHtml] = useState(''); const [wa, setWa] = useState(''); const [tried, setTried] = useState(false); const [key, setKey] = useState(0)
   const person = (id) => (id === 'hr' ? { id: 'hr', name: 'HR (Human Capital)', role: 'Tim HR', branch: '' } : s.employees.find((e) => e.id === id) || { id, name: id })
   const mine = s.messages.filter((m) => m.from === ME || m.to === ME)
   const peers = [...new Set(mine.map((m) => (m.from === ME ? m.to : m.from)))]
@@ -480,10 +514,12 @@ function ChatPage({ go, other }) {
     .filter((c) => c.p.name.toLowerCase().includes(q.toLowerCase())).sort((a, b) => (b.last?.waktu || '').localeCompare(a.last?.waktu || ''))
   const thread = mine.filter((m) => m.from === other || m.to === other).sort((a, b) => a.waktu.localeCompare(b.waktu))
   const lastJudul = thread.length ? thread[thread.length - 1].judul : ''
-  React.useEffect(() => { thread.filter((m) => m.from === other && !m.dibaca).forEach((m) => api.readMessage(m.id)); setJudul(lastJudul ? (lastJudul.startsWith('Re: ') ? lastJudul : 'Re: ' + lastJudul) : ''); setHtml(''); setTried(false); setKey((k) => k + 1) }, [other])
+  React.useEffect(() => { thread.filter((m) => m.from === other && !m.dibaca).forEach((m) => api.readMessage(m.id)); setJudul(lastJudul ? (lastJudul.startsWith('Re: ') ? lastJudul : 'Re: ' + lastJudul) : ''); setHtml(''); setWa(''); setTried(false); setKey((k) => k + 1) }, [other])
   React.useEffect(() => { const el = document.querySelector('.wa-thread'); if (el) el.scrollTop = el.scrollHeight }, [thread.length, other])
   const p = person(other)
-  const kirim = () => { setTried(true); if (!judul.trim() || !htmlText(html)) return; api.sendMessage({ from: ME, to: other, judul: judul.trim(), html }); setHtml(''); setKey((k) => k + 1); setTried(false); toast('Pesan terkirim') }
+  // Aplikasi: tanpa judul, isi pakai format WhatsApp
+  const kirim = () => { setTried(true); if (APP_UI) { if (!wa.trim()) return; api.sendMessage({ from: ME, to: other, judul: '', html: waToHtml(wa) }); setWa(''); setTried(false); toast('Pesan terkirim'); return }
+    if (!judul.trim() || !htmlText(html)) return; api.sendMessage({ from: ME, to: other, judul: judul.trim(), html }); setHtml(''); setKey((k) => k + 1); setTried(false); toast('Pesan terkirim') }
   let lastDay = ''
   return (
     <><Crumb items={[['Inbox', () => go('inbox')], [p.name]]} />
@@ -501,25 +537,35 @@ function ChatPage({ go, other }) {
             {thread.length === 0 && <p className="wa-empty">Belum ada pesan. Mulai percakapan dengan {p.name.split(' ')[0]} di bawah.</p>}
             {thread.map((m) => { const d = chatDay(m.waktu); const show = d !== lastDay; lastDay = d; const me = m.from === ME; return (
               <React.Fragment key={m.id}>{show && <div className="wa-day"><span>{d}</span></div>}
-                <div className={`wa-msg ${me ? 'me' : ''}`}><div className="wa-bub"><b className="wa-subj">{m.judul}</b><div className="wa-body" dangerouslySetInnerHTML={{ __html: m.html }} /><span className="wa-meta">{chatTime(m.waktu)}{me && <span className={`wa-tick ${m.dibaca ? 'read' : ''}`} aria-label={m.dibaca ? 'Dibaca' : 'Terkirim'}>✓✓</span>}</span></div></div></React.Fragment>) })}
+                <div className={`wa-msg ${me ? 'me' : ''}`}><div className="wa-bub">{m.judul && <b className="wa-subj">{m.judul}</b>}<div className="wa-body" dangerouslySetInnerHTML={{ __html: m.html }} /><span className="wa-meta">{chatTime(m.waktu)}{me && <span className={`wa-tick ${m.dibaca ? 'read' : ''}`} aria-label={m.dibaca ? 'Dibaca' : 'Terkirim'}>✓✓</span>}</span></div></div></React.Fragment>) })}
           </div>
-          <div className="wa-compose form compose">
+          {APP_UI ? <div className="wa-compose form compose"><WaInput rows={2} value={wa} onChange={setWa} invalid={tried && !wa.trim()} />{tried && !wa.trim() && <span className="err-t" style={{ margin: 0 }}>Isi pesan belum ada.</span>}<Btn icon="send" className="wa-send" onClick={kirim}>Kirim</Btn></div>
+          : <div className="wa-compose form compose">
             <Field label="Judul"><input value={judul} maxLength={100} aria-invalid={tried && !judul.trim()} onChange={(e) => setJudul(e.target.value)} placeholder="Contoh: Bahan rapat Kamis" /></Field>
-            <div className="field"><span className="field-l">Isi pesan</span><RichText key={key} value={html} onChange={setHtml} minHeight={48} />{tried && !htmlText(html) && <span className="err-t" style={{ margin: 0 }}>Isi pesan belum ada.</span>}</div>
+            <div className="field"><span className="field-l">Isi pesan</span><PlainMsg key={key} rows={2} onChange={setHtml} />{tried && !htmlText(html) && <span className="err-t" style={{ margin: 0 }}>Isi pesan belum ada.</span>}</div>
             <Btn icon="send" className="wa-send" onClick={kirim}>Kirim</Btn>
-          </div>
+          </div>}
         </section>
       </div>{t}</>
   )
 }
 
+// Inbox web: isi pesan teks biasa (tanpa tombol tebal/miring/garis bawah/daftar/link). Disimpan sebagai HTML aman (baris baru → <br>).
+const escHtml = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+function PlainMsg({ rows, onChange }) {
+  const [v, setV] = useState('')
+  return <textarea className="msg-plain" rows={rows} value={v} placeholder="Tulis pesan…" aria-label="Isi pesan" onChange={(e) => { setV(e.target.value); onChange(e.target.value.trim() ? escHtml(e.target.value).replace(/\n/g, '<br>') : '') }} />
+}
 function Compose({ go, to: to0, judul: j0 }) {
   const s = useStore(); const [t, toast] = useToast(); const { branch } = useLookup()
   const divisi = [...new Set(s.employees.map((e) => e.divisi).filter(Boolean))].sort()
-  const [dv, setDv] = useState(''); const [q, setQ] = useState(''); const [to, setTo] = useState(to0); const [judul, setJudul] = useState(j0); const [html, setHtml] = useState(''); const [tried, setTried] = useState(false); const [openList, setOpenList] = useState(!to0)
+  const [dv, setDv] = useState(''); const [q, setQ] = useState(''); const [to, setTo] = useState(to0); const [judul, setJudul] = useState(j0); const [html, setHtml] = useState(''); const [wa, setWa] = useState(''); const [tried, setTried] = useState(false); const [openList, setOpenList] = useState(!to0)
   const people = s.employees.filter((e) => e.id !== ME && (!dv || e.divisi === dv) && e.name.toLowerCase().includes(q.toLowerCase()))
   const target = to === 'hr' ? { name: 'HR (Human Capital)', role: 'Tim HR', branch: '' } : s.employees.find((e) => e.id === to)
-  const kirim = () => { setTried(true); if (!to || !judul.trim() || !htmlText(html)) return; api.sendMessage({ from: ME, to, judul: judul.trim(), html }); toast('Pesan terkirim'); setTimeout(() => go('inbox/c-' + to), 400) }
+  const kirim = () => { setTried(true)
+    if (APP_UI) { if (!to || !wa.trim()) return; api.sendMessage({ from: ME, to, judul: '', html: waToHtml(wa) }) }
+    else { if (!to || !judul.trim() || !htmlText(html)) return; api.sendMessage({ from: ME, to, judul: judul.trim(), html }) }
+    toast('Pesan terkirim'); setTimeout(() => go('inbox/c-' + to), 400) }
   return (
     <><Crumb items={[['Inbox', () => go('inbox')], ['Tulis pesan']]} /><PageHead title="Tulis pesan" sub="Kirim pesan ke rekan kerja di Branch mana pun." />
       <Card className="compose-card"><div className="form compose">
@@ -533,8 +579,9 @@ function Compose({ go, to: to0, judul: j0 }) {
                 {!people.length && <li className="muted sm" style={{ padding: '10px 14px' }}>Tidak ada nama yang cocok.</li>}</ul>
               {tried && !to && <span className="err-t" style={{ margin: 0 }}>Pilih penerima dulu.</span>}</div>}
         </div>
-        <Field label="Judul"><input value={judul} maxLength={100} aria-invalid={tried && !judul.trim()} onChange={(e) => setJudul(e.target.value)} placeholder="Contoh: Bahan rapat Kamis" /></Field>
-        <div className="field"><span className="field-l">Isi pesan</span><RichText value={html} onChange={setHtml} />{tried && !htmlText(html) && <span className="err-t" style={{ margin: 0 }}>Isi pesan belum ada.</span>}</div>
+        {APP_UI ? <div className="field"><span className="field-l">Isi pesan</span><WaInput rows={5} value={wa} onChange={setWa} invalid={tried && !wa.trim()} />{tried && !wa.trim() && <span className="err-t" style={{ margin: 0 }}>Isi pesan belum ada.</span>}</div>
+        : <><Field label="Judul"><input value={judul} maxLength={100} aria-invalid={tried && !judul.trim()} onChange={(e) => setJudul(e.target.value)} placeholder="Contoh: Bahan rapat Kamis" /></Field>
+        <div className="field"><span className="field-l">Isi pesan</span><PlainMsg rows={6} onChange={setHtml} />{tried && !htmlText(html) && <span className="err-t" style={{ margin: 0 }}>Isi pesan belum ada.</span>}</div></>}
       </div>
         <div className="row-end"><Btn kind="ghost" onClick={() => go('inbox')}>Batal</Btn><Btn icon="send" onClick={kirim}>Kirim</Btn></div></Card>{t}</>
   )
@@ -545,22 +592,34 @@ function Compose({ go, to: to0, judul: j0 }) {
 // =====================================================================
 const BLN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember']
 export function EventT({ sub, go }) {
+  const s0 = useStore(); const me0 = useMe(); const myB = me0?.branch || 'b1'
+  // Talent web: boleh membuat event untuk Branch sendiri (peserta hanya karyawan Branch itu); ubah/hapus hanya event buatannya
+  if (!APP_UI && sub === 'baru') return <EventForm go={go} scope={myB} init={{ branch: myB, tanggal: '', mulai: '', selesai: '', judul: '', gambar: null, peserta: [], kategori: '', link: '', deskripsi: '', dibuat: ME }} />
+  if (!APP_UI && sub && sub.startsWith('ubah-')) { const ev = s0.events.find((x) => x.id === sub.slice(5)); return ev && ev.dibuat === ME ? <EventForm go={go} scope={myB} init={ev} /> : <Empty text="Event tidak ditemukan atau bukan buatanmu." /> }
   if (sub) return <EventDetail id={sub} go={go} />
+  return <EventListT go={go} />
+}
+function EventListT({ go }) {
   const s = useStore(); const me = useMe(); const now = new Date(); const [ym, setYm] = useState({ y: now.getFullYear(), m: now.getMonth() })
   const pre = `${ym.y}-${String(ym.m + 1).padStart(2, '0')}`
-  const evs = s.events.filter((e) => (e.branch === 'all' || e.branch === me.branch) && e.tanggal.startsWith(pre)).sort((a, b) => (a.tanggal + a.mulai).localeCompare(b.tanggal + b.mulai))
-  const libur = s.holidays.filter((h) => h.tanggal.startsWith(pre))
-  const move = (d) => { const n = new Date(ym.y, ym.m + d, 1); setYm({ y: n.getFullYear(), m: n.getMonth() }) }
+  const [sel, setSel] = useState('')
+  const bulanIni = s.events.filter((e) => (e.branch === 'all' || e.branch === me.branch) && e.tanggal.startsWith(pre)).sort((a, b) => (a.tanggal + a.mulai).localeCompare(b.tanggal + b.mulai))
+  const evs = sel ? bulanIni.filter((e) => e.tanggal === sel) : bulanIni
+  const libur = [...new Map(s.holidays.filter((h) => h.tanggal.startsWith(pre)).map((h) => [h.tanggal + h.nama, h])).values()]
+  const move = (d) => { const n = new Date(ym.y, ym.m + d, 1); setYm({ y: n.getFullYear(), m: n.getMonth() }); setSel('') }
   return (
     <><ArtHead art="megaphone" title="Event" sub="Agenda kantor untuk Branch-mu dan acara semua Branch." />
-      <div className="month-nav"><button className="icon-btn" aria-label="Bulan sebelumnya" onClick={() => move(-1)}><Icon name="back" size={18} /></button><strong>{BLN[ym.m]} {ym.y}</strong><button className="icon-btn" aria-label="Bulan berikutnya" onClick={() => move(1)}><Icon name="arrowRight" size={18} /></button></div>
-      {evs.length ? <div className="ev-cards">{evs.map((e) => <button type="button" key={e.id} className="card ev-card ev-btn" onClick={() => go('event/' + e.id)} aria-label={`Lihat detail ${e.judul}`}><div className="ev-date-b"><b>{Number(e.tanggal.slice(8))}</b><small>{BLN[ym.m].slice(0, 3)}</small></div><div className="grow"><strong>{e.judul}</strong><p className="muted sm">{e.mulai}–{e.selesai} · {e.kategori}{e.branch === 'all' ? ' · Semua Branch' : ''}</p><p className="sm ev-desc">{e.deskripsi}</p></div><Icon name="arrowRight" size={18} /></button>)}</div> : <Card><Empty text={`Belum ada event di ${BLN[ym.m]}.`} icon="megaphone" title={`Belum ada acara di ${BLN[ym.m]}`} hint="Coba lihat bulan lain dengan tombol panah, atau cek lagi nanti." /></Card>}
-      {libur.length > 0 && <Card title={`Libur ${BLN[ym.m]}`}><ul className="hol-list">{libur.map((h) => <li key={h.tanggal}><Badge t="bad">Libur</Badge><span><b>{fmtDate(h.tanggal)}</b>{h.nama}</span></li>)}</ul></Card>}</>
+      {!APP_UI && <div className="row-end" style={{ marginTop: 0 }}><Btn icon="plus" onClick={() => go('event/baru')}>Buat event</Btn></div>}
+      {APP_UI ? <><EventCal s={s} bid={me.branch || 'b1'} y={ym.y} m={ym.m} onMove={move} events={bulanIni} sel={sel} onSel={setSel} />
+        {sel && <p className="ev-filter"><span>Event {fmtDate(sel)}</span><button type="button" className="lnk" onClick={() => setSel('')}>Tampilkan semua</button></p>}</>
+      : <div className="month-nav"><button className="icon-btn" aria-label="Bulan sebelumnya" onClick={() => move(-1)}><Icon name="back" size={18} /></button><strong>{BLN[ym.m]} {ym.y}</strong><button className="icon-btn" aria-label="Bulan berikutnya" onClick={() => move(1)}><Icon name="arrowRight" size={18} /></button></div>}
+      {evs.length ? <div className="ev-cards">{evs.map((e) => <button type="button" key={e.id} className="card ev-card ev-btn" onClick={() => go('event/' + e.id)} aria-label={`Lihat detail ${e.judul}`}><div className="ev-date-b"><b>{Number(e.tanggal.slice(8))}</b><small>{BLN[ym.m].slice(0, 3)}</small></div><div className="grow"><strong>{e.judul}</strong><p className="muted sm">{e.mulai}–{e.selesai} · {e.kategori}{e.branch === 'all' ? ' · Semua Branch' : ''}</p><p className="sm ev-desc">{e.deskripsi}</p></div><Icon name="arrowRight" size={18} /></button>)}</div> : <Card><Empty text={sel ? `Tidak ada event pada ${fmtDate(sel)}.` : `Belum ada event di ${BLN[ym.m]}.`} icon="megaphone" title={sel ? `Tidak ada acara pada ${fmtDate(sel)}` : `Belum ada acara di ${BLN[ym.m]}`} hint="Coba lihat bulan lain dengan tombol panah, atau cek lagi nanti." /></Card>}
+      {libur.length > 0 && <Card title={`Libur ${BLN[ym.m]}`}><ul className="hol-list">{libur.map((h) => <li key={h.tanggal + h.nama}><Badge t="bad">Libur</Badge><span><b>{fmtDate(h.tanggal)}</b>{h.nama}</span></li>)}</ul></Card>}</>
   )
 }
 
 function EventDetail({ id, go }) {
-  const s = useStore(); const { branch } = useLookup(); const [t, toast] = useToast(); const e = s.events.find((x) => x.id === id)
+  const s = useStore(); const { branch } = useLookup(); const [t, toast] = useToast(); const [del, setDel] = useState(false); const e = s.events.find((x) => x.id === id)
   if (!e) return <Empty text="Event tidak ditemukan." />
   const peserta = e.peserta === 'all' ? s.employees.filter((x) => e.branch === 'all' || x.branch === e.branch) : s.employees.filter((x) => (e.peserta || []).includes(x.id))
   const ikut = e.peserta === 'all' || (e.peserta || []).includes(ME)
@@ -575,10 +634,11 @@ function EventDetail({ id, go }) {
           <h1>{e.judul}</h1>
           <dl className="evd-dl"><div><dt><Icon name="calendar" size={16} />Tanggal</dt><dd>{hari}</dd></div><div><dt><Icon name="clock" size={16} />Waktu</dt><dd>{e.mulai} – {e.selesai} WIB</dd></div><div><dt><Icon name="pin" size={16} />Lokasi</dt><dd>{e.kategori === 'Online' ? 'Online' : branch(e.branch) || 'Kantor'}</dd></div></dl>
           <p className="evd-desc">{e.deskripsi || 'Tidak ada deskripsi.'}</p>
-          <div className="evd-act">{e.link && <a className="btn btn-primary" href={e.link} target="_blank" rel="noopener noreferrer"><Icon name="send" size={16} />Gabung meeting</a>}<Btn kind="ghost" icon="calendar" onClick={ics}>Tambah ke kalender</Btn></div>
+          <div className="evd-act">{e.link && <a className="btn btn-primary" href={e.link} target="_blank" rel="noopener noreferrer"><Icon name="send" size={16} />Gabung meeting</a>}<Btn kind="ghost" icon="calendar" onClick={ics}>Tambah ke kalender</Btn>{!APP_UI && e.dibuat === ME && <><Btn kind="ghost" icon="edit" onClick={() => go('event/ubah-' + e.id)}>Ubah</Btn><Btn kind="ghost" icon="trash" onClick={() => setDel(true)}>Hapus</Btn></>}</div>
         </div>
       </article>
-      <Card title={`Peserta (${peserta.length})`}><div className="evd-ppl">{peserta.slice(0, 40).map((p) => <span key={p.id} className="evd-p"><Avatar name={p.name} size={32} /><span><b>{p.name}</b><small className="muted">{p.role}</small></span></span>)}</div></Card>{t}</>
+      <Card title={`Peserta (${peserta.length})`}><div className="evd-ppl">{peserta.slice(0, 40).map((p) => <span key={p.id} className="evd-p"><Avatar name={p.name} size={32} /><span><b>{p.name}</b><small className="muted">{p.role}</small></span></span>)}</div></Card>
+      <Modal open={del} title="Hapus event" onClose={() => setDel(false)} footer={<><Btn kind="ghost" onClick={() => setDel(false)}>Batal</Btn><Btn onClick={() => { api.deleteEvent(e.id); setDel(false); go('event') }}>Ya, hapus</Btn></>}><p style={{ margin: 0 }}>Event <b>“{e.judul}”</b> akan dihapus dan tidak bisa dikembalikan.</p></Modal>{t}</>
   )
 }
 // Struktur tim dari Setup Aktivitas › Organisasi: atasan = node induk, rekan tim = node lain dengan atasan yang sama
@@ -617,9 +677,10 @@ function KaryawanDetail({ id, go }) {
   return (
     <><Crumb items={[['Karyawan', () => go('karyawan')], [e.name]]} />
       <section className="card kd-head"><Avatar name={e.name} size={84} /><div className="grow"><h1>{e.name}{id === ME ? ' (Kamu)' : ''}</h1><p className="muted">{jabatan}{divName || e.divisi ? ' · ' + (divName || e.divisi) : ''} · {branch(e.branch)}</p>{cuti && <Badge t="warn">Sedang cuti hari ini</Badge>}</div>
-        {id !== ME && <Btn icon="send" onClick={() => go('inbox/c-' + e.id)}>Kirim pesan</Btn>}</section>
+        {id !== ME && !APP_UI && <Btn icon="send" onClick={() => go('inbox/c-' + e.id)}>Kirim pesan</Btn>}</section>
       <div className="kd-grid">
-        <Card title="Kontak"><div className="contact-copy">{[['mail', 'E-mail', bio.email], ['user', 'No. telepon', bio.hp]].map(([ic, l, v]) => <button key={l} type="button" className="cc-row" onClick={async () => { (await copyText(v)) ? toast(`${l} ${e.name.split(' ')[0]} disalin`) : toast('Browser menolak menyalin. Salin manual ya.') }} aria-label={`Salin ${l} ${v}`}><span className="li-ic"><Icon name={ic} size={18} /></span><span className="grow"><small className="muted">{l}</small><b>{v}</b></span><span className="cc-hint"><Icon name="copy" size={16} />Salin</span></button>)}</div></Card>
+        <Card title="Kontak"><div className="contact-copy">{[['mail', 'E-mail', bio.email], ['user', 'No. telepon', bio.hp]].map(([ic, l, v]) => <button key={l} type="button" className="cc-row" onClick={async () => { (await copyText(v)) ? toast(`${l} ${e.name.split(' ')[0]} disalin`) : toast('Browser menolak menyalin. Salin manual ya.') }} aria-label={`Salin ${l} ${v}`}><span className="li-ic"><Icon name={ic} size={18} /></span><span className="grow"><small className="muted">{l}</small><b>{v}</b></span><span className="cc-hint"><Icon name="copy" size={16} />Salin</span></button>)}</div>
+          {id !== ME && APP_UI && <div className="kd-msg"><Btn icon="send" onClick={() => go('inbox/c-' + e.id)}>Kirim pesan ke {e.name.split(' ')[0]}</Btn></div>}</Card>
         <Card title="Atasan">{!node ? <p className="muted kd-empty">Posisi {e.name.split(' ')[0]} belum diatur di struktur organisasi.</p>
           : atasanEmp ? <Person n={atasan} /> : atasan ? <p className="muted kd-empty">Posisi atasan ({atasan.jabatan}) belum terisi.</p>
             : <p className="muted kd-empty">{e.name.split(' ')[0]} berada di posisi tertinggi ({node.jabatan}), jadi tidak memiliki atasan.</p>}</Card>

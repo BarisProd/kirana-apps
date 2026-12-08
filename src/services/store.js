@@ -280,11 +280,11 @@ export const api = {
   clock: (kind, foto = '') => update((s) => { s.clock[kind] = nowTime(); s.clock[kind + 'Foto'] = foto; if (kind === 'out') s.attendance.unshift({ emp: ME, tanggal: today(), masuk: s.clock.in, pulang: s.clock.out, status: s.clock.in > '09:00' ? 'Terlambat' : 'Hadir', lokasi: 'Kantor Jakarta', fotoMasuk: s.clock.inFoto, fotoPulang: s.clock.outFoto }) }),
   request: (col, item, modul) => update((s) => {
     const line = s.approvalLine.find((a) => a.modul === modul)
-    s[col].unshift({ id: uid(col), status: 'Waiting', line: line?.aktif ? line.level.map((by) => ({ by, status: 'Waiting' })) : [{ by: 'HR', status: 'Waiting' }], ...item })
+    s[col].unshift({ id: uid(col), status: 'Waiting', diajukanAt: today() + ' ' + nowTime(), line: line?.aktif ? line.level.map((by) => ({ by, status: 'Waiting' })) : [{ by: 'HR', status: 'Waiting' }], ...item })
   }),
   decide: (col, id, ok, by = 'HR') => update((s) => {
     const it = s[col].find((x) => x.id === id)
-    if (it.line) { const step = it.line.find((l) => l.status === 'Waiting'); if (step) step.status = ok ? 'Approved' : 'Rejected' }
+    if (it.line) { const step = it.line.find((l) => l.status === 'Waiting'); if (step) { step.status = ok ? 'Approved' : 'Rejected'; step.at = today() + ' ' + nowTime() } }
     const done = !it.line || it.line.every((l) => l.status === 'Approved')
     it.status = !ok ? 'Rejected' : done ? 'Approved' : 'Waiting'
   }),

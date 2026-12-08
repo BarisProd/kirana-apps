@@ -47,7 +47,7 @@ export function canDo(admin, k, a) {
 export const accSummary = (admin) => { const k = admin.perms.filter((p) => !SUPER_ONLY.includes(p)); const kel = k.filter((p) => ['c', 'u', 'd'].some((a) => admin.acc?.[p]?.[a])); return { lihat: k.length, kelola: kel.length } }
 
 export const BRANCH_MENU = [
-  { group: 'Umum', items: [['dashboard', 'Dashboard', 'home']] },
+  { group: 'Umum', items: [['dashboard', 'Dashboard', 'home'], ['event', 'Event', 'calendar']] },
   { group: 'Rekrutmen', items: [['lowongan', 'Lowongan', 'briefcase'], ['seleksi', 'Seleksi Kandidat', 'users'], ['talent-pool', 'Talent Pool', 'star']] },
   { group: 'Karyawan', items: [['data-karyawan', 'Data Karyawan', 'user'], ['remunerasi', 'Remunerasi', 'wallet'], ['payslip', 'Payslip', 'receipt']] },
   { group: 'Lihat data (read-only)', items: [['absensi', 'Absensi', 'clock'], ['dashboard-absensi', 'Dashboard Absensi', 'chart'], ['cuti', 'Cuti', 'calendar'], ['lembur', 'Lembur', 'star'], ['reimbursement', 'Reimbursement', 'receipt'], ['inventaris', 'Inventaris', 'box'], ['audit-aset', 'Audit Aset', 'layers'], ['resign', 'Resign', 'door']] },

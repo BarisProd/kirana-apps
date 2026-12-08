@@ -229,7 +229,7 @@ export function PayslipT() {
         <div className="slip"><h4>Pendapatan</h4>{[['Gaji Pokok', c.gp], ['Tunjangan Posisi', c.tp]].map(([k, v]) => <div key={k}><span>{k}</span><b>{rupiah(v)}</b></div>)}
           <h4>Potongan</h4>{[['BPJS Kesehatan (1%)', c.emp.kes], ['JHT (2%)', c.emp.jht], ['JP (1%)', c.emp.jp]].map(([k, v]) => <div key={k}><span>{k}</span><b>− {rupiah(v)}</b></div>)}
           <div className="slip-total"><span>Take home pay</span><b>{rupiah(c.net)}</b></div>
-          <h4>Ditanggung perusahaan</h4>{[['PPh21 (TER ' + c.rate + '%)', c.pajak], ['JKK + JKM', c.comp.jkk + c.comp.jkm], ['JHT + JP perusahaan', c.comp.jht + c.comp.jp], ['BPJS Kesehatan perusahaan', c.comp.kes]].map(([k, v]) => <div key={k}><span>{k}</span><b>{rupiah(v)}</b></div>)}</div>
+          <h4>Benefit yang Dibayarkan Perusahaan</h4>{[['PPh21 (TER ' + c.rate + '%)', c.pajak], ['JKK + JKM', c.comp.jkk + c.comp.jkm], ['JHT + JP perusahaan', c.comp.jht + c.comp.jp], ['BPJS Kesehatan perusahaan', c.comp.kes]].map(([k, v]) => <div key={k}><span>{k}</span><b>{rupiah(v)}</b></div>)}</div>
       </Modal>
     </>
   )
