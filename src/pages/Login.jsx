@@ -3,7 +3,7 @@ import { useNavigate } from '../lib/router.jsx'
 import { Icon, Btn } from '../components/ui.jsx'
 import { Sticker } from '../components/Sticker.jsx'
 import { Logo } from './Landing.jsx'
-import { signInAny, validEmail, PORTAL, roleAllowed } from '../services/auth.js'
+import { signInAny, validEmail, PORTAL, roleAllowed, setPeran } from '../services/auth.js'
 import { setMe } from '../talent/services/session.js'
 import { SocialLogin } from '../talent/components/SocialLogin.jsx'
 
@@ -24,6 +24,7 @@ export default function Login() {
     if (!r.ok) return setErr(r.error)
     if (!roleAllowed(r.user.role)) return setErr(ADMIN ? 'Akun ini tidak bisa masuk di sini. Silakan masuk lewat web Kirana.' : 'Akun ini masuk lewat portal Admin Kirana, bukan di sini.')
     if (r.user.role === 'talent') setMe(r.user.id)
+    setPeran(r.user.role)
     nav(ROUTE[r.user.role] || `/app/${r.user.role}/dashboard`)
   }
   return (
@@ -50,7 +51,7 @@ export default function Login() {
           </div>
           <div className="login-slot" aria-live="polite">
             {err ? <div className="err" role="alert"><Icon name="x" size={16} /><div><b>Belum bisa masuk</b><p>{err}</p></div></div>
-              : forgot ? <p className="note-s">{ADMIN ? 'Hubungi pengelola akun Kirana di perusahaanmu untuk mengatur ulang password.' : 'Karyawan & Branch: hubungi admin/HR perusahaanmu. Pelamar & mitra: hubungi tim Kirana.'} Tautan reset dikirim ke e-mail terdaftar.</p>
+              : forgot ? <p className="note-s">{ADMIN ? 'Hubungi pengelola akun Kirana di perusahaanmu untuk mengatur ulang password.' : 'Karyawan & Branch: hubungi admin/HR perusahaanmu. Pelamar & mitra: hubungi tim Kirana.'} Setelah itu, admin mengirim tautan reset ke e-mail terdaftarmu (prototipe: e-mail belum benar-benar terkirim).</p>
               : ADMIN ? <p className="note-s">Halaman ini hanya untuk akun pengelola. Karyawan, Branch, pelamar, dan mitra masuk lewat web Kirana.</p>
               : <p className="note-s">Pelamar baru? <a className="lnk" href="#/daftar">Buat akun</a> dengan e-mail pribadi, Google, atau LinkedIn. Mau lihat lowongan dulu? <a className="lnk" href="#/lowongan">Lihat lowongan</a></p>}
           </div>

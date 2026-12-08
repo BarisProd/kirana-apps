@@ -515,3 +515,13 @@
 .wa-body code { font-family:ui-monospace,Menlo,monospace; font-size:.9em; background:rgba(0,0,0,.06); border-radius:4px; padding:0 4px }
 .wa-body code.wa-mono { background:none; padding:0 }
 .kirana-app .evd-img{position:relative;overflow:hidden;width:100%;aspect-ratio:1074/660;height:auto!important;min-height:0!important}.kirana-app .evd-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* v1.3.10 Inbox app: daftar nama dulu, ketuk → halaman percakapan */
+.kirana-app .msg-person { align-items:center }
+.kirana-app .msg-person .msg-top .msg-sub { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.kirana-app .msg-person > svg { color:var(--mut); flex:none }
+.kirana-app .msg-person.unread strong { font-weight:900 }
+.msg-count { min-width:22px; height:22px; padding:0 6px; border-radius:11px; background:var(--g); color:#fff; font:800 12px/22px Nunito,sans-serif; text-align:center; flex:none }
+.kirana-app .msg-person { padding:12px 16px; gap:12px }
+.kirana-app .msg-person .grow { flex:1; min-width:0; grid-template-columns:minmax(0,1fr) }
+.kirana-app .msg-person .msg-top { align-items:center; gap:8px; min-width:0 }
+.kirana-app .msg-person .msg-top strong { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }

@@ -1,5 +1,6 @@
 // Data layer terpusat. Mode 'mock' = state di memori (hilang saat reload, TIDAK pakai localStorage).
-// Mode 'firestore' nantinya memetakan tiap koleksi (employees, leaves, remunerations, ...) ke Firestore via getDb().
+// Mode 'firestore' (VITE_DATA_SOURCE=firestore + VITE_FIREBASE_*): tiap koleksi disinkron ke Cloud Firestore lewat services/cloud.js,
+// jadi Admin, Public, dan App melihat data yang sama. Panduan: docs/FIREBASE.md
 import { useSyncExternalStore, createContext, useContext } from 'react'
 import { seed } from '../data/seed.js'
 import { DEFAULT_SETUP, calcRemunRow } from './payroll.js'
@@ -8,6 +9,7 @@ import { ROOT_NET, appOf, JIT_ROLES } from '../data/rootAudit.js'
 import { hargaOf } from '../data/assets.js'
 import { DEFAULT_TEMPLATES, nomorSurat, fieldValues, fill, isDownloadable } from './docs.js'
 import { ME } from './session.js'
+import { startCloud, cloudOn } from './cloud.js'
 
 let state = { ...seed(), setup: { ...DEFAULT_SETUP } }
 state.attendance.forEach((a, i) => { a.id = 'at' + (i + 1) })
@@ -41,7 +43,13 @@ export function update(fn) {
 }
 
 let idc = 100
-export const uid = (p = 'id') => p + ++idc
+// Mode cloud: ID diberi akhiran acak supaya dua perangkat tidak membuat ID yang sama
+const SUF = cloudOn() ? () => Math.random().toString(36).slice(2, 6) : () => ''
+export const uid = (p = 'id') => p + ++idc + SUF()
+// Ganti beberapa koleksi sekaligus (dipakai sinkron cloud saat ada data dari perangkat lain)
+export const setKeys = (patch) => { state = { ...state, ...patch }; emit() }
+export const cloudStatus = { now: cloudOn() ? 'menghubungkan' : 'demo' }
+if (cloudOn()) startCloud({ getState, setKeys, subscribe, onStatus: (x) => { cloudStatus.now = x } }).catch((e) => { cloudStatus.now = 'gagal'; console.error('[Kirana] sinkron Firebase gagal:', e) })
 
 const today = () => new Date().toISOString().slice(0, 10)
 const nowTime = () => new Date().toTimeString().slice(0, 5)
@@ -110,9 +118,15 @@ export const api = {
     s.inbox.unshift({ id: uid('n'), to: 'talent', judul: (baru ? 'Undangan: ' : 'Perubahan event: ') + ev.judul, isi: `${ev.tanggal} · ${ev.mulai}–${ev.selesai} · ${ev.kategori}${ev.link ? ' · ' + ev.link : ''}`, waktu: today() + ' ' + nowTime() })
   }); return id },
   deleteEvent: (id) => update((s) => { s.events = s.events.filter((x) => x.id !== id) }),
-  approveJob: (id, ok, catatan = '') => update((s) => { const j = s.jobs.find((x) => x.id === id); j.approval = ok ? 'Approved' : 'Rejected'; j.status = ok ? 'Active' : 'Rejected'; if (!ok) j.catatan = catatan }),
+  approveJob: (id, ok, catatan = '') => update((s) => { const j = s.jobs.find((x) => x.id === id); j.approval = ok ? 'Approved' : 'Rejected'; j.status = ok ? 'Active' : 'Rejected'; if (!ok) j.catatan = catatan
+    s.inbox.unshift({ id: uid('n'), to: 'branch', branch: j.branch, judul: (ok ? 'Lowongan disetujui: ' : 'Lowongan ditolak: ') + j.posisi, isi: ok ? 'Lowongan sudah tayang dan masuk Seleksi Kandidat.' : 'Catatan admin: ' + catatan + ' — perbaiki lewat tombol "Perbaiki & ajukan ulang".', waktu: today() + ' ' + nowTime(), link: 'lowongan/' + j.id }) }),
   stopJob: (id) => update((s) => { s.jobs.find((x) => x.id === id).status = 'Non-Active' }),
   createJob: (job) => update((s) => { s.jobs.unshift({ id: uid('j'), status: 'Requested', approval: 'Waiting', pelamar: 0, ...job }) }),
+  // Draft lowongan Branch: disimpan tanpa dikirim ke admin. saveJob(id kosong) = buat baru; id ada = perbarui (draft → bisa diajukan)
+  saveJob: (id, job) => { let nid = id; update((s) => { const j = id && s.jobs.find((x) => x.id === id); if (j) Object.assign(j, job); else { nid = uid('j'); s.jobs.unshift({ id: nid, pelamar: 0, ...job }) } }); return nid },
+  deleteJob: (id) => update((s) => { s.jobs = s.jobs.filter((x) => x.id !== id || x.status !== 'Draft') }),
+  // Admin membuka detail lowongan yang menunggu → Branch melihatnya sebagai "In review"
+  reviewJob: (id) => update((s) => { const j = s.jobs.find((x) => x.id === id); if (j && j.approval === 'Waiting' && !j.review) { j.review = new Date().toISOString(); s.inbox.unshift({ id: uid('n'), to: 'branch', branch: j.branch, judul: 'Lowongan sedang direview: ' + j.posisi, isi: 'Admin mulai memeriksa lowonganmu. Status berubah jadi In review.', waktu: today() + ' ' + nowTime(), link: 'lowongan/' + j.id }) } }),
   moveCandidate: (id, d) => update((s) => { const c = s.candidates.find((x) => x.id === id); const n = Math.min(5, Math.max(1, c.tahap + d)); if (n > c.tahap && c.riwayat) c.riwayat[c.tahap - 1] = today(); c.tahap = n; if (c.pool && n > 1) s.inbox.unshift({ id: uid('n'), to: 'talent', emp: c.pool, judul: `Kamu lolos ke tahap ${n}`, isi: `Lamaranmu masuk tahap berikutnya. Cek menu Lowongan & Tawaran.`, waktu: today() + ' ' + nowTime(), menu: 'lowongan' }) }),
   failCandidate: (id) => update((s) => {
     const c = s.candidates.find((x) => x.id === id)
@@ -378,6 +392,12 @@ export const api = {
   saveEmpCategory: (id, d) => update((s) => { if (id) Object.assign(s.empCategories.find((x) => x.id === id), d); else s.empCategories.push({ id: uid('ec'), ...d }) }),
   deleteEmpCategory: (id) => update((s) => { s.empCategories = s.empCategories.filter((x) => x.id !== id) }),
   // Kandidat: lamar lowongan, minta jadwal wawancara, catat modul pre-test yang selesai
+  // Talent memilih / membatalkan slot wawancara di Seleksi Branch (tahap "Pilih jadwal wawancara")
+  pilihSlotSeleksi: (jobId, kid, slotId) => update((s) => { const x = s.seleksi?.[jobId]; if (!x || !x.jadwal.buka) return; const k = x.kandidat.find((q) => q.id === kid); if (!k || k.slot) return
+    x.jadwal.slots.forEach((z) => { z.req = (z.req || []).filter((id) => id !== kid) }); const z = x.jadwal.slots.find((q) => q.id === slotId); if (!z || z.cand) return
+    z.req.push(kid); const d = new Date(); x.log.push({ at: `${d.toISOString().slice(0, 10)} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`, isi: `${k.name} memilih jadwal ${z.tgl} ${z.jam}` })
+    const j = s.jobs.find((q) => q.id === jobId); s.inbox.unshift({ id: uid('n'), to: 'branch', branch: j?.branch, judul: 'Kandidat memilih jadwal wawancara', isi: `${k.name} memilih ${z.tgl} ${z.jam} untuk ${j?.posisi || ''}. Setujui di Seleksi › Atur Jadwal.`, waktu: today() + ' ' + nowTime(), link: 'seleksi/' + jobId }) }),
+  batalSlotSeleksi: (jobId, kid) => update((s) => { const x = s.seleksi?.[jobId]; if (!x) return; x.jadwal.slots.forEach((z) => { z.req = (z.req || []).filter((id) => id !== kid) }) }),
   applyJob: (talent, jobId) => update((s) => {
     if (s.candidates.some((c) => c.pool === talent && c.job === jobId)) return
     const p = s.pool.find((x) => x.id === talent) || s.employees.find((x) => x.id === talent)

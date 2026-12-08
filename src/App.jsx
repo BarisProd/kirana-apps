@@ -5,7 +5,8 @@ import Login from './pages/Login.jsx'
 import Shell from './pages/Shell.jsx'
 import { TalentLogin, TalentShell, PublicJobs, PublicJob, Register, PublicPretest } from './talent/TalentApp.jsx'
 import { FileViewer } from './pages/penilaian.jsx'
-import { PORTAL, PORTAL_ROLES } from './services/auth.js'
+import { PORTAL, PORTAL_ROLES, getPeran } from './services/auth.js'
+import { hasSession } from './talent/services/session.js'
 import { NilaiPewawancara, KandidatPage } from './pages/seleksi.jsx'
 
 function Routes() {
@@ -18,6 +19,8 @@ function Routes() {
   if (parts[0] === 'kandidat') return <KandidatPage jobId={parts[1]} kid={parts[2]} />
   if (PORTAL === 'admin' && !(parts[0] === 'berkas' || (parts[0] === 'app' && PORTAL_ROLES.admin.includes(parts[1])))) return <Login />
   if (PORTAL === 'public' && parts[0] === 'app' && parts[1] && !PORTAL_ROLES.public.includes(parts[1])) return <Login />
+  // Wajib login: area /app/<peran> hanya untuk peran yang sedang login (sebelumnya bisa dibuka langsung lewat URL)
+  if (PORTAL !== 'all' && parts[0] === 'app' && parts[1] && (parts[1] === 'talent' ? !hasSession() : getPeran() !== parts[1])) return <Login />
   if (parts[0] === 'login') return <Login />
   if (PORTAL !== 'all' && parts[0] === 'talent') return <Login />
   // Role Talent (aplikasi Talent terbaru, gaya sendiri di dalam .ta)

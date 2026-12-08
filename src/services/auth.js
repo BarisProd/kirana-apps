@@ -62,4 +62,8 @@ export async function signInAny(email, password) {
 // Portal (artifact) yang sedang dipakai: 'admin' = Root, Superadmin, Admin · 'public' = Branch, Talent, Mitra · 'all' = semua
 export const PORTAL = typeof __PORTAL__ !== 'undefined' ? __PORTAL__ : 'all'
 export const PORTAL_ROLES = { admin: ['root', 'superadmin', 'admin'], public: ['branch', 'talent', 'mitra'] }
+// Sesi peran (web): dicatat saat login berhasil. Tanpa ini, halaman /app/<peran> tidak bisa dibuka langsung lewat URL.
+const PERAN = 'kirana.peran'
+export const setPeran = (role) => { try { if (role) localStorage.setItem(PERAN, role); else localStorage.removeItem(PERAN) } catch (e) { /* abaikan */ } }
+export const getPeran = () => { try { return localStorage.getItem(PERAN) || '' } catch (e) { return '' } }
 export const roleAllowed = (role) => PORTAL === 'all' || PORTAL_ROLES[PORTAL].includes(role)

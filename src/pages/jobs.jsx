@@ -10,6 +10,8 @@ import { PretestTalent } from './pretest.jsx'
 
 const BL = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember']
 const LABEL = { Waiting: 'Approval', Approved: 'Approved', Rejected: 'Rejected' }
+// Status yang tampil: lowongan menunggu dibedakan Requested (belum direview) & In review (admin sudah klik "Mulai review")
+const labelOf = (j) => (j.approval === 'Waiting' ? (j.review ? 'In review' : 'Requested') : LABEL[j.approval])
 const base = () => `${location.origin}${location.pathname}`
 export const publicUrl = (id) => `${base()}#/lowongan/${id}`
 const months = (a, b) => { if (!a || !b) return ''; const n = Math.round((new Date(b) - new Date(a)) / (30.44 * 864e5)); return `${n} bulan` }
@@ -62,8 +64,9 @@ export function ApprovalJob({ role, sub, go }) {
   const s = useStore(); const { branch } = useLookup(); const [t, toast] = useToast(); const [share, shareBox] = useShare(toast)
   const [fy, setFy] = useState(''); const [fm, setFm] = useState(''); const [fb, setFb] = useState(''); const [fs, setFs] = useState('')
   const [confirm, setConfirm] = useState(null); const [reject, setReject] = useState(null); const [note, setNote] = useState('')
-  const years = [...new Set(s.jobs.map((j) => (j.posted || '').slice(0, 4)).filter(Boolean))].sort()
-  const rows = s.jobs.filter((j) => (!fy || (j.posted || '').slice(0, 4) === fy) && (!fm || (j.posted || '').slice(5, 7) === fm) && (!fb || j.branch === fb) && (!fs || j.approval === fs))
+  const jobsAll = s.jobs.filter((j) => j.status !== 'Draft') // draft Branch belum dikirim ke admin
+  const years = [...new Set(jobsAll.map((j) => (j.posted || '').slice(0, 4)).filter(Boolean))].sort()
+  const rows = jobsAll.filter((j) => (!fy || (j.posted || '').slice(0, 4) === fy) && (!fm || (j.posted || '').slice(5, 7) === fm) && (!fb || j.branch === fb) && (!fs || labelOf(j) === fs))
     .sort((a, b) => (a.approval === 'Waiting' ? 0 : 1) - (b.approval === 'Waiting' ? 0 : 1) || (b.posted || '').localeCompare(a.posted || ''))
   const waiting = s.jobs.filter((j) => j.approval === 'Waiting').length
   const dialogs = <>
@@ -75,7 +78,7 @@ export function ApprovalJob({ role, sub, go }) {
     </Modal>{shareBox}{t}</>
 
   if (sub) {
-    const j = s.jobs.find((x) => x.id === sub)
+    const j = jobsAll.find((x) => x.id === sub)
     if (!j) return <><nav className="crumb"><button onClick={() => go('approval-lowongan')}>Approval Lowongan</button><span>›</span><b>Tidak ditemukan</b></nav><Empty text="Lowongan tidak ditemukan." /></>
     const bn = branch(j.branch)
     return (
@@ -83,13 +86,14 @@ export function ApprovalJob({ role, sub, go }) {
         <nav className="crumb" aria-label="Breadcrumb"><button onClick={() => go('approval-lowongan')}>Approval Lowongan</button><span>›</span><b>{j.posisi}</b></nav>
         <div className="jd">
           <div className="card"><div className="card-b" style={{ display: 'grid', gap: 20 }}>
-            <JobHero j={j} branchName={bn}><Badge>{j.approval === 'Approved' ? (isOpen(j) ? 'Tayang' : 'Ditutup') : LABEL[j.approval]}</Badge></JobHero>
+            <JobHero j={j} branchName={bn}><Badge>{j.approval === 'Approved' ? (isOpen(j) ? 'Tayang' : 'Ditutup') : labelOf(j)}</Badge></JobHero>
             {j.approval === 'Rejected' && j.catatan && <Note><b>Catatan penolakan:</b> {j.catatan}</Note>}
             <JobBody j={j} branchName={bn} />
           </div></div>
           <aside className="jd-side"><Card title="Tindakan">
             <div style={{ display: 'grid', gap: 10 }}>
-              {j.approval === 'Waiting' && <><Btn icon="check" onClick={() => setConfirm(j.id)}>Setujui</Btn><Btn kind="ghost" icon="x" onClick={() => { setNote(''); setReject(j.id) }}>Tolak</Btn></>}
+              {j.approval === 'Waiting' && !j.review && <><Btn icon="eye" onClick={() => { api.reviewJob(j.id); toast('Review dimulai · Branch melihat status In review') }}>Mulai review</Btn><p className="muted sm" style={{ margin: 0 }}>Klik <b>Mulai review</b> dulu supaya Branch tahu lowongannya sedang kamu periksa. Setelah itu tombol Setujui/Tolak muncul.</p></>}
+              {j.approval === 'Waiting' && j.review && <><Btn icon="check" onClick={() => setConfirm(j.id)}>Setujui</Btn><Btn kind="ghost" icon="x" onClick={() => { setNote(''); setReject(j.id) }}>Tolak</Btn><p className="muted sm" style={{ margin: 0 }}>Review dimulai {String(j.review).slice(0, 16).replace('T', ' ')}.</p></>}
               <Btn kind="ghost" icon="share" onClick={() => share(j)}>Salin tautan lowongan</Btn>
               <a className="btn btn-ghost" href={'#/lowongan/' + j.id} target="_blank" rel="noopener"><Icon name="eye" size={18} />Lihat sebagai talent</a>
               <p className="muted sm" style={{ margin: 0 }}>Diajukan {fmtDate(j.posted)} oleh {bn}. {j.pelamar ? `${j.pelamar} pelamar.` : 'Belum ada pelamar.'}</p>
@@ -106,14 +110,14 @@ export function ApprovalJob({ role, sub, go }) {
         <label className="fsel"><span>Tahun</span><select value={fy} onChange={(e) => setFy(e.target.value)}><option value="">Semua tahun</option>{years.map((y) => <option key={y}>{y}</option>)}</select></label>
         <label className="fsel"><span>Bulan</span><select value={fm} onChange={(e) => setFm(e.target.value)}><option value="">Semua bulan</option>{BL.map((b, i) => <option key={b} value={String(i + 1).padStart(2, '0')}>{b}</option>)}</select></label>
         <label className="fsel"><span>Branch</span><select value={fb} onChange={(e) => setFb(e.target.value)}><option value="">Semua Branch</option>{s.branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
-        <label className="fsel"><span>Status</span><select value={fs} onChange={(e) => setFs(e.target.value)}><option value="">Semua status</option><option value="Waiting">Approval</option><option>Approved</option><option>Rejected</option></select></label>
+        <label className="fsel"><span>Status</span><select value={fs} onChange={(e) => setFs(e.target.value)}><option value="">Semua status</option>{['Requested', 'In review', 'Approved', 'Rejected'].map((o) => <option key={o}>{o}</option>)}</select></label>
       </div>
       {rows.length ? <div className="job-grid">{rows.map((j) => (
         <article key={j.id} className={`job-card ${j.approval.toLowerCase()}`}>
           <a className="job-main" href={`#/app/${role}/approval-lowongan/${j.id}`} target="_blank" rel="noopener" aria-label={`Buka detail ${j.posisi} di tab baru`}>
             <Avatar name={branch(j.branch).replace('Branch ', '')} size={56} />
             <div>
-              <div className="job-meta"><span>{fmtDate(j.posted)}</span><span className="job-st">{LABEL[j.approval]}</span></div>
+              <div className="job-meta"><span>{fmtDate(j.posted)}</span><span className="job-st">{labelOf(j)}</span></div>
               <strong>{j.posisi}</strong>
               <span>{branch(j.branch)}</span>
               <span>IDR {j.gaji} · {j.kuota} orang</span>
@@ -121,7 +125,8 @@ export function ApprovalJob({ role, sub, go }) {
           </a>
           <div className="job-acts">
             <button className="icon-btn" aria-label="Salin tautan lowongan" title="Salin tautan" onClick={() => share(j)}><Icon name="share" size={18} /></button>
-            {j.approval === 'Waiting' && <>
+            {j.approval === 'Waiting' && !j.review && <button className="icon-btn" aria-label={`Mulai review ${j.posisi}`} title="Mulai review" onClick={() => { api.reviewJob(j.id); toast('Review dimulai · Branch melihat status In review') }}><Icon name="eye" size={18} /></button>}
+            {j.approval === 'Waiting' && j.review && <>
               <button className="icon-btn" aria-label="Tolak" title="Tolak" onClick={() => { setNote(''); setReject(j.id) }}><Icon name="x" size={18} /></button>
               <button className="icon-btn" aria-label="Setujui" title="Setujui" onClick={() => setConfirm(j.id)}><Icon name="check" size={18} /></button>
             </>}
@@ -164,7 +169,7 @@ export function PublicJobs() {
 
 export function PublicJob({ id }) {
   const s = useStore(); const { branch } = useLookup(); const nav = useNavigate(); const [t, toast] = useToast(); const [share, shareBox] = useShare(toast)
-  const j = s.jobs.find((x) => x.id === id)
+  const j = s.jobs.find((x) => x.id === id && x.status !== 'Draft') // draft Branch tidak boleh terlihat publik
   if (!j) return <PubLayout><Empty text="Lowongan tidak ditemukan atau sudah dihapus." /><a className="btn btn-primary" href="#/lowongan">Lihat lowongan lain</a></PubLayout>
   const bn = branch(j.branch); const open = isOpen(j)
   const apply = () => nav('/daftar/' + j.id)

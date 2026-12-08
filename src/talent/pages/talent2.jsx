@@ -469,31 +469,48 @@ export function BiodataT() {
 // Inbox: notifikasi + pesan antar karyawan
 // =====================================================================
 export function InboxT({ sub, go }) {
-  const s = useStore(); const [tab, setTab] = useState('Notifikasi'); const [open, setOpen] = useState(null)
+  const s = useStore(); const [tab, setTab0] = useState(() => { try { return sessionStorage.getItem('kirana.inboxTab') || 'Notifikasi' } catch { return 'Notifikasi' } }); const [open, setOpen] = useState(null)
+  // Tab terakhir diingat, supaya saat kembali dari percakapan tetap di tab yang sama
+  const setTab = (t) => { setTab0(t); try { sessionStorage.setItem('kirana.inboxTab', t) } catch { /* abaikan */ } }
   const nameOf = (id) => (id === 'hr' ? 'HR' : s.employees.find((e) => e.id === id)?.name || id)
   // Kontrak berakhir: pesan dengan pegawai di tempat kerja sebelumnya & notifikasi menu kerja disembunyikan sampai ada kontrak baru
   const phase = talentPhase(s, ME); const alumni = phase === 'selesai'; const kandidat = phase === 'kandidat'
   if ((alumni || kandidat) && sub) return <><Empty text={kandidat ? 'Pesan antar karyawan bisa dipakai setelah kamu bergabung sebagai karyawan.' : 'Percakapan dengan rekan kerja di tempat sebelumnya sudah tidak bisa dibuka karena kontrakmu berakhir.'} /><div className="row-end"><Btn kind="ghost" onClick={() => go('inbox')}>Kembali ke Inbox</Btn></div></>
   if (sub && sub.startsWith('c-')) return <ChatPage go={go} other={sub.slice(2)} />
   if (sub && sub.startsWith('tulis')) { const q = new URLSearchParams(sub.split('?')[1] || ''); return <Compose go={go} to={q.get('to') || ''} judul={q.get('judul') || ''} /> }
+  // Daftar inbox di komponen sendiri: hook-nya (useEffect tab) tidak boleh berada setelah return di atas (penyebab crash saat buka pesan / Tulis pesan)
+  return <InboxList go={go} s={s} tab={tab} setTab={setTab} open={open} setOpen={setOpen} nameOf={nameOf} alumni={alumni} kandidat={kandidat} />
+}
+// "2026-11-17 15:20" → "15:20" (hari ini), "Kemarin", atau "17 Nov"
+const fmtWaktu = (w) => { const [d, t] = String(w || '').split(' '); if (!d) return ''; const now = new Date(); const iso = (x) => x.toISOString().slice(0, 10); const today = iso(new Date(now.getTime() - now.getTimezoneOffset() * 6e4))
+  if (d === today) return t || ''; const y = new Date(today); y.setDate(y.getDate() - 1); if (d === iso(y)) return 'Kemarin'
+  const dt = new Date(d); return isNaN(dt) ? w : dt.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) }
+function InboxList({ go, s, tab, setTab, open, setOpen, nameOf, alumni, kandidat }) {
   const masuk = alumni || kandidat ? [] : s.messages.filter((m) => m.to === ME); const keluar = alumni || kandidat ? [] : s.messages.filter((m) => m.from === ME)
   // Notifikasi per akun: n.emp = penerima; notifikasi tanpa emp (blast, payslip, event) hanya untuk karyawan
   const notif = s.inbox.filter((n) => n.to === 'talent' && (n.emp ? n.emp === ME : !kandidat) && !(alumni && n.menu && KERJA_TUTUP.includes(n.menu.split('/')[0])))
-  const list = tab === 'Notifikasi' ? notif : tab === 'Pesan masuk' ? masuk : keluar
+  const raw = tab === 'Notifikasi' ? notif : tab === 'Pesan masuk' ? masuk : keluar
+  // Aplikasi: Pesan masuk & Terkirim tampil sebagai daftar nama (1 baris per orang, pesan terbaru + jumlah belum dibaca); ketuk nama → halaman percakapan
+  const who = (m) => (tab === 'Terkirim' ? m.to : m.from)
+  const grouped = () => { const g = new Map(); [...raw].sort((a, b) => String(b.waktu).localeCompare(String(a.waktu))).forEach((m) => { const k = who(m); const x = g.get(k); if (!x) g.set(k, { ...m, _n: tab === 'Pesan masuk' && !m.dibaca ? 1 : 0, _total: 1 }); else { x._total++; if (tab === 'Pesan masuk' && !m.dibaca) x._n++ } }); return [...g.values()] }
+  const list = APP_UI && tab !== 'Notifikasi' ? grouped() : raw
   // Angka belum dibaca per tab, supaya jelas angka merah di tab Inbox berasal dari mana
   const nNotif = notif.filter((n) => !n.read).length; const nMasuk = masuk.filter((m) => !m.dibaca).length
   const label = (t) => (t === 'Notifikasi' && nNotif ? `Notifikasi (${nNotif})` : t === 'Pesan masuk' && nMasuk ? `Pesan masuk (${nMasuk})` : t)
   // Buka tab yang punya pesan belum dibaca (sekali saat halaman dibuka)
-  React.useEffect(() => { if (!nNotif && nMasuk) setTab('Pesan masuk') }, [])
+  React.useEffect(() => { let saved = null; try { saved = sessionStorage.getItem('kirana.inboxTab') } catch { /* abaikan */ } if (!saved && !nNotif && nMasuk) setTab('Pesan masuk') }, [])
   return (
     <><ArtHead art="surat" title="Inbox" sub={kandidat ? 'Kabar lamaran, tawaran, dan jadwal wawancara dari Branch.' : 'Notifikasi dari HR & sistem, dan pesan dari rekan kerja.'}>{!alumni && !kandidat && <Btn icon="send" onClick={() => go('inbox/tulis')}>Tulis pesan</Btn>}</ArtHead>
       {alumni && <Note><div>Kontrakmu sudah berakhir, jadi pesan dengan pegawai di tempat kerja sebelumnya disembunyikan. Pesan akan muncul lagi bersama rekan kerja baru saat kamu punya kontrak baru di perusahaan pengguna Kirana.</div></Note>}
       <Tabs tabs={['Notifikasi', 'Pesan masuk', 'Terkirim'].map(label)} value={label(tab)} onChange={(v) => setTab(['Notifikasi', 'Pesan masuk', 'Terkirim'].find((t) => v.startsWith(t)))} />
       {tab === 'Notifikasi' && notif.some((n) => !n.read) && <div className="row-end"><button type="button" className="lnk" onClick={() => { const ids = new Set(notif.map((x) => x.id)); api.readAllNotif((n) => ids.has(n.id)) }}>Tandai semua dibaca</button></div>}
       <Card pad={false}>{list.length === 0 ? <Empty text={tab === 'Terkirim' ? 'Belum ada pesan terkirim.' : 'Belum ada pesan.'} /> : <ul className="msg-list">{list.map((m) => (
-        <li key={m.id}><button className={`msg ${(tab === 'Pesan masuk' && !m.dibaca) || (tab === 'Notifikasi' && !m.read) ? 'unread' : ''}`} onClick={() => { if (tab !== 'Notifikasi') go('inbox/c-' + (tab === 'Terkirim' ? m.to : m.from)); else { if (!m.read) api.readNotif(m.id); if (m.menu) go(m.menu) } }}>
+        <li key={m.id}>{APP_UI && tab !== 'Notifikasi' ? <button className={`msg msg-person ${m._n ? 'unread' : ''}`} onClick={() => go('inbox/c-' + who(m))} aria-label={`Buka percakapan dengan ${nameOf(who(m))}${m._n ? `, ${m._n} pesan belum dibaca` : ''}`}>
+          <Avatar name={nameOf(who(m))} size={40} />
+          <span className="grow"><span className="msg-top"><strong>{nameOf(who(m))}</strong><small>{fmtWaktu(m.waktu)}</small></span><span className="msg-top"><span className="msg-sub">{tab === 'Terkirim' ? 'Kamu: ' : ''}{htmlText(m.html)}</span>{m._n > 0 && <b className="msg-count">{m._n}</b>}</span></span><Icon name="chevron" size={18} /></button>
+        : <button className={`msg ${(tab === 'Pesan masuk' && !m.dibaca) || (tab === 'Notifikasi' && !m.read) ? 'unread' : ''}`} onClick={() => { if (tab !== 'Notifikasi') go('inbox/c-' + (tab === 'Terkirim' ? m.to : m.from)); else { if (!m.read) api.readNotif(m.id); if (m.menu) go(m.menu) } }}>
           <Avatar name={tab === 'Notifikasi' ? 'Kirana' : nameOf(tab === 'Terkirim' ? m.to : m.from)} size={36} />
-          <span className="grow"><span className="msg-top"><strong>{tab === 'Notifikasi' ? m.judul : nameOf(tab === 'Terkirim' ? m.to : m.from)}</strong><small>{m.waktu}</small></span><span className="msg-sub">{tab === 'Notifikasi' ? m.isi : <>{m.judul ? <><b>{m.judul}</b> · </> : null}{htmlText(m.html)}</>}</span></span></button></li>))}</ul>}</Card>
+          <span className="grow"><span className="msg-top"><strong>{tab === 'Notifikasi' ? m.judul : nameOf(tab === 'Terkirim' ? m.to : m.from)}</strong><small>{m.waktu}</small></span><span className="msg-sub">{tab === 'Notifikasi' ? m.isi : <>{m.judul ? <><b>{m.judul}</b> · </> : null}{htmlText(m.html)}</>}</span></span></button>}</li>))}</ul>}</Card>
       <Modal open={!!open} title={open?.judul || ''} onClose={() => setOpen(null)} footer={<>{open && open.from !== ME && <Btn kind="ghost" icon="send" onClick={() => go(`inbox/tulis?to=${open.from}&judul=${encodeURIComponent('Re: ' + open.judul)}`)}>Balas</Btn>}<Btn kind="ghost" onClick={() => setOpen(null)}>Tutup</Btn></>}>
         {open && <><p className="muted sm" style={{ margin: 0 }}>{open.from === ME ? 'Kepada ' + nameOf(open.to) : 'Dari ' + nameOf(open.from)} · {open.waktu}</p><div className="msg-body" dangerouslySetInnerHTML={{ __html: open.html }} /></>}
       </Modal></>

@@ -13,7 +13,7 @@ import { useInstall, promptInstall } from '../../services/pwa.js'
 import { usePrefs, setPrefs, isNative } from '../appState.js'
 import { fmtDate } from '../../talent/pages/shared.jsx'
 
-const VERSION = '1.3.8'
+const VERSION = '1.3.12'
 const Row = ({ ic, label, value, onClick, danger, badge }) => (
   <button type="button" className={`pf-row ${danger ? 'danger' : ''}`} onClick={onClick}>
     <span className="pf-ic"><Icon name={ic} size={19} /></span><span className="grow">{label}</span>
@@ -56,7 +56,7 @@ export function AppProfil({ go }) {
         <div className="pf-set">
           <span className="pf-ic"><Icon name="bellRing" size={19} /></span>
           <div className="grow"><b>Pengingat absen</b><small>{reminderSupported() ? (prefs.pengingat && plan ? `Berikutnya ${plan.at.toLocaleDateString('id-ID', { weekday: 'short' })} ${plan.at.toTimeString().slice(0, 5).replace(':', '.')}` : 'Notifikasi sebelum shift & saat jam pulang') : 'Tersedia di aplikasi Android'}</small></div>
-          <Toggle on={prefs.pengingat && reminderSupported()} onChange={() => reminderSupported() && setPrefs({ pengingat: !prefs.pengingat })} label="" />
+          <Toggle on={prefs.pengingat && reminderSupported()} onChange={() => reminderSupported() && setPrefs({ pengingat: !prefs.pengingat })} label="" ariaLabel="Pengingat absen" />
         </div>
         {prefs.pengingat && reminderSupported() && <div className="pf-sub">
           <label className="fsel"><span>Ingatkan masuk</span><select value={prefs.menitSebelum} onChange={(e) => setPrefs({ menitSebelum: Number(e.target.value) })}>{[5, 10, 15, 30].map((n) => <option key={n} value={n}>{n} menit sebelum shift</option>)}</select></label>
@@ -65,7 +65,7 @@ export function AppProfil({ go }) {
         <div className="pf-set">
           <span className="pf-ic"><Icon name="fingerprint" size={19} /></span>
           <div className="grow"><b>Buka payslip dengan sidik jari</b><small>{bioSupported() ? (bio === false ? 'Atur sidik jari/PIN di pengaturan HP dulu' : 'Sidik jari, wajah, atau PIN HP') : 'Tersedia di aplikasi Android'}</small></div>
-          <Toggle on={prefs.kunciBio && bioSupported() && bio !== false} onChange={() => bioSupported() && setPrefs({ kunciBio: !prefs.kunciBio })} label="" />
+          <Toggle on={prefs.kunciBio && bioSupported() && bio !== false} onChange={() => bioSupported() && setPrefs({ kunciBio: !prefs.kunciBio })} label="" ariaLabel="Kunci aplikasi dengan biometrik" />
         </div>
         <Row ic="shield" label="Izin aplikasi" value="Kamera, lokasi, notifikasi" onClick={() => setPrefs({ onboarded: false })} />
         {install && <Row ic="smartphone" label="Pasang aplikasi di layar utama" value={install === 'ios' ? 'Bagikan › Tambah ke Layar Utama' : ''} onClick={() => install === 'prompt' && promptInstall()} />}

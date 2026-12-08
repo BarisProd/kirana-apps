@@ -57,3 +57,6 @@
 .kirana-app .ta .bottom-nav{padding-bottom:max(6px,env(safe-area-inset-bottom))}
 
 .ta .uji-row{flex-wrap:wrap}.ta .uji-row .grow{flex:1 1 200px;min-width:0}.ta .uji-row select{flex:1 1 160px}
+
+/* v1.3.12 tahap talent: tidak lolos */
+.ta .tahap li.fail .tp-dot{background:#fbe3df;color:#b3261e;border-color:#f0b9b2}.ta .tahap li.fail .tp-t small{color:#b3261e;font-weight:700}

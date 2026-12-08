@@ -166,6 +166,24 @@ if (WEB) {
   subscribe(() => { const x = getState().seleksi; if (!x) return; const j = JSON.stringify(x); if (j !== lastJson) { lastJson = j; try { localStorage.setItem(KEY, j) } catch {} } })
   window.addEventListener('storage', (e) => { if (e.key !== KEY || !e.newValue || e.newValue === lastJson) return; try { const v = JSON.parse(e.newValue); lastJson = e.newValue; update((s) => applySaved(s, v)) } catch {} })
 }
+// Sinkron langsung (v1.3.11): lowongan yang baru disetujui admin & pelamar baru dari akun talent
+// otomatis masuk Seleksi Kandidat Branch (sebelumnya data seleksi hanya dibuat sekali saat aplikasi dibuka).
+const butuhSync = (s) => s.seleksi && (s.jobs.some((j) => j.status === 'Active' && j.approval === 'Approved' && !s.seleksi[j.id]) || (s.candidates || []).some((c) => c.pool && s.seleksi[c.job] && !s.seleksi[c.job].closed && !s.seleksi[c.job].kandidat.some((k) => k.id === c.id)))
+function syncSeleksi(s) {
+  s.jobs.filter((j) => j.status === 'Active' && j.approval === 'Approved' && !s.seleksi[j.id]).forEach((job) => {
+    s.seleksi[job.id] = { stage: 1, closed: false, aspek: ASPEK_DEFAULT(), jadwal: { slots: [], link: '', mulai: job.buka || '', akhir: job.tutup || '', pewawancara: [...PEWAWANCARA], buka: true }, blast: null, log: [{ at: stamp(), isi: 'Lowongan disetujui admin dan tayang, pendaftaran dibuka' }], kandidat: [] }
+  })
+  ;(s.candidates || []).filter((c) => c.pool && s.seleksi[c.job] && !s.seleksi[c.job].closed).forEach((c) => {
+    const sel = s.seleksi[c.job]; if (sel.kandidat.some((k) => k.id === c.id)) return
+    const job = s.jobs.find((j) => j.id === c.job); const p = s.pool.find((x) => x.id === c.pool) || {}
+    const k = makeKandidat(job, 1, 900 + sel.kandidat.length)[0]
+    Object.assign(k, { id: c.id, name: c.name, pool: c.pool, email: p.email || k.email, pendidikan: p.pendidikan || k.pendidikan, ekspektasi: p.ekspektasi || k.ekspektasi, dilamar: stamp(), pretest: !!(s.pretestDone?.[c.pool] || []).length, lengkap: true, darurat: { ...k.darurat, nama: 'Keluarga ' + c.name.split(' ')[0] } })
+    if (sel.stage >= 2) k.telat = true // melamar setelah penilaian tahap 1 selesai: jangan langsung dianggap tidak lolos
+    sel.kandidat.push(k); log(sel, `Pelamar baru dari akun talent: ${c.name}${k.telat ? ' (masuk setelah Tahap 1 selesai)' : ''}`)
+  })
+}
+let syncing = false
+subscribe(() => { if (syncing) return; const st = getState(); if (!butuhSync(st)) return; syncing = true; try { update(syncSeleksi) } finally { syncing = false } })
 export const resetSeleksi = () => { try { localStorage.removeItem(KEY) } catch {} update((s) => { s.seleksi = seedSeleksi(s) }) }
 
 // ---------- Aksi ----------

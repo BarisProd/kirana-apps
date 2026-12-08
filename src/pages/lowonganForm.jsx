@@ -14,11 +14,13 @@ const plusDays = (d, n) => { const x = new Date(d + 'T00:00'); x.setDate(x.getDa
 const today = () => new Date().toISOString().slice(0, 10)
 const STEPS = ['Detail lowongan', 'Pre-test', 'Pratinjau', 'Ajukan']
 
-export function LowonganBaru({ go }) {
+export function LowonganBaru({ go, draft }) {
   const s = useStore(); const [t, toast] = useToast()
   const M = (k) => (s.masters[k] || []).filter((m) => m.aktif).map((m) => m.name)
   const [step, setStep] = useState(0); const [tried, setTried] = useState(false); const [lihat, setLihat] = useState(null)
-  const [f, setF] = useState(() => ({ posisi: '', jenis: 'Kontrak', tingkat: '', kuota: 1, gajiMin: '', gajiMax: '', lokasi: '', tipe: '', pendidikan: [], pengalaman: '', spesialisasi: '', benefit: [], deskripsi: '', buka: today(), tutup: plusDays(today(), 30), pretestNama: '', pretest: [] }))
+  const [f, setF] = useState(() => draft?.form ? structuredClone(draft.form) : ({ posisi: '', jenis: 'Kontrak', tingkat: '', kuota: 1, gajiMin: '', gajiMax: '', lokasi: '', tipe: '', pendidikan: [], pengalaman: '', spesialisasi: '', benefit: [], deskripsi: '', buka: today(), tutup: plusDays(today(), 30), pretestNama: '', pretest: [] }))
+  const [step0] = useState(() => (draft?.form ? draft.step || 0 : 0))
+  React.useEffect(() => { if (step0) setStep(step0) }, [])
   const set = (p) => setF({ ...f, ...p })
   const setMin = (v) => { const n = digits(v); set({ gajiMin: n, gajiMax: n ? String(Math.round(Number(n) * 1.2)) : '' }) }
   const tog = (k, v) => set({ [k]: f[k].includes(v) ? f[k].filter((x) => x !== v) : [...f[k], v] })
@@ -32,12 +34,17 @@ export function LowonganBaru({ go }) {
   const ok1 = f.pretest.length > 0 && f.pretestNama.trim()
   const H = (k) => (tried && err[k] ? <span className="over">{err[k]}</span> : undefined)
   const next = () => { if (step === 0 && !ok0) { setTried(true); toast('Masih ada isian yang belum benar'); return } setStep(step + 1); window.scrollTo?.(0, 0) }
-  const ajukan = () => { api.createJob({ branch: MY(), posisi: f.posisi.trim(), jenis: f.jenis, tingkat: f.tingkat, kuota: Number(f.kuota), gajiMin: Number(f.gajiMin), gajiMax: Number(f.gajiMax), gaji: `${rp(f.gajiMin)} – ${rp(f.gajiMax)}`, lokasi: `${f.lokasi} · ${f.tipe}`, lokasiKerja: f.lokasi, tipeKerja: f.tipe, pendidikan: f.pendidikan.join(', '), pengalaman: f.pengalaman, spesialisasi: f.spesialisasi, benefit: f.benefit.join(', '), deskripsi: f.deskripsi, posted: today(), buka: f.buka, tutup: f.tutup, pretestNama: f.pretestNama.trim(), pretest: f.pretest }); toast('Lowongan diajukan ke admin untuk approval'); setTimeout(() => go('lowongan'), 600) }
+  const jobData = () => ({ branch: MY(), posisi: f.posisi.trim(), jenis: f.jenis, tingkat: f.tingkat, kuota: Number(f.kuota), gajiMin: Number(f.gajiMin), gajiMax: Number(f.gajiMax), gaji: `${rp(f.gajiMin)} – ${rp(f.gajiMax)}`, lokasi: `${f.lokasi} · ${f.tipe}`, lokasiKerja: f.lokasi, tipeKerja: f.tipe, pendidikan: f.pendidikan.join(', '), pengalaman: f.pengalaman, spesialisasi: f.spesialisasi, benefit: f.benefit.join(', '), deskripsi: f.deskripsi, posted: today(), buka: f.buka, tutup: f.tutup, pretestNama: f.pretestNama.trim(), pretest: f.pretest  })
+  // Ajukan: draft lama diperbarui & dikirim (tidak membuat lowongan ganda)
+  const ajukan = () => { const d = jobData(); if (draft) api.saveJob(draft.id, { ...d, status: 'Requested', approval: 'Waiting', form: undefined, step: undefined }); else api.createJob(d); toast('Lowongan diajukan ke admin untuk approval'); setTimeout(() => go('lowongan'), 600) }
+  // Simpan sebagai draft: belum dikirim ke admin, masuk tab Draft
+  const simpanDraft = () => { const d = jobData(); api.saveJob(draft?.id, { ...d, status: 'Draft', approval: 'Draft', posted: today(), form: structuredClone(f), step }); toast('Disimpan sebagai draft'); setTimeout(() => go('lowongan'), 600) }
   const sets = s.pretestSets || []
   return (
     <div className="lw">
-      <nav className="crumb"><button className="lnk" onClick={() => go('lowongan')}>Lowongan</button><span>›</span>Buat lowongan</nav>
-      <PageHead title="Buat lowongan" sub="Pilihan di form ini mengikuti Setup Lowongan dari Superadmin. Setelah diajukan, admin menyetujui dulu sebelum lowongan tayang." />
+      <nav className="crumb"><button className="lnk" onClick={() => go('lowongan')}>Lowongan</button><span>›</span>{draft ? 'Lanjutkan draft' : 'Buat lowongan'}</nav>
+      <PageHead title={draft ? 'Lanjutkan draft lowongan' : 'Buat lowongan'} sub="Pilihan di form ini mengikuti Setup Lowongan dari Superadmin. Setelah diajukan, admin menyetujui dulu sebelum lowongan tayang." />
+      {draft?.catatanLama && <Note><b>Catatan penolakan sebelumnya:</b> {draft.catatanLama}</Note>}
       <ol className="sx-steps four">{STEPS.map((n, i) => <li key={n} className={`${i === step ? 'on' : ''} ${i < step ? 'done' : ''}`}><button type="button" disabled={i > step} onClick={() => setStep(i)}><span className="n">{i < step ? <Icon name="check" size={13} /> : i + 1}</span><span className="l">{n}</span></button></li>)}</ol>
 
       {step === 0 && <>
@@ -97,11 +104,11 @@ export function LowonganBaru({ go }) {
         </div>
       </Card>}
 
-      {step === 3 && <Card><div className="center"><Icon name="checkCircle" size={48} /><h3>Lowongan siap diajukan</h3><p className="muted">Setelah admin menyetujui, lowongan <b>{f.posisi}</b> tayang {fmtDate(f.buka)} dan link lamarannya bisa dibagikan.</p></div></Card>}
+      {step === 3 && <Card><div className="center"><Icon name="checkCircle" size={48} /><h3>Lowongan siap diajukan</h3><p className="muted">Setelah admin menyetujui, lowongan <b>{f.posisi}</b> tayang {fmtDate(f.buka)} dan link lamarannya bisa dibagikan.</p><p className="muted sm">Belum mau dikirim? Pilih <b>Simpan sebagai draft</b>, nanti bisa dilanjutkan dari tab Draft.</p></div></Card>}
 
       <div className="sx-aksi">
         <Btn kind="ghost" onClick={() => (step ? setStep(step - 1) : go('lowongan'))}>{step ? 'Kembali' : 'Batal'}</Btn>
-        {step < 3 ? <Btn disabled={step === 1 && !ok1} onClick={next}>Lanjut</Btn> : <Btn icon="send" onClick={ajukan}>Ajukan approval</Btn>}
+        {step < 3 ? <Btn disabled={step === 1 && !ok1} onClick={next}>Lanjut</Btn> : <><Btn kind="ghost" icon="doc" onClick={simpanDraft}>Simpan sebagai draft</Btn><Btn icon="send" onClick={ajukan}>Ajukan approval</Btn></>}
       </div>
       <Modal wide open={!!lihat} title={lihat?.nama || ''} onClose={() => setLihat(null)} footer={<Btn kind="ghost" onClick={() => setLihat(null)}>Tutup</Btn>}>
         {lihat && lihat.modul.map((m) => <div key={m.id} className="kat"><ModulCard m={m} /><p>{m.instruksi}</p><ol className="soal-view">{m.soal.map((q, i) => <li key={i}>{q.q}</li>)}</ol></div>)}

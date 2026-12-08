@@ -86,7 +86,7 @@ export function PublicJobs() {
 
 export function PublicJob({ id }) {
   const s = useStore(); const { branch } = useLookup(); const nav = useNavigate(); const [t, toast] = useToast(); const [share, shareBox] = useShare(toast)
-  const j = s.jobs.find((x) => x.id === id)
+  const j = s.jobs.find((x) => x.id === id && x.status !== 'Draft') // draft Branch tidak boleh terlihat publik
   if (!j) return <PubLayout><Empty text="Lowongan tidak ditemukan atau sudah dihapus." /><a className="btn btn-primary" href="#/lowongan">Lihat lowongan lain</a></PubLayout>
   const bn = branch(j.branch); const open = isOpen(j)
   const apply = () => nav('/daftar/' + j.id)

@@ -558,8 +558,8 @@ const pickPct = (f) => ({ basic: f.basic, posisi: f.posisi, company: { ...f.comp
 
 export function SetupRemun({ sub, go }) {
   const s = useStore(); const [t, toast] = useToast(); const [f, setF] = useState(s.setup); const [bid, setBid] = useState('')
-  if (sub === 'detail') return <EmployeeSetup go={go} />
   const [simThp, setSimThp] = useState(10000000); const [terOpen, setTerOpen] = useState(false)
+  if (sub === 'detail') return <EmployeeSetup go={go} />
   const exN = calcRow({ thp: simThp, skema: 'Normal', additions: [], deductions: [] }, { ...f, overrides: {} })
   const exK = calcRow({ thp: simThp, skema: 'Khusus', additions: [], deductions: [] }, { ...f, overrides: {} })
   const ter = f.ter || DEFAULT_SETUP.ter

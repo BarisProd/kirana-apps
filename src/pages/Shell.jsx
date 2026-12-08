@@ -1,3 +1,4 @@
+import { setPeran } from '../services/auth.js'
 import React, { useState } from 'react'
 import { Icon, Avatar, Empty, PermCtx } from '../components/ui.jsx'
 import { useNavigate } from '../lib/router.jsx'
@@ -85,7 +86,7 @@ export default function Shell({ role, page, sub }) {
             </div>
           ))}
         </nav>
-        <button className="side-i out" onClick={() => nav('/login')}><Icon name="logout" size={19} />Ganti peran</button>
+        <button className="side-i out" onClick={() => { setPeran(''); nav('/login') }}><Icon name="logout" size={19} />Ganti peran</button>
       </aside>
       {drawer && <div className="scrim" onClick={() => setDrawer(false)} />}
 

@@ -41,6 +41,7 @@ export { Remunerasi } from './remunBranch.jsx'
 // ---------- Lowongan ----------
 export function Lowongan({ sub, go }) {
   if (sub === 'baru') return <LowonganBaru go={go} />
+  if (sub && sub.startsWith('draft-')) return <LowonganDraft id={sub.slice(6)} go={go} />
   if (sub) return <LowonganDetail id={sub} go={go} />
   return <LowonganList go={go} />
 }
@@ -59,7 +60,12 @@ function LowonganDetail({ id, go }) {
   return (
     <>{crumb}
       <PageHead title={j.posisi} sub={`${j.jenis} · ${j.tingkat} · ${j.lokasi || lok}`}>{j.status === 'Active' && <Btn kind="ghost" icon="users" onClick={() => go('seleksi')}>Seleksi kandidat</Btn>}</PageHead>
-      {j.status === 'Rejected' && j.catatan && <Note>Ditolak admin: {j.catatan}</Note>}
+      {j.status === 'Rejected' && <Note><div style={{ display: 'grid', gap: 8 }}><span><b>Ditolak admin:</b> {j.catatan || 'tanpa catatan.'}</span><span><Btn icon="edit" onClick={() => {
+        // Perbaiki & ajukan ulang: lowongan yang ditolak diubah jadi draft dengan isian lama, lalu dilanjutkan di form
+        const sp = (v) => String(v || '').split(',').map((x) => x.trim()).filter(Boolean); const [lk, tp] = j.lokasiKerja ? [j.lokasiKerja, j.tipeKerja] : String(j.lokasi || '').split(' · ')
+        api.saveJob(j.id, { status: 'Draft', approval: 'Draft', catatanLama: j.catatan, review: undefined, posted: new Date().toISOString().slice(0, 10), step: 0,
+          form: { posisi: j.posisi, jenis: j.jenis || 'Kontrak', tingkat: j.tingkat || '', kuota: j.kuota || 1, gajiMin: String(j.gajiMin || ''), gajiMax: String(j.gajiMax || ''), lokasi: lk || '', tipe: tp || '', pendidikan: sp(j.pendidikan), pengalaman: j.pengalaman || '', spesialisasi: j.spesialisasi || '', benefit: sp(j.benefit), deskripsi: j.deskripsi || '', buka: j.buka || '', tutup: j.tutup || '', pretestNama: j.pretestNama || '', pretest: Array.isArray(j.pretest) && typeof j.pretest[0] === 'object' ? j.pretest : [] } })
+        go('lowongan/draft-' + j.id) }}>Perbaiki & ajukan ulang</Btn></span></div></Note>}
       <Card title="Detail lowongan"><dl className="dl lw-dl">{rows.map(([k, v]) => <React.Fragment key={k}><dt>{k}</dt><dd>{v}</dd></React.Fragment>)}</dl></Card>
       <Card title="Keuntungan dari perusahaan">{ben.length ? <ul className="lw-ben">{ben.map((b) => <li key={b}><Icon name="check" size={16} />{b}</li>)}</ul> : <p className="muted" style={{ margin: 0 }}>Belum diisi.</p>}</Card>
       <Card title="Deskripsi pekerjaan"><p style={{ margin: 0, whiteSpace: 'pre-line', lineHeight: 1.7 }}>{j.deskripsi || 'Belum ada deskripsi.'}</p></Card>
@@ -68,19 +74,44 @@ function LowonganDetail({ id, go }) {
     </>
   )
 }
+// Status lowongan dari sisi Branch: Draft → Requested (menunggu admin) → In review (admin sudah membuka) → Approved / Rejected
+export const jobTab = (j) => (j.status === 'Draft' ? 'Draft' : j.approval === 'Approved' ? 'Approved' : j.approval === 'Rejected' ? 'Rejected' : j.review ? 'In review' : 'Requested')
+const LW_TABS = ['Semua', 'Requested', 'In review', 'Approved', 'Rejected', 'Draft']
+const BLN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember']
+function LowonganDraft({ id, go }) {
+  const s = useStore(); const j = s.jobs.find((x) => x.id === id && x.status === 'Draft' && x.branch === MY())
+  if (!j) return <><nav className="crumb"><button className="lnk" onClick={() => go('lowongan')}>Lowongan</button><span>›</span><b>Draft tidak ditemukan</b></nav><Empty text="Draft ini sudah diajukan atau dihapus." /></>
+  return <LowonganBaru go={go} draft={j} />
+}
 function LowonganList({ go }) {
-  const s = useStore(); const [t, toast] = useToast(); const [open, setOpen] = useState(false); const [step, setStep] = useState(0); const [stop, setStop] = useState(null)
+  const s = useStore(); const [t, toast] = useToast(); const [tab, setTab] = useState('Semua'); const [fy, setFy] = useState(''); const [fm, setFm] = useState(''); const [hapus, setHapus] = useState(null); const [open, setOpen] = useState(false); const [step, setStep] = useState(0); const [stop, setStop] = useState(null)
   const blank = { posisi: '', jenis: 'Kontrak', tingkat: 'Junior', kuota: 1, gaji: '', lokasi: 'Jakarta · Hybrid', pengalaman: '0–2 tahun', pendidikan: 'S1', deskripsi: '', pretest: [] }
   const [f, setF] = useState(blank)
   const steps = ['Isi detail', 'Set Pre-Test', 'Preview', 'Publish']
   return (
     <>
       <PageHead title="Lowongan" sub="Buat lowongan → approval admin → tayang & bisa dibagikan."><Btn icon="plus" onClick={() => go('lowongan/baru')}>Buat lowongan</Btn></PageHead>
-      <Card pad={false}><Table rows={s.jobs.filter((j) => j.branch === MY())} cols={[
-        { h: 'Posisi', r: (r) => <div><a className="lw-pos" href={'#/app/branch/lowongan/' + r.id} onClick={(e) => { e.preventDefault(); go('lowongan/' + r.id) }}>{r.posisi}</a><div className="muted sm">{r.jenis} · {r.tingkat} · {r.lokasi}</div></div> },
-        { h: 'Kuota', k: 'kuota' }, { h: 'Gaji', k: 'gaji' }, { h: 'Pelamar', k: 'pelamar' }, { h: 'Status', r: (r) => <Badge>{r.status}</Badge> },
-        { h: '', r: (r) => r.status === 'Active' && <div className="row-act"><button className="icon-btn" aria-label="Bagikan" title="Salin link lamaran" onClick={() => toast('Link lamaran disalin')}><Icon name="send" /></button><Btn kind="ghost" onClick={() => setStop(r)}>Hentikan</Btn></div> },
-      ]} /></Card>
+      {(() => { const mine = s.jobs.filter((j) => j.branch === MY()); const tgl = (j) => j.posted || j.buka || ''
+        const years = [...new Set(mine.map((j) => tgl(j).slice(0, 4)).filter(Boolean))].sort().reverse()
+        const byDate = mine.filter((j) => (!fy || tgl(j).slice(0, 4) === fy) && (!fm || tgl(j).slice(5, 7) === fm))
+        const n = (k) => (k === 'Semua' ? byDate.length : byDate.filter((j) => jobTab(j) === k).length)
+        const rows = byDate.filter((j) => tab === 'Semua' || jobTab(j) === tab).sort((a, b) => tgl(b).localeCompare(tgl(a)))
+        return <>
+          <Tabs tabs={LW_TABS.map((k) => `${k} (${n(k)})`)} value={`${tab} (${n(tab)})`} onChange={(v) => setTab(LW_TABS.find((k) => v.startsWith(k + ' (')))} />
+          <div className="filters">
+            <label className="fsel"><span>Tahun</span><select value={fy} onChange={(e) => setFy(e.target.value)}><option value="">Semua tahun</option>{years.map((y) => <option key={y}>{y}</option>)}</select></label>
+            <label className="fsel"><span>Bulan</span><select value={fm} onChange={(e) => setFm(e.target.value)}><option value="">Semua bulan</option>{BLN.map((b, i) => <option key={b} value={String(i + 1).padStart(2, '0')}>{b}</option>)}</select></label>
+            {(fy || fm) && <button type="button" className="lnk" onClick={() => { setFy(''); setFm('') }}>Reset filter</button>}
+            <span className="muted sm" style={{ alignSelf: 'end', marginLeft: 'auto' }}>Bulan & tahun = tanggal lowongan diajukan (draft: tanggal disimpan).</span>
+          </div>
+          <Card pad={false}><Table rows={rows} empty={tab === 'Draft' ? 'Belum ada draft. Simpan draft dari langkah "Ajukan" saat membuat lowongan.' : 'Tidak ada lowongan untuk tab & filter ini.'} cols={[
+        { h: 'Posisi', r: (r) => <div><a className="lw-pos" href={'#/app/branch/lowongan/' + (r.status === 'Draft' ? 'draft-' : '') + r.id} onClick={(e) => { e.preventDefault(); go('lowongan/' + (r.status === 'Draft' ? 'draft-' : '') + r.id) }}>{r.posisi || '(tanpa judul)'}</a><div className="muted sm">{r.jenis} · {r.tingkat} · {r.lokasi}</div></div> },
+        { h: 'Diajukan', r: (r) => (r.status === 'Draft' ? <span className="muted sm">Disimpan {fmtDate(tgl(r))}</span> : fmtDate(tgl(r))) },
+        { h: 'Kuota', k: 'kuota' }, { h: 'Gaji', k: 'gaji' }, { h: 'Pelamar', k: 'pelamar' }, { h: 'Status', r: (r) => <><Badge>{jobTab(r)}</Badge>{r.approval === 'Approved' && r.status !== 'Active' && <div className="muted sm">{r.status === 'Closed' ? 'Ditutup' : r.status}</div>}</> },
+        { h: '', r: (r) => r.status === 'Draft' ? <div className="row-act"><Btn kind="ghost" icon="edit" onClick={() => go('lowongan/draft-' + r.id)}>Lanjutkan</Btn><button className="icon-btn" aria-label={`Hapus draft ${r.posisi}`} title="Hapus draft" onClick={() => setHapus(r)}><Icon name="trash" /></button></div>
+          : r.status === 'Active' && <div className="row-act"><button className="icon-btn" aria-label="Bagikan" title="Salin link lamaran" onClick={() => { const url = location.href.split('#')[0] + '#/lowongan/' + r.id; try { navigator.clipboard?.writeText(url).then(() => toast('Link lamaran disalin: ' + url), () => toast('Salin manual: ' + url)) } catch { toast('Salin manual: ' + url) } }}><Icon name="send" /></button><Btn kind="ghost" onClick={() => setStop(r)}>Hentikan</Btn></div> },
+      ]} /></Card></> })()}
+      <Modal open={!!hapus} title="Hapus draft?" onClose={() => setHapus(null)} footer={<><Btn kind="ghost" onClick={() => setHapus(null)}>Batal</Btn><Btn onClick={() => { api.deleteJob(hapus.id); setHapus(null); toast('Draft dihapus') }}>Ya, hapus</Btn></>}><p style={{ margin: 0 }}>Draft <b>{hapus?.posisi || '(tanpa judul)'}</b> akan dihapus dan tidak bisa dikembalikan.</p></Modal>
       <Modal open={!!stop} title="Hentikan lowongan lebih awal?" onClose={() => setStop(null)} footer={<><Btn kind="ghost" onClick={() => setStop(null)}>Batal</Btn><Btn onClick={() => { api.stopJob(stop.id); setStop(null); toast('Lowongan dihentikan') }}>Ya, hentikan</Btn></>}>
         <p>Lowongan <b>{stop?.posisi}</b> tidak akan menerima pelamar baru. Kandidat yang sedang diseleksi tetap bisa diproses.</p>
       </Modal>
@@ -115,7 +146,7 @@ function LowonganList({ go }) {
 const TAHAP = ['Tes tulis', 'Berkas & psikotes', 'Atur jadwal', 'Wawancara & penilaian', 'Seleksi akhir']
 export function Seleksi() {
   const s = useStore(); const { job } = useLookup(); const [t, toast] = useToast(); const [tab, setTab] = useState('Selection'); const [jobId, setJobId] = useState('j1')
-  const jobs = s.jobs.filter((j) => j.branch === MY() && j.status !== 'Requested')
+  const jobs = s.jobs.filter((j) => j.branch === MY() && !['Requested', 'Draft'].includes(j.status))
   const list = s.candidates.filter((c) => c.job === jobId)
   return (
     <>

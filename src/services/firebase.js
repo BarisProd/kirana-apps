@@ -1,3 +1,4 @@
+// (Tidak dipakai lagi) Inisialisasi Firebase sekarang ada di services/cloud.js. Panduan: docs/FIREBASE.md
 // Titik tunggal inisialisasi Firebase. Prototipe ini berjalan dengan data dummy (VITE_DATA_SOURCE=mock).
 // Saat siap produksi: `npm i firebase`, isi .env, set VITE_DATA_SOURCE=firestore, lalu aktifkan blok di bawah.
 import { config, isFirebaseConfigured } from './config.js'

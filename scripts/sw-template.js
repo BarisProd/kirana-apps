@@ -13,6 +13,8 @@ self.addEventListener('message', (e) => { if (e.data === 'skipWaiting') self.ski
 self.addEventListener('fetch', (e) => {
   const req = e.request
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return
+  // portal web (admin/, web/) punya halaman sendiri: jangan ditangani service worker aplikasi
+  if (/^(admin|web)\//.test(new URL(req.url).pathname.slice(new URL(self.registration.scope).pathname.length))) return
   // halaman: coba jaringan dulu (versi terbaru), jatuh ke salinan bila offline
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req).then((r) => { const copy = r.clone(); caches.open(CACHE).then((c) => c.put('./index.html', copy)); return r }).catch(() => caches.match('./index.html')))

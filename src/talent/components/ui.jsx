@@ -182,8 +182,8 @@ export const Field = ({ label, hint, children, lock }) => (
   </label>
 )
 
-export const Toggle = ({ on, onChange, label }) => (
-  <button type="button" className={`toggle ${on ? 'on' : ''}`} onClick={() => onChange(!on)} role="switch" aria-checked={on}>
+export const Toggle = ({ on, onChange, label, ariaLabel }) => (
+  <button type="button" className={`toggle ${on ? 'on' : ''}`} onClick={() => onChange(!on)} role="switch" aria-checked={on} aria-label={ariaLabel || (typeof label === "string" && label ? label : undefined)}>
     <span className="knob" /><span>{label}</span>
   </button>
 )
@@ -196,7 +196,8 @@ export function useToast() {
 }
 
 export const Avatar = ({ name = '?', size = 36 }) => {
-  const ini = name.split(' ').map((x) => x[0]).slice(0, 2).join('')
+  // Inisial dari kata yang diawali huruf ("HR (Human Capital)" → "HR", bukan "H(")
+  const w = String(name || '').split(' ').filter((x) => /^\p{L}/u.test(x)); const ini = /\(/.test(name) && /^[A-Z]{2,3}$/.test(w[0] || '') ? w[0] : w.map((x) => x[0]).slice(0, 2).join('')
   const hues = ['#0a5950', '#c1d276', '#f9d730', '#3c8d7f', '#7aa64a']
   const bg = hues[name.length % hues.length]
   return <span className="avatar" style={{ width: size, height: size, background: bg, color: bg === '#f9d730' || bg === '#c1d276' ? '#0b2b27' : '#fff', fontSize: size * 0.38 }}>{ini}</span>
