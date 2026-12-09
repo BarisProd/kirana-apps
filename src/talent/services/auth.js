@@ -7,6 +7,9 @@ export const TALENT_ACCOUNTS = [
   { id: 'p2', email: 'salsa.nabila@contoh.id', password: 'salsa123', nama: 'Salsa Nabila', ket: 'Pelamar, belum punya kontrak' },
   { id: 'p5', email: 'rendi.firmansyah@contoh.id', password: 'rendi123', nama: 'Rendi Firmansyah', ket: 'Sedang proses hiring' },
   { id: 'h12', email: 'ani.suryadi@hamparanalam.co.id', password: '123', nama: 'Ani Suryadi', ket: 'Hamparan Alam · Pemanen' },
+  // Akun uji coba 8 Des: memakai data karyawan masing-masing (bukan salinan Putri)
+  { id: 'e0', email: 'annisa.rahma@contoh.id', password: 'annisa123', nama: 'Annisa Rahma', ket: 'Karyawan aktif · Product Designer', pilot: true },
+  { id: 'h282', email: 'eko.purnomo@hamparanalam.co.id', password: 'eko123', nama: 'Eko Purnomo', ket: 'Hamparan Alam · Staff HR', pilot: true },
   // Akun uji coba tim (25 Nov): semuanya karyawan aktif dengan data contoh yang sama seperti Putri (e5);
   // yang berbeda hanya nama yang tampil. Tidak muncul sebagai tombol isi otomatis (pilot: true).
   ...['Rizki', 'Fina', 'Bagas', 'Andri', 'Agiet', 'Listya'].map((n) => ({ id: 'e5', email: n.toLowerCase() + '@contoh.id', password: n.toLowerCase() + '123', nama: n, ket: 'Karyawan aktif', pilot: true })),

@@ -9,11 +9,9 @@ export const DEMO_ACCOUNTS = {
   mitra: { email: 'mitra@kirana.id', password: 'kirana123', nama: 'Mitra Karya Talenta' },
 }
 // Talent punya beberapa akun demo: karyawan aktif, pelamar (belum punya kontrak), dan kandidat yang sedang proses hiring
-export const TALENT_ACCOUNTS = [
-  { id: 'e5', email: 'putri.amalia@contoh.id', password: 'putri123', nama: 'Putri Amalia', ket: 'Karyawan aktif' },
-  { id: 'p2', email: 'salsa.nabila@contoh.id', password: 'salsa123', nama: 'Salsa Nabila', ket: 'Pelamar, belum punya kontrak' },
-  { id: 'p5', email: 'rendi.firmansyah@contoh.id', password: 'rendi123', nama: 'Rendi Firmansyah', ket: 'Sedang proses hiring' },
-]
+// Satu daftar akun talent/karyawan untuk web & aplikasi (sebelumnya web hanya mengenal 3 akun contoh)
+export { TALENT_ACCOUNTS } from '../talent/services/auth.js'
+import { TALENT_ACCOUNTS } from '../talent/services/auth.js'
 export const validEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v).trim())
 
 export async function signIn(role, email, password) {
@@ -54,7 +52,7 @@ export async function signInAny(email, password) {
   const demo = Object.entries(DEMO_ACCOUNTS).find(([r, a]) => r !== 'talent' && a.email === e)
   if (demo) return demo[1].password === password ? { ok: true, user: { role: demo[0], email: e, nama: demo[1].nama } } : fail
   const t = TALENT_ACCOUNTS.find((a) => a.email.toLowerCase() === e)
-  if (t) return t.password === password ? { ok: true, user: { role: 'talent', id: t.id, email: e, nama: t.nama } } : fail
+  if (t) return t.password === password ? { ok: true, user: { role: 'talent', id: t.id, email: e, nama: t.nama, pilot: !!t.pilot } } : fail
   const a = await cekAkun(e, password)
   return a ? { ok: true, user: { role: 'talent', id: a.id, email: a.email, nama: a.nama } } : fail
 }

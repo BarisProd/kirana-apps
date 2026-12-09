@@ -8,6 +8,7 @@ import { useStore, api } from '../services/store.js'
 import { holidayOn } from '../services/attendance.js'
 import { Btn, Card, Badge, Modal, Field, useToast, Note, Icon, Toggle, Table } from '../components/ui.jsx'
 import { fmtDate } from './shared.jsx'
+import { parseKoordinat, isShortMapLink } from '../services/geo.js'
 
 const rid = (p) => p + Math.random().toString(36).slice(2, 7)
 const newShift = () => ({ id: rid('s'), nama: '', aktif: true, masukDari: '08:00', masukSampai: '08:30', pulangDari: '17:00', pulangSampai: '17:30' })
@@ -49,7 +50,7 @@ export function SetupAbsen() {
       </div>
       <div className="sec">
         <div className="sec-h"><div><h3>Mode Absensi</h3><p className="muted sm">Boleh pilih keduanya.</p></div></div>
-        <div className="mode-pick">{[['WFO', 'Work From Office', 'Absen hanya di lokasi kantor (GPS dalam radius).'], ['WFA', 'Work From Anywhere', 'Absen dari mana saja, lokasi tetap dicatat.']].map(([k, l, h]) => (
+        <div className="mode-pick">{[['WFO', 'Work From Office', 'Absen hanya di lokasi kantor (GPS dalam radius).'], ['WFA', 'Work From Anywhere', 'Absen dari mana saja, lokasi tetap dicatat. Jika aktif, karyawan di luar radius tetap bisa absen (sebagai WFA).']].map(([k, l, h]) => (
           <label key={k} className={d.mode[k] ? 'on' : ''}><input type="checkbox" checked={!!d.mode[k]} onChange={(e) => set('mode', { ...d.mode, [k]: e.target.checked })} /><span><span>{k} · {l}</span><small>{h}</small></span></label>
         ))}</div>
       </div>
@@ -74,7 +75,7 @@ export function SetupAbsen() {
             <Btn kind="ghost" icon="pin" disabled={!d.mode.WFO} onClick={() => setMap(l)}>{l.alamat ? 'Ubah titik lokasi' : 'Atur titik di peta'}</Btn>
           </div>
         ))}</div>
-        <button type="button" className="add-link" disabled={!d.mode.WFO} onClick={() => { const l = { id: rid('l'), nama: '', aktif: true, lat: d.lokasi[0]?.lat ?? -6.2, lng: d.lokasi[0]?.lng ?? 106.82, alamat: '', radius: 100 }; set('lokasi', [...d.lokasi, l]); setMap(l) }}><Icon name="plus" size={18} />Tambah lokasi</button>
+        <button type="button" className="add-link" disabled={!d.mode.WFO} onClick={() => { const l = { id: rid('l'), nama: '', aktif: true, lat: d.lokasi[0]?.lat ?? -6.2, lng: d.lokasi[0]?.lng ?? 106.82, alamat: '', radius: 200 }; set('lokasi', [...d.lokasi, l]); setMap(l) }}><Icon name="plus" size={18} />Tambah lokasi</button>
       </div>
       <div className="sec">
         <div className="sec-h"><div><h3>Pengaturan Shifting</h3><p className="muted sm">Rentang jam dianggap tepat waktu. Absen di luar rentang masuk tercatat Terlambat. Dipakai app Talent saat clock in/out.</p></div></div>
@@ -122,7 +123,7 @@ export function SetupAbsen() {
 
 function MapPick({ loc, onClose, onSave }) {
   const [origin] = useState({ lat: loc.lat, lng: loc.lng })
-  const [p, setP] = useState({ lat: loc.lat, lng: loc.lng, alamat: loc.alamat || '', radius: loc.radius || 100 }); const [msg, setMsg] = useState('')
+  const [p, setP] = useState({ lat: loc.lat, lng: loc.lng, alamat: loc.alamat || '', radius: loc.radius || 200 }); const [msg, setMsg] = useState(''); const [link, setLink] = useState('')
   const SPAN_LNG = 0.02, SPAN_LAT = 0.012
   const x = 50 + (p.lng - origin.lng) / SPAN_LNG * 100; const y = 50 - (p.lat - origin.lat) / SPAN_LAT * 100
   const rad = p.radius / 1000 / (SPAN_LNG * 111) * 100
@@ -133,7 +134,13 @@ function MapPick({ loc, onClose, onSave }) {
     navigator.geolocation.getCurrentPosition((g) => { setP({ ...p, lat: +g.coords.latitude.toFixed(6), lng: +g.coords.longitude.toFixed(6) }); setMsg('Lokasi ditemukan.') }, () => setMsg('Izin lokasi ditolak atau tidak tersedia.'), { timeout: 8000 })
   }
   return (
-    <Modal wide open title="Pilih lokasi pada peta" onClose={onClose} footer={<><Btn kind="ghost" onClick={() => setP({ lat: origin.lat, lng: origin.lng, alamat: loc.alamat || '', radius: loc.radius || 100 })}>Reset</Btn><Btn disabled={!p.alamat.trim()} onClick={() => onSave(p)}>Konfirmasi lokasi</Btn></>}>
+    <Modal wide open title="Pilih lokasi pada peta" onClose={onClose} footer={<><Btn kind="ghost" onClick={() => setP({ lat: origin.lat, lng: origin.lng, alamat: loc.alamat || '', radius: loc.radius || 200 })}>Reset</Btn><Btn disabled={!p.alamat.trim()} onClick={() => onSave(p)}>Konfirmasi lokasi</Btn></>}>
+      <div className="gm-paste">
+        <Field label="Tempel link Google Maps atau koordinat" hint="Buka lokasi kantor di Google Maps → salin alamat lengkap dari address bar (atau klik kanan titik → salin koordinat), lalu tempel di sini.">
+          <div className="gm-row"><input value={link} placeholder="https://www.google.com/maps/place/…  atau  -6.2454713, 106.8444758" onChange={(e) => setLink(e.target.value)} />
+            <Btn kind="ghost" icon="pin" disabled={!link.trim()} onClick={() => { const k = parseKoordinat(link); if (k) { setP({ ...p, ...k }); setMsg(`Titik dipindah ke ${k.lat}, ${k.lng}.`) } else setMsg(isShortMapLink(link) ? 'Link pendek maps.app.goo.gl belum berisi koordinat. Buka link itu di browser, lalu salin alamat panjang dari address bar.' : 'Koordinat tidak ditemukan di teks ini.') }}>Pakai titik ini</Btn></div>
+        </Field>
+      </div>
       <div className="map-pick" onClick={click} role="button" tabIndex={0} aria-label="Klik untuk memindahkan titik lokasi">
         <span className="map-rad" style={{ left: x + '%', top: y + '%', width: rad * 2 + '%', aspectRatio: '1' }} />
         <span className="map-pin" style={{ left: x + '%', top: y + '%' }}><Icon name="pin" size={36} /></span>
@@ -141,8 +148,10 @@ function MapPick({ loc, onClose, onSave }) {
       <div className="row-end" style={{ marginTop: 0, justifyContent: 'space-between' }}><span className="muted sm">{msg || 'Klik denah untuk memindahkan titik.'}</span><Btn kind="ghost" icon="pin" onClick={mine}>Gunakan lokasi saya</Btn></div>
       <div className="form two"><Field label="Latitude"><input type="number" step="0.000001" value={p.lat} onChange={(e) => setP({ ...p, lat: Number(e.target.value) })} /></Field><Field label="Longitude"><input type="number" step="0.000001" value={p.lng} onChange={(e) => setP({ ...p, lng: Number(e.target.value) })} /></Field></div>
       <Field label="Alamat" hint="Wajib diisi. Tampil ke karyawan saat absen."><textarea rows={2} value={p.alamat} onChange={(e) => setP({ ...p, alamat: e.target.value })} /></Field>
-      <Field label="Radius absen" hint="Karyawan WFO harus berada dalam radius ini saat absen."><select value={p.radius} onChange={(e) => setP({ ...p, radius: Number(e.target.value) })}>{[50, 100, 200, 300, 500].map((m) => <option key={m} value={m}>{m} meter</option>)}</select></Field>
-      <p className="muted sm" style={{ margin: 0 }}>Prototipe memakai denah sederhana. Versi rilis memakai peta asli (Google Maps), dengan alamat terisi otomatis dari titik.</p>
+      <div className="gm-prev"><iframe title="Pratinjau Google Maps" loading="lazy" referrerPolicy="no-referrer-when-downgrade" src={`https://www.google.com/maps?q=${p.lat},${p.lng}&z=17&output=embed`} />
+        <a className="lnk sm" href={`https://www.google.com/maps?q=${p.lat},${p.lng}`} target="_blank" rel="noopener noreferrer">Cek titik di Google Maps ↗</a></div>
+      <Field label="Radius absen" hint="Karyawan WFO harus berada dalam radius ini saat absen. Standar perusahaan: 200 meter."><select value={p.radius} onChange={(e) => setP({ ...p, radius: Number(e.target.value) })}>{[50, 100, 150, 200, 300, 500].map((m) => <option key={m} value={m}>{m} meter{m === 200 ? ' (standar)' : ''}</option>)}</select></Field>
+      <p className="muted sm" style={{ margin: 0 }}>Denah di atas hanya untuk menggeser titik. Pratinjau Google Maps menampilkan posisi aslinya (butuh internet; di pratinjau claude.ai bisa tidak tampil).</p>
     </Modal>
   )
 }

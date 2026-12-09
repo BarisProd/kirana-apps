@@ -13,6 +13,7 @@ import { useNet, net } from '../../services/net.js'
 import { useOutbox, outbox, pendingOf } from '../../services/outbox.js'
 import { absenSync } from '../../services/absenSync.js'
 import { getPosition, nearestOffice } from '../../services/geo.js'
+import { cloudOn } from '../../services/cloud.js'
 import { compressDataUrl } from '../../services/image.js'
 import { offlineSetting } from '../../services/mockServer.js'
 import { deviceClock, hhmm, isoDate } from '../../services/deviceClock.js'
@@ -63,17 +64,21 @@ export function useClockForm(kind, me, onDone) {
   const locate = () => {
     setBusy(true); setGErr(null)
     // Prototipe: bila browser/pratinjau menolak GPS, pakai titik dekat kantor dan beri tanda "lokasi demo"
-    getPosition({ demoFallback: office0 ? { lat: +(office0.lat + 0.00018).toFixed(6), lng: +(office0.lng + 0.00012).toFixed(6), acc: 18 } : null })
+    // Versi tersambung Firebase (dipakai sungguhan): TIDAK ada lokasi demo — GPS wajib asli
+    getPosition({ demoFallback: office0 && !cloudOn() ? { lat: +(office0.lat + 0.00018).toFixed(6), lng: +(office0.lng + 0.00012).toFixed(6), acc: 18 } : null })
       .then((p) => { setGps(p); setBusy(false) }).catch((e) => { setGErr(e); setBusy(false) })
   }
   useEffect(() => { if (kind) { setFoto(''); setKes(''); setErr(''); setNoGps(false); setGps(null); locate() } }, [kind])
   const near = gps ? nearestOffice(gps, set.lokasi) : null
-  const inRadius = near && near.jarak <= (near.radius || 100)
+  const inRadius = near && near.jarak <= (near.radius || 200)
   const absenMode = mode.WFO && inRadius ? 'WFO' : mode.WFA ? 'WFA' : 'WFO'
-  const blockedRadius = gps && mode.WFO && !mode.WFA && !inRadius
+  const wajibLokasi = mode.WFO && !mode.WFA // aturan 9 Des: di luar radius kantor (standar 200 m) tidak bisa absen
+  const blockedRadius = gps && wajibLokasi && !inRadius
+  const gpsLemah = gps && !gps.demo && gps.acc > 100
   const blockedOffline = !online && !off.aktif
   const needKes = kind === 'in' && sehat.length > 0
-  const can = foto && !busy && !blockedRadius && !blockedOffline && (gps || noGps) && (!needKes || kes) && !saving
+  // Mode WFO saja: absen tanpa lokasi tidak diizinkan (sebelumnya bisa "Lanjut tanpa lokasi" dan lolos dari aturan radius)
+  const can = foto && !busy && !blockedRadius && !blockedOffline && (gps || (noGps && !wajibLokasi)) && (!needKes || kes) && !saving
   const save = async () => {
     setSaving(true); setErr('')
     try {
@@ -82,12 +87,12 @@ export function useClockForm(kind, me, onDone) {
       onDone(rec)
     } catch (e) { setErr(e.message || 'Absen belum bisa disimpan.') } finally { setSaving(false) }
   }
-  return { set, mode, sehat, off, online, foto, setFoto, gps, gErr, busy, kes, setKes, saving, err, noGps, setNoGps, locate, near, inRadius, absenMode, blockedRadius, blockedOffline, needKes, can, save }
+  return { set, mode, sehat, off, online, foto, setFoto, gps, gErr, busy, kes, setKes, saving, err, noGps, setNoGps, locate, near, inRadius, absenMode, blockedRadius, blockedOffline, needKes, can, save, wajibLokasi, gpsLemah }
 }
 
 // Status lokasi absen (kantor terdekat, radius, akurasi) + pilihan lanjut tanpa lokasi
 export function GpsBox({ f }) {
-  const { mode, gps, gErr, busy, noGps, setNoGps, locate, near, inRadius, absenMode, blockedRadius } = f
+  const { mode, gps, gErr, busy, noGps, setNoGps, locate, near, inRadius, absenMode, blockedRadius, wajibLokasi, gpsLemah } = f
   return (
     <>
       <div className={`gps-box ${blockedRadius ? 'bad' : gps ? 'ok' : ''}`}>
@@ -95,12 +100,14 @@ export function GpsBox({ f }) {
         <div className="grow">{busy ? 'Mencari lokasimu… (GPS tetap jalan tanpa sinyal data)'
           : gErr && !noGps ? <><b>{gErr.text}</b></>
           : noGps ? <><b>Tanpa lokasi.</b> Absen tetap tersimpan, HR akan mengeceknya.</>
-          : near ? <><b>{inRadius ? `Di ${near.nama}` : `${near.jarak} m dari ${near.nama}`}</b> · radius {near.radius || 100} m · akurasi ±{gps.acc} m{gps.demo ? ' · lokasi demo (prototipe)' : ''}{!inRadius && mode.WFA ? ' · tercatat WFA' : ''}</>
+          : near ? <><b>{inRadius ? `Di ${near.nama}` : `${near.jarak} m dari ${near.nama}`}</b> · radius {near.radius || 200} m · akurasi ±{gps.acc} m{gps.demo ? ' · lokasi demo (prototipe)' : ''}{!inRadius && mode.WFA ? ' · tercatat WFA' : ''}</>
           : <><b>Lokasi didapat</b> · akurasi ±{gps.acc} m{absenMode === 'WFA' ? ' · WFA' : ''}</>}</div>
         {!busy && <button type="button" className="lnk" onClick={locate}>Ulangi</button>}
       </div>
-      {gErr && !noGps && !busy && <button type="button" className="lnk" onClick={() => setNoGps(true)}>Lanjut tanpa lokasi (perlu dicek HR)</button>}
-      {blockedRadius && <p className="err-t" style={{ margin: 0 }}>Kamu di luar radius kantor. Absen di Branch ini hanya bisa dari lokasi kantor.</p>}
+      {gErr && !noGps && !busy && !wajibLokasi && <button type="button" className="lnk" onClick={() => setNoGps(true)}>Lanjut tanpa lokasi (perlu dicek HR)</button>}
+      {gErr && !busy && wajibLokasi && <p className="err-t" style={{ margin: 0 }}>Absen di Branch ini wajib memakai lokasi. Nyalakan GPS & izin lokasi untuk Kirana, lalu coba lagi.</p>}
+      {gpsLemah && blockedRadius && <p className="muted sm" style={{ margin: 0 }}>Sinyal GPS lemah (±{gps.acc} m). Coba di dekat jendela/luar gedung lalu ketuk Ulangi.</p>}
+      {blockedRadius && <p className="err-t" style={{ margin: 0 }}>Kamu di luar radius kantor ({near?.jarak} m dari titik, maksimal {near?.radius || 200} m). Absen hanya bisa dari area kantor.</p>}
     </>
   )
 }

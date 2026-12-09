@@ -37,7 +37,7 @@ export function mergeTalent(s) {
     { at: '2026-11-01 09:00', oleh: 'Rani Hapsari', aksi: 'Aturan umum diubah', target: '', detail: 'Kontrak aktif: semua menu karier disembunyikan · notice period: dibuka' },
   ]
   // Branch besar: lokasi absen
-  if (s.absenSetup && !s.absenSetup.b4) s.absenSetup.b4 = { mode: { WFO: true, WFA: false }, lokasi: [{ id: 'b4l1', nama: 'Kantor Estate Pontianak', aktif: true, lat: -0.0263, lng: 109.3425, alamat: 'Jl. Ahmad Yani, Pontianak, Kalimantan Barat', radius: 150 }], shifts: [{ id: 'b4s1', nama: 'Shift Pagi Ops', aktif: true, masukDari: '06:45', masukSampai: '07:15', pulangDari: '15:00', pulangSampai: '15:59' }] }
+  if (s.absenSetup && !s.absenSetup.b4) s.absenSetup.b4 = { mode: { WFO: true, WFA: false }, lokasi: [{ id: 'b4l1', nama: 'Kantor Estate Pontianak', aktif: true, lat: -0.0263, lng: 109.3425, alamat: 'Jl. Ahmad Yani, Pontianak, Kalimantan Barat', radius: 200 }], shifts: [{ id: 'b4s1', nama: 'Shift Pagi Ops', aktif: true, masukDari: '06:45', masukSampai: '07:15', pulangDari: '15:00', pulangSampai: '15:59' }] }
 }
 // Setelah payslip dibangkitkan: tandai Branch tiap payslip (dipakai Payslip talent per perusahaan)
 export function payslipBranch(s) { s.payslips.forEach((p) => { if (!p.branch) p.branch = s.employees.find((e) => e.id === p.emp)?.branch }) }

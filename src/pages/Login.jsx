@@ -1,3 +1,4 @@
+import { setAlias } from '../talent/services/session.js'
 import React, { useState } from 'react'
 import { useNavigate } from '../lib/router.jsx'
 import { Icon, Btn } from '../components/ui.jsx'
@@ -23,7 +24,7 @@ export default function Login() {
     setBusy(true); const r = await signInAny(email, pw); setBusy(false)
     if (!r.ok) return setErr(r.error)
     if (!roleAllowed(r.user.role)) return setErr(ADMIN ? 'Akun ini tidak bisa masuk di sini. Silakan masuk lewat web Kirana.' : 'Akun ini masuk lewat portal Admin Kirana, bukan di sini.')
-    if (r.user.role === 'talent') setMe(r.user.id)
+    if (r.user.role === 'talent') { setMe(r.user.id); setAlias(r.user.pilot ? r.user.nama : '') } // nama tampilan akun uji coba (mis. Rizki)
     setPeran(r.user.role)
     nav(ROUTE[r.user.role] || `/app/${r.user.role}/dashboard`)
   }

@@ -28,3 +28,17 @@ export function getPosition({ timeout = 15000, demoFallback = null } = {}) {
     } catch (e) { fallback('error', 'Lokasi tidak bisa dibaca di tampilan ini.') }
   })
 }
+
+// Ambil koordinat dari link Google Maps / teks koordinat yang ditempel admin.
+// Contoh yang dikenali: ".../place/...!3d-6.2454713!4d106.8444758", ".../@-6.2454713,106.8444758,17z", "?q=-6.24,106.84", "-6.2454713, 106.8444758".
+// Link pendek (maps.app.goo.gl/...) tidak bisa dibaca dari browser: buka dulu linknya, lalu salin alamat lengkap dari address bar.
+export function parseKoordinat(teks) {
+  const t = decodeURIComponent(String(teks || '').trim())
+  const ok = (a, b) => { const lat = +a, lng = +b; return Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? { lat: +lat.toFixed(7), lng: +lng.toFixed(7) } : null }
+  let m = t.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/); if (m) return ok(m[1], m[2])
+  m = t.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/); if (m) return ok(m[1], m[2])
+  m = t.match(/[?&](?:q|query|ll|center)=(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/); if (m) return ok(m[1], m[2])
+  m = t.match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/); if (m) return ok(m[1], m[2])
+  return null
+}
+export const isShortMapLink = (t) => /(maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(String(t || ''))
