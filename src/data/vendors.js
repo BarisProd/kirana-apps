@@ -61,7 +61,7 @@ const gm = {
   troubles: [
     { id: 'tr-g1', mulai: '2026-09-12T08:05', selesai: '2026-09-12T08:45', judul: 'API key ditolak setelah rotasi', sumber: 'Internal', tingkat: 'Tinggi', status: 'Selesai', dampak: 'Peta clock in tidak tampil 40 menit, clock in tetap jalan via GPS', tindakan: 'Tambahkan referrer app.kirana.id yang terlewat; checklist rotasi diperbarui.' },
     { id: 'tr-g2', mulai: '2026-10-21T13:30', selesai: '2026-10-21T15:10', judul: 'Lonjakan Geocoding dari impor massal', sumber: 'Internal', tingkat: 'Rendah', status: 'Selesai', dampak: 'Biaya Oktober naik ±US$ 5', tindakan: 'Hasil geocoding alamat kini di-cache 30 hari.' },
-    { id: 'tr-g3', mulai: '2026-11-19T07:40', selesai: '', judul: 'Akurasi lokasi rendah di gudang Surabaya', sumber: 'Laporan customer', tingkat: 'Sedang', status: 'Terbuka', dampak: 'Beberapa clock in ditolak geofence (radius 100 m)', tindakan: 'Uji radius 150 m khusus Branch gudang; cek Wi-Fi scan di perangkat.' },
+    { id: 'tr-g3', mulai: '2026-11-19T07:40', selesai: '', judul: 'Akurasi lokasi rendah di gudang Palangkaraya', sumber: 'Laporan customer', tingkat: 'Sedang', status: 'Terbuka', dampak: 'Beberapa clock in ditolak geofence (radius 100 m)', tindakan: 'Uji radius 150 m khusus Branch gudang; cek Wi-Fi scan di perangkat.' },
   ],
   maint: [
     { id: 'mn-g1', mulai: '2026-11-25T22:00', selesai: '2026-11-25T22:30', judul: 'Rotasi API key & batasi referrer', jenis: 'Internal', dampak: 'Peta jeda ±5 menit', status: 'Terjadwal' },

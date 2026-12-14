@@ -23,9 +23,16 @@ import kaca from '../assets/talent/kaca.webp'
 import kontrak from '../assets/talent/kontrak.webp'
 import jempol from '../assets/talent/jempol.webp'
 import role_talent from '../assets/talent/role_talent.webp'
+// Stiker situasi (pop-up aplikasi, 9 Des 2026): telat, error, ultah, tanpa sinyal, ditolak, sukses
+import telat from '../assets/talent/telat.webp'
+import error from '../assets/talent/error.webp'
+import ultah from '../assets/talent/ultah.webp'
+import sinyal from '../assets/talent/sinyal.webp'
+import tolak from '../assets/talent/tolak.webp'
+import sukses from '../assets/talent/sukses.webp'
 
-export const STICKERS = { masuk, pulang, halo, resign, rayakan, kerja, gajian, hai_l, hai_p, libur, kalender, surat, megaphone, notes, tim, jam, benefit, mikir, kaca, kontrak, jempol, role_talent }
-const WIDE = { tim: 1.7, benefit: 1.1, role_talent: .64 } // stiker melebar (3 orang)
+export const STICKERS = { masuk, pulang, halo, resign, rayakan, kerja, gajian, hai_l, hai_p, libur, kalender, surat, megaphone, notes, tim, jam, benefit, mikir, kaca, kontrak, jempol, role_talent, telat, error, ultah, sinyal, tolak, sukses }
+const WIDE = { tim: 1.7, benefit: 1.1, role_talent: .64, telat: 1.32, error: 1.18, ultah: 1.1, sinyal: .93, tolak: 1.05, sukses: 1.06 } // stiker melebar (3 orang)
 export function Sticker({ name, size = 120, className = '' }) {
   return <img src={STICKERS[name]} alt="" aria-hidden="true" draggable="false" className={`stk ${className}`} style={{ width: size * (WIDE[name] || 1), height: size }} loading="lazy" decoding="async" />
 }

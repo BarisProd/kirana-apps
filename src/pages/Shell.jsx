@@ -4,6 +4,7 @@ import { Icon, Avatar, Empty, PermCtx } from '../components/ui.jsx'
 import { useNavigate } from '../lib/router.jsx'
 import * as Sx from './seleksi.jsx'
 import { useStore, api, ScopeCtx } from '../services/store.js'
+import { LangToggle } from '../components/LangToggle.jsx'
 import { ROLES, SUPER_ONLY, ACTIONS, capsOf, canDo, BRANCH_RO } from './menus.js'
 import { Logo } from './Landing.jsx'
 import * as Admin from './admin.jsx'
@@ -96,6 +97,7 @@ export default function Shell({ role, page, sub }) {
           <span className="top-title">{label}</span>
           <span className="role-chip">{R.label}{role === 'admin' && <> · {me.branches.length} Branch</>}{role === 'superadmin' && <> · {R.org}</>}</span>
           <NotifBell role={role} go={go} />
+          <LangToggle />
         </header>
         <main className="content">
           {role === 'superadmin' && current !== 'review-akses' && <Au.ReviewReminder go={go} />}

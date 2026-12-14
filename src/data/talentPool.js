@@ -94,58 +94,58 @@ export function seedTalentPool(s) {
 }
 
 // ---------- Mitra: profil, penempatan di Branch (klien), inbox & notifikasi (21 Nov) ----------
-const BR_POS = { b4: ['Pemanen Sawit', 'Operator Pabrik', 'Mandor Kebun', 'Driver Truk', 'Admin Gudang', 'Teknisi Mesin Pabrik'], b1: ['Backend Engineer', 'Marketing Staff', 'Product Manager'], b2: ['QA Engineer', 'Data Analyst', 'Frontend Developer'], b3: ['Sales Executive', 'Customer Service', 'Admin Gudang'] }
+const BR_POS = { b1: ['Backend Engineer', 'Marketing Staff', 'Product Manager'], b2: ['QA Engineer', 'Data Analyst', 'Frontend Developer'], b3: ['Pemanen Sawit', 'Operator Pabrik', 'Mandor Kebun', 'Driver Truk', 'Admin Gudang', 'Teknisi Mesin Pabrik', 'Sales Executive', 'Customer Service', 'Admin Gudang'] } // b3 = PT. Metranet Palangkaraya (menggantikan Metranet Palangkaraya)
 export function seedMitraExtra(s) {
   const PROFIL = {
-    m1: { alamat: 'Jl. Gajah Mada No. 118, Pontianak, Kalimantan Barat', npwp: '01.234.567.8-701.000', bank: 'BNI · 0987654321 a.n. PT Mitra Karya Talenta', web: 'karyatalenta.id', foto: 'logo-karyatalenta.png' },
+    m1: { alamat: 'Jl. Gajah Mada No. 118, Pontianak, Kalimantan Tengah', npwp: '01.234.567.8-701.000', bank: 'BNI · 0987654321 a.n. PT Mitra Karya Talenta', web: 'karyatalenta.id', foto: 'logo-karyatalenta.png' },
     m2: { alamat: 'Jl. Jend. Sudirman Kav. 52, Jakarta Selatan', npwp: '02.345.678.9-012.000', bank: 'BCA · 5440012345 a.n. PT Solusi SDM Nusantara', web: 'solusisdm.co.id', foto: 'logo-solusisdm.png' },
     m3: { alamat: 'Jl. Raya Darmo No. 45, Surabaya', npwp: '03.456.789.0-614.000', bank: 'Mandiri · 1420098765 a.n. PT Garda Talenta Outsourcing', web: 'gardatalenta.id', foto: '' },
-    m4: { alamat: 'Jl. Ahmad Yani No. 7, Kubu Raya, Kalimantan Barat', npwp: '04.567.890.1-702.000', bank: 'BRI · 0021-01-000123-30-5 a.n. PT Talenta Borneo Mandiri', web: 'talentaborneo.id', foto: 'logo-talentaborneo.png' },
+    m4: { alamat: 'Jl. Ahmad Yani No. 7, Kubu Raya, Kalimantan Tengah', npwp: '04.567.890.1-702.000', bank: 'BRI · 0021-01-000123-30-5 a.n. PT Talenta Borneo Mandiri', web: 'talentaborneo.id', foto: 'logo-talentaborneo.png' },
   }
   s.mitras.forEach((m) => { Object.assign(m, PROFIL[m.id] || {}); m.profilLog = m.profilLog || [] })
   s.mitras.find((m) => m.id === 'm1').profilLog = [{ at: '2026-10-02 11:20', oleh: 'Hana Prameswari', field: 'No. telp', dari: '0812-5550-100', ke: '0812-5550-144' }]
-  // Penempatan & lamaran talent mitra di Branch klien. Hamparan Alam (b4) jadi klien utama.
+  // Penempatan & lamaran talent mitra di Branch klien. Metranet Palangkaraya (b4) jadi klien utama.
   const p2 = (n) => String(n).padStart(2, '0')
   s.placements = []; let k = 0
   const add = (o) => s.placements.push({ id: 'pl' + ++k, ...o })
   s.mitras.forEach((m, mi) => {
     const mine = s.pool.filter((p) => p.mitra === m.name && p.status !== 'Nonaktif')
     mine.forEach((p, i) => {
-      const main = m.id === 'm2' ? ['b1', 'b2', 'b3', 'b4'][i % 4] : (i % 3 === 2 ? ['b1', 'b2', 'b3'][i % 3] : 'b4')
+      const main = m.id === 'm2' ? ['b1', 'b2', 'b3', 'b3'][i % 4] : (i % 3 === 2 ? ['b1', 'b2', 'b3'][i % 3] : 'b3')
       const pos = (br) => BR_POS[br][(i + mi) % BR_POS[br].length]
       const mon = 1 + ((i * 5 + mi * 3) % 9)
       if (p.status === 'Hired') {
         // penempatan aktif + (kadang) penempatan lama yang sudah selesai
         add({ talent: p.id, mitra: m.id, branch: main, posisi: pos(main), tahap: 'Hired', mulai: `2026-${p2(mon)}-${p2(1 + (i % 20))}`, selesai: `2027-${p2(mon)}-${p2(1 + (i % 20))}` })
-        if (i % 2 === 0) add({ talent: p.id, mitra: m.id, branch: main === 'b4' ? 'b3' : 'b4', posisi: pos(main === 'b4' ? 'b3' : 'b4'), tahap: 'Selesai', mulai: `2025-${p2(mon)}-03`, selesai: `2025-${p2(Math.min(12, mon + 6))}-02` })
+        if (i % 2 === 0) add({ talent: p.id, mitra: m.id, branch: main === 'b3' ? 'b1' : 'b3', posisi: pos(main === 'b3' ? 'b1' : 'b3'), tahap: 'Selesai', mulai: `2025-${p2(mon)}-03`, selesai: `2025-${p2(Math.min(12, mon + 6))}-02` })
       } else if (p.status === 'In Hiring Process') {
         add({ talent: p.id, mitra: m.id, branch: main, posisi: pos(main), tahap: 'Proses seleksi', mulai: `2026-11-${p2(2 + (i % 15))}` })
-        if (i % 2) add({ talent: p.id, mitra: m.id, branch: main === 'b4' ? 'b1' : 'b4', posisi: pos(main === 'b4' ? 'b1' : 'b4'), tahap: 'Tidak lolos', mulai: `2026-09-${p2(3 + (i % 20))}`, selesai: `2026-10-${p2(1 + (i % 20))}` })
+        if (i % 2) add({ talent: p.id, mitra: m.id, branch: main === 'b3' ? 'b2' : 'b3', posisi: pos(main === 'b3' ? 'b2' : 'b3'), tahap: 'Tidak lolos', mulai: `2026-09-${p2(3 + (i % 20))}`, selesai: `2026-10-${p2(1 + (i % 20))}` })
       } else if (p.status === 'Active Pool') {
         // pernah ditempatkan (kontrak selesai, kembali ke pool) atau pernah melamar
-        if (i % 3 === 0) add({ talent: p.id, mitra: m.id, branch: 'b4', posisi: pos('b4'), tahap: 'Selesai', mulai: `2025-${p2(mon)}-10`, selesai: `2026-${p2(mon)}-09` })
+        if (i % 3 === 0) add({ talent: p.id, mitra: m.id, branch: 'b3', posisi: pos('b3'), tahap: 'Selesai', mulai: `2025-${p2(mon)}-10`, selesai: `2026-${p2(mon)}-09` })
         if (i % 2 === 1) add({ talent: p.id, mitra: m.id, branch: ['b1', 'b2', 'b3'][i % 3], posisi: pos(['b1', 'b2', 'b3'][i % 3]), tahap: 'Tidak lolos', mulai: `2026-08-${p2(4 + (i % 20))}`, selesai: `2026-08-${p2(18 + (i % 10))}` })
       }
     })
   })
-  // Penempatan yang sudah ada sejak lama untuk Mitra Karya Talenta di Hamparan Alam (riwayat lebih kaya)
+  // Penempatan yang sudah ada sejak lama untuk Mitra Karya Talenta di Metranet Palangkaraya (riwayat lebih kaya)
   const m1t = s.pool.filter((p) => p.mitra === 'Mitra Karya Talenta' && ['Active Pool', 'Hired'].includes(p.status))
-  m1t.slice(0, 4).forEach((p, i) => add({ talent: p.id, mitra: 'm1', branch: 'b4', posisi: BR_POS.b4[i], tahap: 'Selesai', mulai: `2024-${p2(3 + i * 2)}-01`, selesai: `2025-${p2(2 + i * 2)}-28` }))
+  m1t.slice(0, 4).forEach((p, i) => add({ talent: p.id, mitra: 'm1', branch: 'b3', posisi: BR_POS.b3[i], tahap: 'Selesai', mulai: `2024-${p2(3 + i * 2)}-01`, selesai: `2025-${p2(2 + i * 2)}-28` }))
   // Notifikasi dari Superadmin ke mitra (lonceng)
   const N = (mitra, judul, isi, waktu, link, read) => s.inbox.push({ id: 'nm' + (s.inbox.length + 1), to: 'mitra', mitra, jenis: 'Superadmin', judul, isi, waktu, link, read: !!read, dari: 'Superadmin · Rani Hapsari' })
-  N('m1', 'Permintaan baru: Sales Executive', 'Branch Surabaya Ops butuh 2 kandidat, SLA 7 hari.', '2026-11-05 09:12', 'lowongan', true)
+  N('m1', 'Permintaan baru: Sales Executive', 'PT. Metranet Palangkaraya butuh 2 kandidat, SLA 7 hari.', '2026-11-05 09:12', 'lowongan', true)
   N('m1', 'SLA permintaan Sales Executive terlewat', 'Baru 1 dari 2 kandidat. Mohon segera submit kandidat tambahan.', '2026-11-13 08:00', 'lowongan')
-  N('m1', 'Kandidat lolos tahap 5', 'Wulan Sari diterima di Branch Jakarta Digital. Data karyawan dibuat otomatis.', '2026-11-10 15:40', 'klien')
+  N('m1', 'Kandidat lolos tahap 5', 'Wulan Sari diterima di PT. Metranet Jakarta HQ. Data karyawan dibuat otomatis.', '2026-11-10 15:40', 'klien')
   N('m1', 'Lengkapi NPWP kandidat', 'NPWP Salsa Nabila belum diunggah. Dibutuhkan untuk kontrak.', '2026-11-12 09:00', 'talent')
   N('m1', 'Tagihan revenue sharing Oktober', 'Invoice Rp 1.150.000 untuk 1 kandidat hired sudah terbit.', '2026-11-01 10:00', 'kerjasama', true)
-  N('m1', 'Kontrak penempatan berakhir bulan depan', '2 talent di PT. Hamparan Alam selesai kontrak Desember 2026.', '2026-11-18 13:30', 'klien')
-  N('m4', 'Permintaan Pemanen Sawit lewat SLA', 'Baru 6 dari 15 kandidat untuk PT. Hamparan Alam. Mohon percepat.', '2026-11-14 07:30', 'lowongan')
+  N('m1', 'Kontrak penempatan berakhir bulan depan', '2 talent di PT. Metranet Palangkaraya selesai kontrak Desember 2026.', '2026-11-18 13:30', 'klien')
+  N('m4', 'Permintaan Pemanen Sawit lewat SLA', 'Baru 6 dari 15 kandidat untuk PT. Metranet Palangkaraya. Mohon percepat.', '2026-11-14 07:30', 'lowongan')
   N('m4', 'Sinkron API berhasil', '12 kandidat tersinkron dari sistem Talenta Borneo.', '2026-11-21 05:30', 'talent', true)
   N('m3', 'Aturan kerja sama menunggu persetujuanmu', 'Silakan baca & setujui aturan di menu Kerja Sama untuk mengaktifkan akun.', '2026-11-20 10:00', 'kerjasama')
   // Blast Notifikasi Superadmin yang juga dikirim ke mitra
   const BL = [['2026-11-03', '08:30', 'Kebijakan HR', 'Pembaruan aturan UU PDP v1.3', 'Mulai 1 Des, consent kandidat wajib versi PDP v1.3. Kandidat lama diminta konfirmasi ulang.', ['m1', 'm2', 'm4']],
     ['2026-11-11', '10:00', 'Payroll & Gaji', 'Jadwal tagihan mitra November', 'Invoice revenue sharing & subscription November terbit 1 Desember 2026.', ['m1', 'm2', 'm4']],
-    ['2026-11-17', '07:15', 'Pengumuman', 'Kebutuhan panen raya PT. Hamparan Alam', 'Hamparan Alam butuh ±40 talent lapangan Des–Feb. Prioritas domisili Kalimantan Barat.', ['m1', 'm4']],
+    ['2026-11-17', '07:15', 'Pengumuman', 'Kebutuhan panen raya PT. Metranet Palangkaraya', 'Metranet Palangkaraya butuh ±40 talent lapangan Des–Feb. Prioritas domisili Kalimantan Tengah.', ['m1', 'm4']],
     ['2026-11-20', '16:00', 'Libur & Cuti', 'Cuti bersama akhir tahun', 'Layanan admin Kirana libur 24–26 Des. Submit kandidat tetap bisa lewat portal/API.', ['m1', 'm2', 'm3', 'm4']]]
   BL.forEach(([tanggal, jam, kategori, judul, isi, ms], i) => {
     s.blasts.unshift({ id: 'blm' + i, tanggal, jam, kategori, kanal: 'App', ke: '—', mitra: ms, oleh: 'Rani Hapsari', peran: 'Superadmin', judul, isi })
@@ -156,23 +156,23 @@ export function seedMitraExtra(s) {
   const A = (mitra, judul, isi, waktu, link, read, dari = 'Sistem · Talent Pool') => s.inbox.push({ id: 'na' + (s.inbox.length + 1), to: 'mitra', mitra, jenis: 'Aktivitas', judul, isi, waktu, link, read: !!read, dari })
   const K = 'Mitra Karya Talenta', TB = 'PT Talenta Borneo Mandiri'
   A('m1', 'Pre-test selesai', `${byM(K, 'Registered')} menyelesaikan pre-test (skor 82). Siap dinilai Superadmin.`, '2026-11-21 09:40', 'talent')
-  A('m1', 'Jadwal wawancara dari Branch', `PT. Hamparan Alam mengundang ${byM(K, 'In Hiring Process')} wawancara 25 Nov, 10:00 (Mandor Kebun).`, '2026-11-20 14:05', 'klien', false, 'PT. Hamparan Alam · HR')
-  A('m1', 'Talent di-hire', `${byM(K, 'Hired')} diterima sebagai Operator Pabrik di PT. Hamparan Alam, mulai 1 Des 2026.`, '2026-11-19 11:30', 'klien', false, 'PT. Hamparan Alam · HR')
+  A('m1', 'Jadwal wawancara dari Branch', `PT. Metranet Palangkaraya mengundang ${byM(K, 'In Hiring Process')} wawancara 25 Nov, 10:00 (Mandor Kebun).`, '2026-11-20 14:05', 'klien', false, 'PT. Metranet Palangkaraya · HR')
+  A('m1', 'Talent di-hire', `${byM(K, 'Hired')} diterima sebagai Operator Pabrik di PT. Metranet Palangkaraya, mulai 1 Des 2026.`, '2026-11-19 11:30', 'klien', false, 'PT. Metranet Palangkaraya · HR')
   A('m1', 'Talent memperbarui CV', `${byM(K, 'Active Pool')} mengunggah sertifikat K3 dan memperbarui pengalaman kerja.`, '2026-11-18 20:10', 'talent', true)
-  A('m1', 'Talent tidak lolos seleksi', `${byM(K, 'In Hiring Process', 1)} tidak lolos tahap wawancara di Branch Jakarta Digital. Status kembali ke pool.`, '2026-11-15 16:20', 'klien', true, 'Branch Jakarta Digital · HR')
-  A('m1', 'Pengajuan resign talent', `${byM(K, 'Hired', 1)} mengajukan resign di PT. Hamparan Alam (notice 30 hari). Talent akan kembali ke Active Pool.`, '2026-11-14 08:50', 'klien', true, 'PT. Hamparan Alam · HR')
-  A('m4', 'Talent di-hire', `${byM(TB, 'Hired')} mulai kerja sebagai Pemanen Sawit di PT. Hamparan Alam.`, '2026-11-18 09:00', 'klien', false, 'PT. Hamparan Alam · HR')
+  A('m1', 'Talent tidak lolos seleksi', `${byM(K, 'In Hiring Process', 1)} tidak lolos tahap wawancara di PT. Metranet Jakarta HQ. Status kembali ke pool.`, '2026-11-15 16:20', 'klien', true, 'PT. Metranet Jakarta HQ · HR')
+  A('m1', 'Pengajuan resign talent', `${byM(K, 'Hired', 1)} mengajukan resign di PT. Metranet Palangkaraya (notice 30 hari). Talent akan kembali ke Active Pool.`, '2026-11-14 08:50', 'klien', true, 'PT. Metranet Palangkaraya · HR')
+  A('m4', 'Talent di-hire', `${byM(TB, 'Hired')} mulai kerja sebagai Pemanen Sawit di PT. Metranet Palangkaraya.`, '2026-11-18 09:00', 'klien', false, 'PT. Metranet Palangkaraya · HR')
   A('m4', 'Pre-test selesai', `${byM(TB, 'Registered')} menyelesaikan pre-test (skor 76).`, '2026-11-20 13:15', 'talent')
-  A('m2', 'Talent di-hire', `${byM('PT Solusi SDM Nusantara', 'Hired')} diterima di Branch Bandung Tech.`, '2026-11-16 10:00', 'klien', true, 'Branch Bandung Tech · HR')
+  A('m2', 'Talent di-hire', `${byM('PT Solusi SDM Nusantara', 'Hired')} diterima di PT. Metranet Bandung.`, '2026-11-16 10:00', 'klien', true, 'PT. Metranet Bandung · HR')
   // Inbox mitra: percakapan dengan Superadmin & talent (hired dan kandidat)
   const tal = (m, st, i = 0) => s.pool.filter((p) => p.mitra === m && p.status === st)[i] || s.pool.find((p) => p.mitra === m)
   const M = 'Mitra Karya Talenta'; const hired = tal(M, 'Hired'); const hired2 = tal(M, 'Hired', 1); const proc = tal(M, 'In Hiring Process'); const cand = tal(M, 'Registered'); const act = tal(M, 'Active Pool')
   const msg = (mitra, arah, dengan, who, judul, isi, waktu, dibaca = true) => (s.mitraMsgs ||= []).push({ id: 'mm' + ((s.mitraMsgs || []).length + 1), mitra, arah, dengan, who, judul, isi, waktu, dibaca })
-  msg('m1', 'masuk', 'Superadmin', 'Rani Hapsari', 'Permintaan kandidat Sales Executive', 'Halo tim Karya Talenta, kami butuh 2 kandidat Sales Executive untuk Surabaya. Detail kualifikasi ada di menu Permintaan Klien.', '2026-11-05 09:15')
+  msg('m1', 'masuk', 'Superadmin', 'Rani Hapsari', 'Permintaan kandidat Sales Executive', 'Halo tim Karya Talenta, kami butuh 2 kandidat Sales Executive untuk Palangkaraya. Detail kualifikasi ada di menu Permintaan Klien.', '2026-11-05 09:15')
   msg('m1', 'keluar', 'Superadmin', 'Rani Hapsari', 'Re: Permintaan kandidat Sales Executive', 'Siap Bu Rani, 1 kandidat sudah kami submit. Kandidat kedua menunggu hasil pre-test hari Jumat.', '2026-11-12 16:02')
-  msg('m1', 'masuk', 'Superadmin', 'Rani Hapsari', 'Jadwal onboarding PT. Hamparan Alam', 'Talent hired untuk Hamparan Alam mulai kerja 1 Desember. Mohon pastikan berkas PKWT & BPJS lengkap.', '2026-11-19 10:20', false)
-  msg('m1', 'masuk', 'Talent', hired?.name, 'Pertanyaan BPJS', 'Pak/Bu, kartu BPJS Ketenagakerjaan saya sudah aktif belum ya? Saya mulai kerja di Hamparan Alam bulan ini.', '2026-11-18 19:45', false)
-  msg('m1', 'keluar', 'Talent', hired?.name, 'Re: Pertanyaan BPJS', 'Sudah didaftarkan HR Hamparan Alam, kartu digital terbit maksimal 7 hari kerja. Nanti kami kabari.', '2026-11-19 08:10')
+  msg('m1', 'masuk', 'Superadmin', 'Rani Hapsari', 'Jadwal onboarding PT. Metranet Palangkaraya', 'Talent hired untuk Metranet Palangkaraya mulai kerja 1 Desember. Mohon pastikan berkas PKWT & BPJS lengkap.', '2026-11-19 10:20', false)
+  msg('m1', 'masuk', 'Talent', hired?.name, 'Pertanyaan BPJS', 'Pak/Bu, kartu BPJS Ketenagakerjaan saya sudah aktif belum ya? Saya mulai kerja di Metranet Palangkaraya bulan ini.', '2026-11-18 19:45', false)
+  msg('m1', 'keluar', 'Talent', hired?.name, 'Re: Pertanyaan BPJS', 'Sudah didaftarkan HR Metranet Palangkaraya, kartu digital terbit maksimal 7 hari kerja. Nanti kami kabari.', '2026-11-19 08:10')
   msg('m1', 'masuk', 'Talent', hired2?.name, 'Perpanjangan kontrak', 'Kontrak saya selesai bulan depan. Apakah ada info perpanjangan dari klien?', '2026-11-17 12:30')
   msg('m1', 'masuk', 'Talent', proc?.name, 'Jadwal interview', 'Saya sudah isi pre-test job post. Kapan jadwal wawancaranya?', '2026-11-16 09:05')
   msg('m1', 'keluar', 'Talent', proc?.name, 'Re: Jadwal interview', 'Branch akan mengirim pilihan slot di menu Jadwal Wawancara aplikasi Talent. Pantau notifikasinya ya.', '2026-11-16 10:40')

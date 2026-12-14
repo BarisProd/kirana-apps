@@ -10,6 +10,7 @@ import { AppStats } from '../../app/AppStats.jsx'
 import { LeaveCal, EventCal } from '../../app/LeaveCal.jsx'
 import { ApprovalTrack } from '../../app/ApprovalTrack.jsx'
 import { Pie3D } from '../../app/Pie3D.jsx'
+import { FotoProfil } from '../components/FotoProfil.jsx'
 import { WaInput } from '../../app/WaInput.jsx'
 import { waToHtml } from '../../app/waFormat.js'
 import { EventForm } from '../../pages/event.jsx'
@@ -461,8 +462,10 @@ function InvDetail({ it, go }) {
 // Biodata & Berkas (sama dengan detail di admin/branch, bisa diubah)
 // =====================================================================
 export function BiodataT() {
-  const me = useMe()
-  return <><PageHead title="Biodata & Berkas" sub="Data ini dipakai HR untuk kontrak, BPJS, dan payroll. Pastikan selalu terbaru." /><TalentBio person={me} editable /></>
+  const me = useMe(); const [t, toast] = useToast()
+  return <><PageHead title="Biodata & Berkas" sub="Data ini dipakai HR untuk kontrak, BPJS, dan payroll. Pastikan selalu terbaru." />
+    {!APP_UI && <Card><div className="foto-pf-row"><FotoProfil person={me} size={72} toast={toast} /><div><b>Foto profil</b><p className="muted sm" style={{ margin: '4px 0 0' }}>Klik foto untuk mengganti. Tampil di aplikasi, web, dan daftar karyawan.</p></div></div></Card>}
+    <TalentBio person={me} editable />{t}</>
 }
 
 // =====================================================================
@@ -577,14 +580,15 @@ function Compose({ go, to: to0, judul: j0 }) {
   const s = useStore(); const [t, toast] = useToast(); const { branch } = useLookup()
   const divisi = [...new Set(s.employees.map((e) => e.divisi).filter(Boolean))].sort()
   const [dv, setDv] = useState(''); const [q, setQ] = useState(''); const [to, setTo] = useState(to0); const [judul, setJudul] = useState(j0); const [html, setHtml] = useState(''); const [wa, setWa] = useState(''); const [tried, setTried] = useState(false); const [openList, setOpenList] = useState(!to0)
-  const people = s.employees.filter((e) => e.id !== ME && (!dv || e.divisi === dv) && e.name.toLowerCase().includes(q.toLowerCase()))
+  const myBr = s.employees.find((e) => e.id === ME)?.branch
+  const people = s.employees.filter((e) => e.id !== ME && (!myBr || e.branch === myBr) && (!dv || e.divisi === dv) && e.name.toLowerCase().includes(q.toLowerCase()))
   const target = to === 'hr' ? { name: 'HR (Human Capital)', role: 'Tim HR', branch: '' } : s.employees.find((e) => e.id === to)
   const kirim = () => { setTried(true)
     if (APP_UI) { if (!to || !wa.trim()) return; api.sendMessage({ from: ME, to, judul: '', html: waToHtml(wa) }) }
     else { if (!to || !judul.trim() || !htmlText(html)) return; api.sendMessage({ from: ME, to, judul: judul.trim(), html }) }
     toast('Pesan terkirim'); setTimeout(() => go('inbox/c-' + to), 400) }
   return (
-    <><Crumb items={[['Inbox', () => go('inbox')], ['Tulis pesan']]} /><PageHead title="Tulis pesan" sub="Kirim pesan ke rekan kerja di Branch mana pun." />
+    <><Crumb items={[['Inbox', () => go('inbox')], ['Tulis pesan']]} /><PageHead title="Tulis pesan" sub="Kirim pesan ke rekan kerja di Branch-mu atau ke HR." />
       <Card className="compose-card"><div className="form compose">
         <div className="field"><span className="field-l">Kepada</span>
           {target && !openList ? <div className="to-chip"><Avatar name={target.name} size={28} /><span className="grow"><strong>{target.name}</strong><small className="muted">{target.role}{target.branch ? ' · ' + branch(target.branch) : ''}</small></span><button type="button" className="icon-btn" aria-label="Ganti penerima" onClick={() => setOpenList(true)}><Icon name="x" size={16} /></button></div>
@@ -611,8 +615,8 @@ const BLN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Ag
 export function EventT({ sub, go }) {
   const s0 = useStore(); const me0 = useMe(); const myB = me0?.branch || 'b1'
   // Talent web: boleh membuat event untuk Branch sendiri (peserta hanya karyawan Branch itu); ubah/hapus hanya event buatannya
-  if (!APP_UI && sub === 'baru') return <EventForm go={go} scope={myB} init={{ branch: myB, tanggal: '', mulai: '', selesai: '', judul: '', gambar: null, peserta: [], kategori: '', link: '', deskripsi: '', dibuat: ME }} />
-  if (!APP_UI && sub && sub.startsWith('ubah-')) { const ev = s0.events.find((x) => x.id === sub.slice(5)); return ev && ev.dibuat === ME ? <EventForm go={go} scope={myB} init={ev} /> : <Empty text="Event tidak ditemukan atau bukan buatanmu." /> }
+  if (sub === 'baru') return <EventForm go={go} scope={myB} init={{ branch: myB, tanggal: '', mulai: '', selesai: '', judul: '', gambar: null, peserta: [], kategori: '', link: '', deskripsi: '', dibuat: ME }} />
+  if (sub && sub.startsWith('ubah-')) { const ev = s0.events.find((x) => x.id === sub.slice(5)); return ev && ev.dibuat === ME ? <EventForm go={go} scope={myB} init={ev} /> : <Empty text="Event tidak ditemukan atau bukan buatanmu." /> }
   if (sub) return <EventDetail id={sub} go={go} />
   return <EventListT go={go} />
 }
@@ -626,7 +630,7 @@ function EventListT({ go }) {
   const move = (d) => { const n = new Date(ym.y, ym.m + d, 1); setYm({ y: n.getFullYear(), m: n.getMonth() }); setSel('') }
   return (
     <><ArtHead art="megaphone" title="Event" sub="Agenda kantor untuk Branch-mu dan acara semua Branch." />
-      {!APP_UI && <div className="row-end" style={{ marginTop: 0 }}><Btn icon="plus" onClick={() => go('event/baru')}>Buat event</Btn></div>}
+      <div className="row-end" style={{ marginTop: 0 }}><Btn icon="plus" onClick={() => go('event/baru')}>Buat event</Btn></div>
       {APP_UI ? <><EventCal s={s} bid={me.branch || 'b1'} y={ym.y} m={ym.m} onMove={move} events={bulanIni} sel={sel} onSel={setSel} />
         {sel && <p className="ev-filter"><span>Event {fmtDate(sel)}</span><button type="button" className="lnk" onClick={() => setSel('')}>Tampilkan semua</button></p>}</>
       : <div className="month-nav"><button className="icon-btn" aria-label="Bulan sebelumnya" onClick={() => move(-1)}><Icon name="back" size={18} /></button><strong>{BLN[ym.m]} {ym.y}</strong><button className="icon-btn" aria-label="Bulan berikutnya" onClick={() => move(1)}><Icon name="arrowRight" size={18} /></button></div>}
@@ -651,7 +655,7 @@ function EventDetail({ id, go }) {
           <h1>{e.judul}</h1>
           <dl className="evd-dl"><div><dt><Icon name="calendar" size={16} />Tanggal</dt><dd>{hari}</dd></div><div><dt><Icon name="clock" size={16} />Waktu</dt><dd>{e.mulai} – {e.selesai} WIB</dd></div><div><dt><Icon name="pin" size={16} />Lokasi</dt><dd>{e.kategori === 'Online' ? 'Online' : branch(e.branch) || 'Kantor'}</dd></div></dl>
           <p className="evd-desc">{e.deskripsi || 'Tidak ada deskripsi.'}</p>
-          <div className="evd-act">{e.link && <a className="btn btn-primary" href={e.link} target="_blank" rel="noopener noreferrer"><Icon name="send" size={16} />Gabung meeting</a>}<Btn kind="ghost" icon="calendar" onClick={ics}>Tambah ke kalender</Btn>{!APP_UI && e.dibuat === ME && <><Btn kind="ghost" icon="edit" onClick={() => go('event/ubah-' + e.id)}>Ubah</Btn><Btn kind="ghost" icon="trash" onClick={() => setDel(true)}>Hapus</Btn></>}</div>
+          <div className="evd-act">{e.link && <a className="btn btn-primary" href={e.link} target="_blank" rel="noopener noreferrer"><Icon name="send" size={16} />Gabung meeting</a>}<Btn kind="ghost" icon="calendar" onClick={ics}>Tambah ke kalender</Btn>{e.dibuat === ME && <><Btn kind="ghost" icon="edit" onClick={() => go('event/ubah-' + e.id)}>Ubah</Btn><Btn kind="ghost" icon="trash" onClick={() => setDel(true)}>Hapus</Btn></>}</div>
         </div>
       </article>
       <Card title={`Peserta (${peserta.length})`}><div className="evd-ppl">{peserta.slice(0, 40).map((p) => <span key={p.id} className="evd-p"><Avatar name={p.name} size={32} /><span><b>{p.name}</b><small className="muted">{p.role}</small></span></span>)}</div></Card>
@@ -672,9 +676,10 @@ export function KaryawanT({ go, sub }) {
   if (sub) return <KaryawanDetail id={sub} go={go} />
   const t0 = today(); const off = s.leaves.filter((l) => l.status === 'Approved' && l.dari <= t0 && l.sampai >= t0).map((l) => l.emp)
   const divisi = [...new Set(s.employees.map((e) => e.divisi).filter(Boolean))].sort()
-  const list = s.employees.filter((e) => e.id !== ME && (!dv || e.divisi === dv) && e.name.toLowerCase().includes(q.toLowerCase()))
+  const myBr = s.employees.find((e) => e.id === ME)?.branch
+  const list = s.employees.filter((e) => e.id !== ME && (!myBr || e.branch === myBr) && (!dv || e.divisi === dv) && e.name.toLowerCase().includes(q.toLowerCase()))
   return (
-    <><ArtHead art="tim" title="Karyawan" sub="Direktori rekan kerja di semua Branch. Klik nama untuk melihat kontak, atasan, dan rekan timnya." />
+    <><ArtHead art="tim" title="Karyawan" sub="Direktori rekan kerja di Branch-mu. Klik nama untuk melihat kontak, atasan, dan rekan timnya." />
       <div className="filters"><label className="fsel"><span>Divisi</span><select value={dv} onChange={(e) => setDv(e.target.value)}><option value="">Semua divisi</option>{divisi.map((d) => <option key={d}>{d}</option>)}</select></label><label className="fsel grow"><span>Cari</span><span className="search"><Icon name="search" size={18} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari nama" aria-label="Cari nama karyawan" /></span></label></div>
       <p className="muted sm" style={{ margin: 0 }}>Sedang cuti hari ini: <b>{off.length}</b> orang</p>
       <div className="dir-grid">{list.map((e) => <button key={e.id} className="dir" onClick={() => go('karyawan/' + e.id)}><Avatar name={e.name} size={44} /><span className="grow"><strong>{e.name}</strong><small>{e.role}</small><small>{e.divisi || '—'} · {branch(e.branch)}</small></span>{off.includes(e.id) && <Badge t="warn">Cuti</Badge>}</button>)}</div></>
@@ -682,10 +687,11 @@ export function KaryawanT({ go, sub }) {
 }
 function KaryawanDetail({ id, go }) {
   const s = useStore(); const { branch } = useLookup(); const [t, toast] = useToast()
-  const e = s.employees.find((x) => x.id === id)
+  const myBr = s.employees.find((x) => x.id === ME)?.branch
+  const e = s.employees.find((x) => x.id === id && (!myBr || x.branch === myBr))
   if (!e) return <><Crumb items={[['Karyawan', () => go('karyawan')], ['Tidak ditemukan']]} /><Empty text="Data karyawan tidak ditemukan." /></>
   const { node, atasan, peers, bawahan } = teamOf(s, id)
-  const empOf = (n) => s.employees.find((x) => x.id === n.emp)
+  const empOf = (n) => s.employees.find((x) => x.id === n.emp && (!myBr || x.branch === myBr))
   const t0 = today(); const cuti = s.leaves.some((l) => l.emp === id && l.status === 'Approved' && l.dari <= t0 && l.sampai >= t0)
   const bio = bioOf(e); const jabatan = node?.jabatan || e.role
   const divName = node?.divisi ? s.org.divisi.find((d) => d.id === node.divisi)?.name : ''

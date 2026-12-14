@@ -393,6 +393,8 @@ export const api = {
   deleteEmpCategory: (id) => update((s) => { s.empCategories = s.empCategories.filter((x) => x.id !== id) }),
   // Kandidat: lamar lowongan, minta jadwal wawancara, catat modul pre-test yang selesai
   // Talent memilih / membatalkan slot wawancara di Seleksi Branch (tahap "Pilih jadwal wawancara")
+  // Foto profil karyawan/talent (data URL JPEG 320×320). null = hapus foto
+  setFoto: (id, foto) => update((s) => { const p = s.employees.find((e) => e.id === id) || s.pool.find((x) => x.id === id); if (p) { if (foto) p.foto = foto; else delete p.foto } }),
   pilihSlotSeleksi: (jobId, kid, slotId) => update((s) => { const x = s.seleksi?.[jobId]; if (!x || !x.jadwal.buka) return; const k = x.kandidat.find((q) => q.id === kid); if (!k || k.slot) return
     x.jadwal.slots.forEach((z) => { z.req = (z.req || []).filter((id) => id !== kid) }); const z = x.jadwal.slots.find((q) => q.id === slotId); if (!z || z.cand) return
     z.req.push(kid); const d = new Date(); x.log.push({ at: `${d.toISOString().slice(0, 10)} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`, isi: `${k.name} memilih jadwal ${z.tgl} ${z.jam}` })

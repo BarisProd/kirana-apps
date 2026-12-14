@@ -65,7 +65,7 @@ export const rootSeed = () => ({
     { id: 'c3', kode: 'KRN-0003', nama: 'CV Maju Logistik', brand: '', bidang: 'Logistik', skala: '1–50', npwp: '03.456.789.0-123.000', alamat: 'Jl. Raya Waru No. 12', kota: 'Sidoarjo', provinsi: 'Jawa Timur', kodepos: '61256', telp: '031-8550300', email: 'admin@majulogistik.id', website: '',
       pic: { nama: 'Siti Rahma', jabatan: 'Pemilik', email: 'siti@majulogistik.id', hp: '0857-3300-2200' }, superadmin: { nama: 'Siti Rahma', email: 'siti@majulogistik.id' },
       paket: 'Starter', kuotaKaryawan: 50, kuotaBranch: 1, mulai: '2026-11-10', berakhir: '2026-11-24', status: 'Trial', modul: ['aktivitas'], dokumen: [], catatan: 'Trial 14 hari, minta demo payroll.', createdAt: '2026-11-10T09:12' },
-    { id: 'c4', kode: 'KRN-0004', nama: 'PT Agro Lestari Sejahtera', brand: 'Agro Lestari', bidang: 'Agribisnis', skala: '51–300', npwp: '04.567.890.1-234.000', alamat: 'Jl. Ahmad Yani Km. 7', kota: 'Pontianak', provinsi: 'Kalimantan Barat', kodepos: '78124', telp: '0561-740400', email: 'hrd@agrolestari.co.id', website: 'agrolestari.co.id',
+    { id: 'c4', kode: 'KRN-0004', nama: 'PT Agro Lestari Sejahtera', brand: 'Agro Lestari', bidang: 'Agribisnis', skala: '51–300', npwp: '04.567.890.1-234.000', alamat: 'Jl. Ahmad Yani Km. 7', kota: 'Pontianak', provinsi: 'Kalimantan Tengah', kodepos: '78124', telp: '0561-740400', email: 'hrd@agrolestari.co.id', website: 'agrolestari.co.id',
       pic: { nama: 'Hendra Wijaya', jabatan: 'GM HR', email: 'hendra@agrolestari.co.id', hp: '0811-5600-4400' }, superadmin: { nama: 'Hendra Wijaya', email: 'hendra@agrolestari.co.id' },
       paket: 'Growth', kuotaKaryawan: 300, kuotaBranch: 5, mulai: '2025-11-01', berakhir: '2026-10-31', status: 'Ditangguhkan', alasan: 'Tagihan perpanjangan belum dibayar', modul: ['rekrutmen', 'payroll', 'aktivitas'], dokumen: ['NIB.pdf', 'Akta pendirian.pdf'], catatan: '', createdAt: '2025-10-25T11:00' },
     { id: 'c5', kode: 'KRN-0005', nama: 'PT Medika Sehat Utama', brand: 'Medika Sehat', bidang: 'Kesehatan', skala: '300+', npwp: '05.678.901.2-345.000', alamat: 'Jl. Diponegoro No. 45', kota: 'Bandung', provinsi: 'Jawa Barat', kodepos: '40115', telp: '022-4200500', email: 'people@medikasehat.co.id', website: 'medikasehat.co.id',
@@ -80,7 +80,7 @@ export const rootSeed = () => ({
   },
   logs: [
     ['c1', '2026-11-19T08:11', 'Rani Hapsari', 'Superadmin', 'Autentikasi', 'Login berhasil', 'Safari · iPad'],
-    ['c1', '2026-11-18T16:38', 'Rani Hapsari', 'Superadmin', 'Payroll', 'Membuat disbursement Oktober 2026', 'Branch Jakarta Digital · 6 karyawan'],
+    ['c1', '2026-11-18T16:38', 'Rani Hapsari', 'Superadmin', 'Payroll', 'Membuat disbursement Oktober 2026', 'PT. Metranet Jakarta HQ · 6 karyawan'],
     ['c1', '2026-11-18T10:05', 'Dewi Anggraini', 'Admin', 'Data Karyawan', 'Menyetujui absensi terlambat', 'Kevin Pratama · 17 Nov'],
     ['c1', '2026-11-17T13:20', 'Rama Wijaya', 'Branch', 'Payroll', 'Mengajukan remunerasi November 2026', '4 karyawan'],
     ['c1', '2026-11-16T09:40', 'Rani Hapsari', 'Superadmin', 'Akun & Izin', 'Mengubah izin admin', 'Dewi Anggraini: Absensi (Tambah, Ubah)'],

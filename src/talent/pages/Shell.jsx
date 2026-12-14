@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { LangToggle } from '../../components/LangToggle.jsx'
 import { Icon, Avatar, Empty } from '../components/ui.jsx'
 import { useNavigate } from '../lib/router.jsx'
 import { useStore } from '../services/store.js'
@@ -51,7 +52,7 @@ export default function Shell({ page, sub }) {
           <a href="#/app/talent/beranda" className="brand"><Logo /></a>
           <button className="icon-btn only-m" onClick={() => setDrawer(false)} aria-label="Tutup menu"><Icon name="x" /></button>
         </div>
-        <div className="side-role"><Avatar name={R.who} size={38} /><div><strong>{R.who}</strong><small>{R.label}</small></div></div>
+        <div className="side-role"><Avatar name={R.who} size={38} src={(st.employees.find((e) => e.id === ME) || st.pool.find((p) => p.id === ME))?.foto || null} /><div><strong>{R.who}</strong><small>{R.label}</small></div></div>
         <nav className="side-nav">
           {menu.map((g) => (
             <div key={g.group} className="side-g">
@@ -77,6 +78,7 @@ export default function Shell({ page, sub }) {
           <div className="bell-wrap">
             <button className="icon-btn" aria-label="Notifikasi" onClick={() => go('inbox')}><Icon name="bell" />{unread && <span className="dotn" />}</button>
           </div>
+          <LangToggle />
         </header>
         <main className="content">
           {KARIER.some(([k]) => k === current) && talentPhase(st, ME) === 'aktif' && overrideOf(st, ME, current) === 'buka' && <div className="ov-note" role="note"><Icon name="check" size={16} />Menu ini dibuka khusus oleh HR untukmu{st.talentOverride[ME].sampai ? ` sampai ${st.talentOverride[ME].sampai.split('-').reverse().join('/')}` : ''}{st.talentOverride[ME].alasan ? ` · ${st.talentOverride[ME].alasan}` : ''}</div>}

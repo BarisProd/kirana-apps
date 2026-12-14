@@ -11,14 +11,14 @@ export const BLAST_CATS = [
 export const KANAL = [['Keduanya', 'App & E-mail'], ['App', 'App saja'], ['Email', 'E-mail saja']]
 export const kanalLabel = (k) => (KANAL.find(([v]) => v === k) || KANAL[0])[1]
 
-const J = 'Branch Jakarta Digital', B = 'Branch Bandung Tech', S = 'Branch Surabaya Ops'
+const J = 'PT. Metranet Jakarta HQ', B = 'PT. Metranet Bandung', S = 'PT. Metranet Palangkaraya'
 const RANI = ['Rani Hapsari', 'Superadmin'], DEWI = ['Dewi Anggraini', 'Admin'], BAYU = ['Bayu Santoso', 'Admin'], RAMA = ['Rama Wijaya', 'Superadmin']
 
 // [tanggal, jam, kategori, kanal, ke, pengirim, judul, isi]
 const RAW = [
   ['2026-01-02', '08:05', 'Pengumuman', 'Keduanya', 'Semua', RANI, 'Selamat Tahun Baru 2026', 'Terima kasih atas kerja keras di 2025. Semangat menyambut target 2026!'],
   ['2026-01-07', '07:30', 'Pengingat Absensi', 'App', J, DEWI, 'Clock in sebelum 09:00', 'Mulai pekan ini toleransi telat Jakarta jadi 15 menit.'],
-  ['2026-01-14', '09:10', 'Libur & Cuti', 'Keduanya', 'Semua', RANI, 'Libur Isra Mikraj 16 Januari', 'Kantor libur Jumat, 16 Januari 2026. Operasional Surabaya tetap piket.'],
+  ['2026-01-14', '09:10', 'Libur & Cuti', 'Keduanya', 'Semua', RANI, 'Libur Isra Mikraj 16 Januari', 'Kantor libur Jumat, 16 Januari 2026. Operasional Palangkaraya tetap piket.'],
   ['2026-01-20', '13:00', 'Kebijakan HR', 'Email', 'Semua', RAMA, 'Pembaruan Peraturan Perusahaan 2026', 'PP 2026 terlampir di e-mail. Mohon dibaca & dikonfirmasi paling lambat 31 Jan.'],
   ['2026-01-26', '10:00', 'Payroll & Gaji', 'Keduanya', 'Semua', RANI, 'Payslip Januari terbit', 'Payslip Januari 2026 bisa dilihat di menu Payslip.'],
   ['2026-02-03', '16:20', 'Event & Kegiatan', 'App', B, DEWI, 'Townhall Bandung Q1', 'Townhall Bandung Kamis 5 Feb, 15:00 di ruang serbaguna.'],
@@ -38,7 +38,7 @@ const RAW = [
   ['2026-04-29', '11:00', 'Libur & Cuti', 'App', 'Semua', RAMA, 'Libur Hari Buruh 1 Mei', 'Jumat 1 Mei libur nasional.'],
   ['2026-05-06', '16:00', 'Event & Kegiatan', 'Email', B, DEWI, 'Undangan Family Day', 'Family Day Bandung 10 Juli. Daftar sebelum 30 Mei.'],
   ['2026-05-11', '08:10', 'Pengingat Absensi', 'Keduanya', J, DEWI, 'Aktifkan lokasi saat clock in', 'Clock in tanpa lokasi akan ditolak mulai 18 Mei.'],
-  ['2026-05-12', '09:00', 'Libur & Cuti', 'Keduanya', 'Semua', RANI, 'Cuti bersama Kenaikan & Iduladha', 'Cuti bersama 15 & 28 Mei. Surabaya mengikuti kalender potong cuti.'],
+  ['2026-05-12', '09:00', 'Libur & Cuti', 'Keduanya', 'Semua', RANI, 'Cuti bersama Kenaikan & Iduladha', 'Cuti bersama 15 & 28 Mei. Palangkaraya mengikuti kalender potong cuti.'],
   ['2026-05-20', '14:30', 'Darurat & K3', 'App', S, BAYU, 'Forklift #2 rusak', 'Forklift #2 dalam servis. Bongkar muat pakai forklift #1 & #3.'],
   ['2026-05-26', '10:00', 'Payroll & Gaji', 'Keduanya', 'Semua', RANI, 'Payslip Mei terbit', 'Payslip Mei 2026 bisa dilihat di menu Payslip.'],
   ['2026-06-03', '09:00', 'Kebijakan HR', 'Email', 'Semua', RAMA, 'Penyesuaian plafon reimbursement', 'Plafon kesehatan naik 10% mulai Juli 2026.'],
@@ -61,7 +61,7 @@ const RAW = [
   ['2026-10-01', '09:00', 'Kebijakan HR', 'Keduanya', 'Semua', RANI, 'Penilaian kinerja semester 2', 'Isi self-assessment di app paling lambat 15 Oktober.'],
   ['2026-10-07', '13:30', 'Event & Kegiatan', 'App', S, BAYU, 'Donor darah', 'Donor darah bersama PMI 12 Oktober, 09:00–12:00.'],
   ['2026-10-14', '08:00', 'Darurat & K3', 'Email', B, DEWI, 'Laporan insiden kecil', 'Mohon isi form insiden paling lambat 1×24 jam setelah kejadian.'],
-  ['2026-10-20', '15:30', 'Pengumuman', 'Keduanya', `${J}, ${S}`, RAMA, 'Pergantian kepala Branch', 'Rudi Hartanta resmi jadi Supervisor Operasional Surabaya.'],
+  ['2026-10-20', '15:30', 'Pengumuman', 'Keduanya', `${J}, ${S}`, RAMA, 'Pergantian kepala Branch', 'Rudi Hartanta resmi jadi Supervisor Operasional Palangkaraya.'],
   ['2026-10-26', '10:00', 'Payroll & Gaji', 'Keduanya', 'Semua', RANI, 'Payslip Oktober terbit', 'Payslip Oktober 2026 bisa dilihat di menu Payslip.'],
   ['2026-11-02', '07:30', 'Pengingat Absensi', 'Keduanya', 'Semua', RANI, 'Cut-off absensi November', 'Cut-off absensi mengikuti kalender kerja Branch. Cek rekapmu.'],
   ['2026-11-04', '11:00', 'Kebijakan HR', 'Email', `${B}, ${S}`, BAYU, 'Pengembalian inventaris saat resign', 'Inventaris wajib dikembalikan sebelum hari terakhir kerja.'],

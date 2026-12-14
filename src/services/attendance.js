@@ -40,9 +40,16 @@ const PLAN = { // [tahun, bulan, tanggal, hari, jenis?]
   e13: [[2025, 5, 19, 3], [2025, 9, 8, 3], [2025, 12, 15, 3], [2026, 3, 2, 3], [2026, 8, 3, 6], [2026, 10, 26, 2, 'Cuti Sakit']],
   e15: [[2025, 5, 5, 3], [2025, 10, 20, 3], [2026, 3, 30, 3], [2026, 8, 24, 3], [2026, 10, 12, 1, 'Izin Resmi']],
   e16: [[2025, 7, 14, 3], [2026, 1, 19, 2], [2026, 6, 29, 3], [2026, 9, 7, 2, 'Izin Sakit (tanpa surat dokter)']],
+  // Akun demo Jakarta HQ, Bandung & Palangkaraya (9 Des): pola cuti berbeda supaya Yearbook 2026 punya persona beragam
+  e18: [[2025, 8, 15, 1], [2026, 4, 3, 1], [2026, 8, 14, 1], [2026, 10, 30, 1], [2026, 6, 1, 1]],
+  e19: [[2025, 10, 15, 2], [2026, 6, 17, 2]],
+  e20: [[2025, 9, 9, 2], [2026, 3, 24, 3], [2026, 9, 15, 3], [2026, 11, 11, 1]],
+  e22: [[2025, 11, 12, 2], [2026, 5, 13, 1]],
+  e24: [[2026, 7, 8, 2], [2026, 10, 14, 1]],
+  e25: [[2026, 2, 10, 2], [2026, 9, 2, 3]],
   e14: [[2025, 6, 23, 3], [2025, 10, 6, 3], [2026, 2, 9, 2], [2026, 5, 11, 3], [2026, 9, 28, 2], [2026, 6, 15, 2, 'Izin Resmi']],
 }
-const PROFIL = { e0: [0.03, 1], e1: [0.14, 2], e2: [0.06, 7], e3: [0.04, 1], e4: [0.09, 4], e5: [0.05, 0], e6: [0.02, 0], e7: [0.05, 2], e8: [0.11, 3], e9: [0.08, 1], e10: [0.1, 5], e11: [0.03, 0], e12: [0.12, 3], e13: [0.05, 2], e14: [0.04, 1], e15: [0.03, 0], e16: [0.09, 2], e17: [0.06, 1] } // [peluang terlambat/hari, tidak absen/tahun]
+const PROFIL = { e0: [0.03, 1], e1: [0.14, 2], e2: [0.06, 7], e3: [0.04, 1], e4: [0.09, 4], e5: [0.05, 0], e6: [0.02, 0], e7: [0.05, 2], e8: [0.11, 3], e9: [0.08, 1], e10: [0.1, 5], e11: [0.03, 0], e12: [0.12, 3], e13: [0.05, 2], e14: [0.04, 1], e15: [0.03, 0], e16: [0.09, 2], e17: [0.06, 1], e18: [0.03, 0], e19: [0.005, 0], e20: [0.05, 1], e21: [0.04, 0], e22: [0.06, 1], e23: [0.04, 0], e24: [0.03, 0], e25: [0.05, 1] } // [peluang terlambat/hari, tidak absen/tahun]
 const ALASAN = ['Acara keluarga', 'Liburan keluarga', 'Urusan pribadi', 'Mudik', 'Istirahat', 'Pernikahan saudara']
 
 const ALASAN_IZIN = { 'Cuti Sakit': 'Demam berdarah, rawat jalan (surat dokter)', 'Izin Sakit (tanpa surat dokter)': 'Migrain', 'Izin Resmi': 'Menghadiri sidang/urusan resmi', 'Dinas Luar': 'Kunjungan klien & pelatihan di luar kota' }

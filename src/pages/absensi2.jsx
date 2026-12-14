@@ -257,6 +257,11 @@ function PotonganSetup({ go }) {
 
 // ===================================================== SETUP AKTIVITAS › KALENDER KERJA & SHIFT
 const HARI = [[1, 'Sen'], [2, 'Sel'], [3, 'Rab'], [4, 'Kam'], [5, 'Jum'], [6, 'Sab'], [7, 'Min']]
+const CB_HINT = {
+  libur: 'Pada tanggal cuti bersama karyawan tidak masuk dan tidak perlu absen. Jatah cuti tahunannya tidak berkurang.',
+  potong: 'Pada tanggal cuti bersama karyawan tidak masuk, tetapi tiap hari cuti bersama mengurangi 1 hari jatah cuti tahunannya.',
+  masuk: 'Tanggal cuti bersama diperlakukan seperti hari kerja biasa: kantor buka, karyawan tetap absen, dan jatah cuti tidak berkurang. Cocok untuk operasional yang tidak boleh berhenti.',
+}
 const JENIS_LIBUR = ['Libur nasional', 'Cuti bersama', 'Libur perusahaan']
 const HL_T = { 'Libur nasional': 'bad', 'Cuti bersama': 'warn', 'Libur perusahaan': 'neutral' }
 export function KalenderKerja() {
@@ -272,8 +277,10 @@ export function KalenderKerja() {
       <div className="kal-br">{s.branches.map((b) => { const c = s.workCal[b.id] || { hari: [1, 2, 3, 4, 5], cutiBersama: 'libur' }; return (
         <Card key={b.id} title={b.name} action={<span className="muted sm">{full(b.id)} hari kerja di {y}</span>}>
           <span className="field-l">Hari kerja</span>
+          <p className="kal-hint">Klik hari sampai berwarna hijau untuk menjadikannya hari kerja. Klik lagi untuk menjadikannya libur.</p>
+          <p className="kal-legend"><span><i className="kal-key on" aria-hidden="true" /><b>Hari kerja</b> (wajib absen)</span><span><i className="kal-key" aria-hidden="true" />Libur</span></p>
           <div className="day-chips">{HARI.map(([k, l]) => <button key={k} type="button" disabled={!canU} title={canU ? undefined : 'Akunmu tidak punya izin mengubah data'} aria-pressed={c.hari.includes(k)} className={c.hari.includes(k) ? 'on' : ''} onClick={() => { const hari = c.hari.includes(k) ? c.hari.filter((x) => x !== k) : [...c.hari, k].sort(); if (!hari.length) return; api.saveWorkCal(b.id, { ...c, hari }); toast(`Hari kerja ${b.name} diperbarui`) }}>{l}</button>)}</div>
-          <Field label="Cuti bersama"><select disabled={!canU} value={c.cutiBersama} onChange={(e) => { api.saveWorkCal(b.id, { ...c, cutiBersama: e.target.value }); toast('Pengaturan cuti bersama disimpan') }}><option value="libur">Libur, tidak memotong cuti tahunan</option><option value="potong">Libur, memotong jatah cuti tahunan</option><option value="masuk">Tetap masuk kerja</option></select></Field>
+          <Field label="Saat cuti bersama" hint={CB_HINT[c.cutiBersama || 'libur']}><select disabled={!canU} value={c.cutiBersama} onChange={(e) => { api.saveWorkCal(b.id, { ...c, cutiBersama: e.target.value }); toast('Pengaturan cuti bersama disimpan') }}><option value="libur">Libur, jatah cuti utuh</option><option value="potong">Libur, potong jatah cuti</option><option value="masuk">Tetap masuk, wajib absen</option></select></Field>
         </Card>) })}</div>
       <Card title={`Libur nasional, cuti bersama & libur perusahaan ${y}`} action={<Btn icon="plus" onClick={() => setEd({ id: null, tanggal: `${y}-01-01`, nama: '', jenis: 'Libur perusahaan', semua: false, branches: [] })}>Tambah libur</Btn>} pad={false}>
         <Table rows={list} empty="Belum ada hari libur di tahun ini." cols={[

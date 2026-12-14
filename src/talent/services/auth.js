@@ -6,13 +6,11 @@ export const TALENT_ACCOUNTS = [
   { id: 'e5', email: 'putri.amalia@contoh.id', password: 'putri123', nama: 'Putri Amalia', ket: 'Karyawan aktif' },
   { id: 'p2', email: 'salsa.nabila@contoh.id', password: 'salsa123', nama: 'Salsa Nabila', ket: 'Pelamar, belum punya kontrak' },
   { id: 'p5', email: 'rendi.firmansyah@contoh.id', password: 'rendi123', nama: 'Rendi Firmansyah', ket: 'Sedang proses hiring' },
-  { id: 'h12', email: 'ani.suryadi@hamparanalam.co.id', password: '123', nama: 'Ani Suryadi', ket: 'Hamparan Alam · Pemanen' },
-  // Akun uji coba 8 Des: memakai data karyawan masing-masing (bukan salinan Putri)
-  { id: 'e0', email: 'annisa.rahma@contoh.id', password: 'annisa123', nama: 'Annisa Rahma', ket: 'Karyawan aktif · Product Designer', pilot: true },
-  { id: 'h282', email: 'eko.purnomo@hamparanalam.co.id', password: 'eko123', nama: 'Eko Purnomo', ket: 'Hamparan Alam · Staff HR', pilot: true },
-  // Akun uji coba tim (25 Nov): semuanya karyawan aktif dengan data contoh yang sama seperti Putri (e5);
-  // yang berbeda hanya nama yang tampil. Tidak muncul sebagai tombol isi otomatis (pilot: true).
-  ...['Rizki', 'Fina', 'Bagas', 'Andri', 'Agiet', 'Listya'].map((n) => ({ id: 'e5', email: n.toLowerCase() + '@contoh.id', password: n.toLowerCase() + '123', nama: n, ket: 'Karyawan aktif', pilot: true })),
+  // 9 Des: tiap akun uji coba punya data karyawan sendiri (Jakarta HQ / Bandung / Palangkaraya)
+  { id: 'e0', email: 'annisa.rahma@contoh.id', password: 'annisa123', nama: 'Annisa Rahma', ket: 'PT. Metranet Bandung · Product Designer' },
+  { id: 'e24', email: 'eko.purnomo@contoh.id', password: 'eko123', nama: 'Eko Purnomo', ket: 'PT. Metranet Bandung · Staff HR' },
+  { id: 'e25', email: 'ani.suryadi@contoh.id', password: 'ani123', nama: 'Ani Suryadi', ket: 'PT. Metranet Palangkaraya · Staff Operasional' },
+  ...[['e18', 'rizki'], ['e19', 'fina'], ['e20', 'bagas'], ['e21', 'andri'], ['e22', 'agiet'], ['e23', 'listya']].map(([id, n]) => ({ id, email: n + '@contoh.id', password: n + '123', nama: n[0].toUpperCase() + n.slice(1), ket: 'PT. Metranet Jakarta HQ' })),
 ]
 export const validEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v).trim())
 

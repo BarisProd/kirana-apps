@@ -155,7 +155,7 @@ export function JadwalT() {
   const slots = ['Sen, 16 Nov · 10:00', 'Sen, 16 Nov · 14:00', 'Rab, 18 Nov · 09:00', 'Kam, 19 Nov · 13:00']
   return (
     <><PageHead title="Jadwal Wawancara" sub="Pilih slot yang disediakan Branch. Branch yang konfirmasi & mengisi link meeting." />
-      <Card title="Backend Engineer · Branch Jakarta Digital">
+      <Card title="Backend Engineer · PT. Metranet Jakarta HQ">
         <div className="slots">{slots.map((x) => <button key={x} className={slot === x ? 'on' : ''} onClick={() => setSlot(x)} disabled={sent}>{x}</button>)}</div>
         {sent ? <Note>Request terkirim untuk <b>{slot}</b> — menunggu konfirmasi Branch. Link meeting akan muncul di sini.</Note> : <Btn disabled={!slot} onClick={() => { setSent(true); toast('Request jadwal terkirim') }}>Request jadwal</Btn>}
       </Card>{t}</>

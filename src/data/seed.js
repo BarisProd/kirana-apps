@@ -1,9 +1,6 @@
 import { EV_IDE, EV_DATA, EV_ERP, EV_SURAT } from './eventImages.js'
 import { seedTalentPool, seedMitraExtra } from './talentPool.js'
 import { mergeTalent, payslipBranch } from './talentSeed.js'
-import { seedHamparan, seedHamparanToday } from './hamparan.js'
-import { rnd as rndH } from './rootSeed.js'
-import { isWorkday as isWdH } from '../services/attendance.js'
 import { seedBlasts } from './blasts.js'
 import { calcRemunRow, DEFAULT_SETUP } from '../services/payroll.js'
 import { rootSeed } from './rootSeed.js'
@@ -30,9 +27,9 @@ function riwayatPutri() {
 }
 
 export const BRANCHES = [
-  { id: 'b1', skema: 'Normal', name: 'Branch Jakarta Digital', kota: 'Jakarta', aktif: true, customer: 'Rama Wijaya', telp: '021-5550101', email: 'jakarta@kirana.id', gateway: 'Transfer bank', files: { bukti: 'Bukti pembayaran.jpg', legal1: 'Akta pendirian.pdf', legal2: 'NIB.pdf' }, accounts: [{ nama: 'Rama Wijaya', divisi: 'Human Capital', telp: '0812-5550-101', email: 'rama@kirana.id' }] },
-  { id: 'b2', skema: 'Normal', name: 'Branch Bandung Tech', kota: 'Bandung', aktif: true, customer: 'Sinta Maharani', telp: '022-5550102', email: 'bandung@kirana.id', gateway: 'Transfer bank', files: { bukti: 'Bukti pembayaran.jpg', legal1: 'Akta pendirian.pdf', legal2: '' }, accounts: [{ nama: 'Sinta Maharani', divisi: 'Operasional', telp: '0812-5550-102', email: 'sinta@kirana.id' }] },
-  { id: 'b3', skema: 'Khusus', name: 'Branch Surabaya Ops', kota: 'Surabaya', aktif: true, customer: 'Yusuf Hakim', telp: '031-5550103', email: 'surabaya@kirana.id', gateway: 'Virtual account', files: { bukti: '', legal1: 'Akta pendirian.pdf', legal2: '' }, accounts: [{ nama: 'Yusuf Hakim', divisi: 'Human Capital', telp: '0812-5550-103', email: 'yusuf@kirana.id' }] },
+  { id: 'b1', skema: 'Normal', name: 'PT. Metranet Jakarta HQ', kota: 'Jakarta', aktif: true, customer: 'Rama Wijaya', telp: '021-5550101', email: 'jakarta@kirana.id', gateway: 'Transfer bank', files: { bukti: 'Bukti pembayaran.jpg', legal1: 'Akta pendirian.pdf', legal2: 'NIB.pdf' }, accounts: [{ nama: 'Rama Wijaya', divisi: 'Human Capital', telp: '0812-5550-101', email: 'rama@kirana.id' }] },
+  { id: 'b2', skema: 'Normal', name: 'PT. Metranet Bandung', kota: 'Bandung', aktif: true, customer: 'Sinta Maharani', telp: '022-5550102', email: 'bandung@kirana.id', gateway: 'Transfer bank', files: { bukti: 'Bukti pembayaran.jpg', legal1: 'Akta pendirian.pdf', legal2: '' }, accounts: [{ nama: 'Sinta Maharani', divisi: 'Operasional', telp: '0812-5550-102', email: 'sinta@kirana.id' }] },
+  { id: 'b3', skema: 'Khusus', name: 'PT. Metranet Palangkaraya', kota: 'Palangkaraya', aktif: true, customer: 'Yusuf Hakim', telp: '031-5550103', email: 'palangkaraya@kirana.id', gateway: 'Virtual account', files: { bukti: '', legal1: 'Akta pendirian.pdf', legal2: '' }, accounts: [{ nama: 'Yusuf Hakim', divisi: 'Human Capital', telp: '0812-5550-103', email: 'yusuf@kirana.id' }] },
 ]
 
 const GENDER = ['Perempuan', 'Laki-laki', 'Perempuan', 'Laki-laki', 'Laki-laki', 'Perempuan', 'Laki-laki', 'Perempuan', 'Laki-laki', 'Perempuan', 'Laki-laki', 'Perempuan', 'Laki-laki', 'Perempuan', 'Laki-laki', 'Perempuan', 'Laki-laki']
@@ -63,7 +60,7 @@ const PRETEST_SETS = [
 ]
 
 
-// ---------- Contoh pengajuan remunerasi Branch Jakarta Digital (7 per status) ----------
+// ---------- Contoh pengajuan remunerasi PT. Metranet Jakarta HQ (7 per status) ----------
 const EB = { // data dasar karyawan b1 (sama dengan employees di bawah)
   e0: { thp: 12000000, skema: 'Normal', type: 'Kontrak', role: 'Product Designer', level: 'Middle', start: '2025-01-06', end: '2026-12-31' },
   e1: { thp: 15000000, skema: 'Normal', type: 'Kontrak', role: 'Backend Engineer', level: 'Senior', start: '2025-01-06', end: '2026-12-31' },
@@ -117,12 +114,12 @@ const baseSeed = () => ({
   setup: null,
   branches: BRANCHES,
   employees: [
-    emp(0, { role: 'Product Designer', level: 'Middle', thp: 12000000 }),
+    emp(0, { role: 'Product Designer', level: 'Middle', thp: 12000000, branch: 'b2' }), // 9 Des: Annisa pindah ke PT. Metranet Bandung
     emp(1, { role: 'Backend Engineer', level: 'Senior', thp: 15000000 }),
     emp(2, { role: 'Admin Support', type: 'Magang', thp: 4500000, skema: 'Khusus', bankOk: false }),
     emp(3, { role: 'Data Analyst', thp: 9500000, end: '2026-11-30' }),
     emp(4, { role: 'QA Engineer', type: 'Freelance', thp: 7000000, bankOk: false, end: '2026-12-15' }),
-    emp(5, { role: 'UI/UX Designer', thp: 10000000, branch: 'b1' }),
+    emp(5, { role: 'UI/UX Designer', thp: 10000000, branch: 'b3', shift: 'Shift Pagi Ops' }), // 9 Des: Putri pindah ke PT. Metranet Palangkaraya
     emp(6, { role: 'Frontend Developer', branch: 'b2', thp: 11000000, shift: 'Shift 2' }),
     emp(7, { role: 'Business Analyst', branch: 'b2', thp: 9000000, doc: 'Employee Signed' }),
     emp(8, { role: 'IT Support', branch: 'b3', thp: 6500000, shift: 'Shift Pagi Ops', jalur: 'Non-Selection', doc: 'Sent' }),
@@ -135,25 +132,34 @@ const baseSeed = () => ({
     emp(15, { name: 'Sekar Ayu Larasati', kelamin: 'Perempuan', role: 'General Affairs (pengelola aset)', thp: 8200000, divisi: 'Human Capital' }),
     emp(16, { name: 'Fajar Ramadhan', kelamin: 'Laki-laki', role: 'Driver Operasional', branch: 'b3', thp: 5600000, shift: 'Shift Pagi Ops', divisi: 'Operasional', bank: 'MDR' }),
     emp(17, { name: 'Hendra Gunawan', kelamin: 'Laki-laki', role: 'IT Support', branch: 'b2', thp: 7600000, start: '2026-04-06', end: '2027-04-05', divisi: 'Engineering', bank: 'BNI' }),
+    // 9 Des: akun uji coba punya data karyawan sendiri (sebelumnya menumpang data Putri)
+    emp(18, { name: 'Rizki Aditya', kelamin: 'Laki-laki', role: 'Frontend Developer', level: 'Middle', thp: 11500000, divisi: 'Engineering', email: 'rizki@contoh.id', start: '2025-03-03', end: '2027-03-02' }),
+    emp(19, { name: 'Fina Oktaviani', kelamin: 'Perempuan', role: 'HR Generalist', level: 'Middle', thp: 9000000, divisi: 'Human Capital', email: 'fina@contoh.id', start: '2025-02-03', end: '2027-02-02' }),
+    emp(20, { name: 'Bagas Prakoso', kelamin: 'Laki-laki', role: 'Network Engineer', thp: 9500000, divisi: 'Engineering', email: 'bagas@contoh.id', bank: 'BNI' }),
+    emp(21, { name: 'Andri Setiawan', kelamin: 'Laki-laki', role: 'Sales Executive', thp: 7500000, divisi: 'Sales', email: 'andri@contoh.id', bank: 'MDR', start: '2026-02-02', end: '2027-02-01' }),
+    emp(22, { name: 'Agiet Pradana', kelamin: 'Laki-laki', role: 'Data Engineer', level: 'Middle', thp: 12500000, divisi: 'Engineering', email: 'agiet@contoh.id', start: '2025-04-07', end: '2027-04-06' }),
+    emp(23, { name: 'Listya Maharani', kelamin: 'Perempuan', role: 'Content Strategist', thp: 8000000, divisi: 'Team Product', email: 'listya@contoh.id', type: 'Freelance', start: '2023-07-03', end: '2026-12-31' }),
+    emp(24, { name: 'Eko Purnomo', kelamin: 'Laki-laki', role: 'Staff HR', branch: 'b2', thp: 8500000, divisi: 'Human Capital', email: 'eko.purnomo@contoh.id', bank: 'BNI', start: '2025-05-05', end: '2027-05-04' }),
+    emp(25, { name: 'Ani Suryadi', kelamin: 'Perempuan', role: 'Staff Operasional', branch: 'b3', thp: 6000000, shift: 'Shift Pagi Ops', divisi: 'Operasional', email: 'ani.suryadi@contoh.id', bank: 'MDR', start: '2025-08-04', end: '2027-08-03' }),
   ],
   jobs: [
     { id: 'j1', branch: 'b1', posisi: 'Backend Engineer', jenis: 'Kontrak', tingkat: 'Middle', kuota: 2, gaji: '12–15 jt', lokasi: 'Jakarta · Hybrid', status: 'Active', approval: 'Approved', pelamar: 18, posted: '2026-10-20', buka: '2026-10-20', tutup: '2026-11-20', kerjaDari: '2026-12-01', kerjaSampai: '2027-11-30', pengalaman: 'Min. 2 tahun sampai 4 tahun', spesialisasi: 'Backend Developer', pendidikan: 'Sarjana S1, Sertifikat Profesional', benefit: 'BPJS Kesehatan, BPJS Ketenagakerjaan, THR' },
     { id: 'j2', branch: 'b1', posisi: 'Marketing Staff', jenis: 'Kontrak', tingkat: 'Junior', kuota: 3, gaji: '6–7,5 jt', lokasi: 'Jakarta · WFO', status: 'Active', approval: 'Approved', pelamar: 42, posted: '2026-10-28', buka: '2026-10-28', tutup: '2026-11-28', kerjaDari: '2026-12-01', kerjaSampai: '2028-11-30', pengalaman: 'Min. 0 tahun sampai 2 tahun', spesialisasi: 'Digital Marketing', pendidikan: 'SMA/SMK, Sarjana S1, Sertifikat Profesional', benefit: 'BPJS Kesehatan, BPJS Ketenagakerjaan, THR' },
     { id: 'j3', branch: 'b2', posisi: 'Data Engineer', jenis: 'Kontrak', tingkat: 'Senior', kuota: 1, gaji: '16–20 jt', lokasi: 'Bandung · Hybrid', status: 'Requested', approval: 'Waiting', pelamar: 0, posted: '2026-11-09', buka: '2026-11-15', tutup: '2026-12-15', kerjaDari: '2027-01-04', kerjaSampai: '2028-01-03', pengalaman: 'Min. 4 tahun sampai 6 tahun', spesialisasi: 'Data Engineering', pendidikan: 'Sarjana S1', benefit: 'BPJS Kesehatan, BPJS Ketenagakerjaan, THR, KAK' },
     { id: 'j4', branch: 'b1', posisi: 'Content Creative', jenis: 'Magang', tingkat: 'Junior', kuota: 2, gaji: '3–4 jt', lokasi: 'Jakarta · WFH', status: 'Requested', approval: 'Waiting', pelamar: 0, posted: '2026-11-10', buka: '2026-11-17', tutup: '2026-12-10', kerjaDari: '2027-01-04', kerjaSampai: '2027-07-03', pengalaman: 'Min. 0 tahun sampai 2 tahun', spesialisasi: 'Konten Kreatif', pendidikan: 'SMA/SMK, Diploma/Sarjana S1', benefit: 'Uang saku, Sertifikat magang' },
-    { id: 'j5', branch: 'b3', posisi: 'UI/UX Designer', jenis: 'Kontrak', tingkat: 'Middle', kuota: 1, gaji: '9–12 jt', lokasi: 'Surabaya · Hybrid', status: 'Rejected', approval: 'Rejected', catatan: 'Rentang gaji belum sesuai standar level Middle. Mohon disesuaikan lalu ajukan ulang.', pelamar: 0, posted: '2026-11-05', buka: '2026-11-12', tutup: '2026-12-12', kerjaDari: '2027-01-04', kerjaSampai: '2028-01-03', pengalaman: 'Min. 2 tahun sampai 4 tahun', spesialisasi: 'UI/UX Designer', pendidikan: 'Diploma/Sarjana S1', benefit: 'BPJS Kesehatan, BPJS Ketenagakerjaan, THR' },
+    { id: 'j5', branch: 'b3', posisi: 'UI/UX Designer', jenis: 'Kontrak', tingkat: 'Middle', kuota: 1, gaji: '9–12 jt', lokasi: 'Palangkaraya · Hybrid', status: 'Rejected', approval: 'Rejected', catatan: 'Rentang gaji belum sesuai standar level Middle. Mohon disesuaikan lalu ajukan ulang.', pelamar: 0, posted: '2026-11-05', buka: '2026-11-12', tutup: '2026-12-12', kerjaDari: '2027-01-04', kerjaSampai: '2028-01-03', pengalaman: 'Min. 2 tahun sampai 4 tahun', spesialisasi: 'UI/UX Designer', pendidikan: 'Diploma/Sarjana S1', benefit: 'BPJS Kesehatan, BPJS Ketenagakerjaan, THR' },
     { id: 'j6', branch: 'b2', posisi: 'Admin Support', jenis: 'Freelance', tingkat: 'Junior', kuota: 4, gaji: '4–5 jt', lokasi: 'Bandung · WFO', status: 'Rejected', approval: 'Rejected', catatan: 'Deskripsi pekerjaan masih kosong.', pelamar: 0, posted: '2026-11-07', buka: '2026-11-14', tutup: '2026-12-05', kerjaDari: '2026-12-15', kerjaSampai: '2027-06-14', pengalaman: 'Min. 0 tahun sampai 2 tahun', spesialisasi: 'Admin Support', pendidikan: 'SMA/SMK', benefit: 'BPJS Ketenagakerjaan' },
     { id: 'j7', branch: 'b2', posisi: 'Frontend Developer', jenis: 'Kontrak', tingkat: 'Middle', kuota: 2, gaji: '10–13 jt', lokasi: 'Bandung · Hybrid', status: 'Requested', approval: 'Waiting', pelamar: 0, posted: '2026-11-12', buka: '2026-11-12', tutup: '2026-12-20', kerjaDari: '2027-01-04', kerjaSampai: '2027-12-31', pengalaman: 'Min. 2 tahun sampai 4 tahun', spesialisasi: 'Frontend Developer', pendidikan: 'Sarjana S1', benefit: 'BPJS Kesehatan, BPJS Ketenagakerjaan, THR' },
-    { id: 'j8', branch: 'b3', posisi: 'Customer Service', jenis: 'Kontrak', tingkat: 'Junior', kuota: 5, gaji: '4,5–5,5 jt', lokasi: 'Surabaya · WFO', status: 'Requested', approval: 'Waiting', pelamar: 0, posted: '2026-11-13', buka: '2026-11-13', tutup: '2026-12-20', kerjaDari: '2027-01-04', kerjaSampai: '2027-12-31', pengalaman: 'Min. 0 tahun sampai 2 tahun', spesialisasi: 'Customer Service', pendidikan: 'SMA/SMK, Diploma', benefit: 'BPJS Kesehatan, BPJS Ketenagakerjaan, THR' },
+    { id: 'j8', branch: 'b3', posisi: 'Customer Service', jenis: 'Kontrak', tingkat: 'Junior', kuota: 5, gaji: '4,5–5,5 jt', lokasi: 'Palangkaraya · WFO', status: 'Requested', approval: 'Waiting', pelamar: 0, posted: '2026-11-13', buka: '2026-11-13', tutup: '2026-12-20', kerjaDari: '2027-01-04', kerjaSampai: '2027-12-31', pengalaman: 'Min. 0 tahun sampai 2 tahun', spesialisasi: 'Customer Service', pendidikan: 'SMA/SMK, Diploma', benefit: 'BPJS Kesehatan, BPJS Ketenagakerjaan, THR' },
     { id: 'j9', branch: 'b1', posisi: 'Product Manager', jenis: 'Kontrak', tingkat: 'Senior', kuota: 1, gaji: '20–25 jt', lokasi: 'Jakarta · Hybrid', status: 'Active', approval: 'Approved', pelamar: 12, posted: '2026-10-15', buka: '2026-10-15', tutup: '2026-12-20', kerjaDari: '2027-01-04', kerjaSampai: '2027-12-31', pengalaman: 'Min. 5 tahun sampai 8 tahun', spesialisasi: 'Product Management', pendidikan: 'Sarjana S1', benefit: 'BPJS Kesehatan, BPJS Ketenagakerjaan, THR' },
     { id: 'j10', branch: 'b2', posisi: 'QA Engineer', jenis: 'Kontrak', tingkat: 'Junior', kuota: 2, gaji: '7–9 jt', lokasi: 'Bandung · WFO', status: 'Active', approval: 'Approved', pelamar: 12, posted: '2026-10-18', buka: '2026-10-18', tutup: '2026-12-20', kerjaDari: '2027-01-04', kerjaSampai: '2027-12-31', pengalaman: 'Min. 1 tahun sampai 3 tahun', spesialisasi: 'Quality Assurance', pendidikan: 'Sarjana S1', benefit: 'BPJS Kesehatan, BPJS Ketenagakerjaan, THR' },
-    { id: 'j11', branch: 'b3', posisi: 'Sales Executive', jenis: 'Kontrak', tingkat: 'Junior', kuota: 4, gaji: '5–7 jt + insentif', lokasi: 'Surabaya · WFO', status: 'Active', approval: 'Approved', pelamar: 12, posted: '2026-10-22', buka: '2026-10-22', tutup: '2026-12-20', kerjaDari: '2027-01-04', kerjaSampai: '2027-12-31', pengalaman: 'Min. 0 tahun sampai 2 tahun', spesialisasi: 'Sales', pendidikan: 'Diploma, Sarjana S1', benefit: 'BPJS Kesehatan, BPJS Ketenagakerjaan, THR' },
+    { id: 'j11', branch: 'b3', posisi: 'Sales Executive', jenis: 'Kontrak', tingkat: 'Junior', kuota: 4, gaji: '5–7 jt + insentif', lokasi: 'Palangkaraya · WFO', status: 'Active', approval: 'Approved', pelamar: 12, posted: '2026-10-22', buka: '2026-10-22', tutup: '2026-12-20', kerjaDari: '2027-01-04', kerjaSampai: '2027-12-31', pengalaman: 'Min. 0 tahun sampai 2 tahun', spesialisasi: 'Sales', pendidikan: 'Diploma, Sarjana S1', benefit: 'BPJS Kesehatan, BPJS Ketenagakerjaan, THR' },
     { id: 'j12', branch: 'b1', posisi: 'HR Generalist', jenis: 'Kontrak', tingkat: 'Middle', kuota: 1, gaji: '9–11 jt', lokasi: 'Jakarta · WFO', status: 'Requested', approval: 'Waiting', review: '2026-11-15T09:00:00', pelamar: 0, posted: '2026-11-14', buka: '2026-11-14', tutup: '2026-12-20', kerjaDari: '2027-01-04', kerjaSampai: '2027-12-31', pengalaman: 'Min. 2 tahun sampai 4 tahun', spesialisasi: 'Human Resources', pendidikan: 'Sarjana S1', benefit: 'BPJS Kesehatan, BPJS Ketenagakerjaan, THR' },
-    // Contoh Branch Jakarta Digital untuk tab Rejected & Draft (v1.3.11)
+    // Contoh PT. Metranet Jakarta HQ untuk tab Rejected & Draft (v1.3.11)
     { id: 'j15', branch: 'b1', posisi: 'Social Media Specialist', jenis: 'Kontrak', tingkat: 'Junior', kuota: 1, gaji: 'Rp 5.000.000 – Rp 6.000.000', gajiMin: 5000000, gajiMax: 6000000, lokasi: 'Jakarta · Hybrid', lokasiKerja: 'Jakarta', tipeKerja: 'Hybrid', status: 'Rejected', approval: 'Rejected', catatan: 'Rentang gaji di bawah standar posisi ini. Mohon disesuaikan lalu ajukan ulang.', pelamar: 0, posted: '2026-10-08', buka: '2026-10-10', tutup: '2026-11-10', pengalaman: '0–2 tahun', spesialisasi: 'Marketing', pendidikan: 'S1', deskripsi: 'Mengelola kalender konten dan akun media sosial perusahaan.' },
     { id: 'j16', branch: 'b1', posisi: 'QA Engineer', jenis: 'Kontrak', tingkat: 'Middle', kuota: 2, gaji: 'Rp 9.000.000 – Rp 10.800.000', gajiMin: 9000000, gajiMax: 10800000, lokasi: 'Jakarta · WFO', lokasiKerja: 'Jakarta', tipeKerja: 'WFO', status: 'Draft', approval: 'Draft', pelamar: 0, posted: '2026-12-02', buka: '2026-12-15', tutup: '2027-01-14', pengalaman: '2–4 tahun', spesialisasi: 'Quality Assurance', pendidikan: 'S1', deskripsi: 'Menyusun skenario uji dan menjalankan pengujian manual & otomatis.', step: 0,
       form: { posisi: 'QA Engineer', jenis: 'Kontrak', tingkat: '', kuota: 2, gajiMin: '9000000', gajiMax: '10800000', lokasi: '', tipe: '', pendidikan: [], pengalaman: '', spesialisasi: '', benefit: [], deskripsi: 'Menyusun skenario uji dan menjalankan pengujian manual & otomatis.', buka: '2026-12-15', tutup: '2027-01-14', pretestNama: '', pretest: [] } },
-    { id: 'j13', branch: 'b3', posisi: 'Graphic Designer', jenis: 'Freelance', tingkat: 'Junior', kuota: 2, gaji: '5–6 jt', lokasi: 'Surabaya · WFH', status: 'Rejected', approval: 'Rejected', catatan: 'Lampiran portofolio wajib belum dicantumkan di kualifikasi.', pelamar: 0, posted: '2026-11-06', buka: '2026-11-06', tutup: '2026-12-20', kerjaDari: '2027-01-04', kerjaSampai: '2027-12-31', pengalaman: 'Min. 1 tahun sampai 3 tahun', spesialisasi: 'Desain Grafis', pendidikan: 'Diploma, Sarjana S1', benefit: 'BPJS Kesehatan, BPJS Ketenagakerjaan, THR' },
+    { id: 'j13', branch: 'b3', posisi: 'Graphic Designer', jenis: 'Freelance', tingkat: 'Junior', kuota: 2, gaji: '5–6 jt', lokasi: 'Palangkaraya · WFH', status: 'Rejected', approval: 'Rejected', catatan: 'Lampiran portofolio wajib belum dicantumkan di kualifikasi.', pelamar: 0, posted: '2026-11-06', buka: '2026-11-06', tutup: '2026-12-20', kerjaDari: '2027-01-04', kerjaSampai: '2027-12-31', pengalaman: 'Min. 1 tahun sampai 3 tahun', spesialisasi: 'Desain Grafis', pendidikan: 'Diploma, Sarjana S1', benefit: 'BPJS Kesehatan, BPJS Ketenagakerjaan, THR' },
     { id: 'j14', branch: 'b2', posisi: 'Data Analyst', jenis: 'Kontrak', tingkat: 'Middle', kuota: 1, gaji: '11–14 jt', lokasi: 'Bandung · Hybrid', status: 'Active', approval: 'Approved', pelamar: 12, posted: '2026-11-02', buka: '2026-11-02', tutup: '2026-12-20', kerjaDari: '2027-01-04', kerjaSampai: '2027-12-31', pengalaman: 'Min. 2 tahun sampai 4 tahun', spesialisasi: 'Data Analysis', pendidikan: 'Sarjana S1', benefit: 'BPJS Kesehatan, BPJS Ketenagakerjaan, THR' },
   ],
   candidates: [
@@ -181,7 +187,7 @@ const baseSeed = () => ({
     { id: 'p8', name: 'Anisa Fitri', kelamin: 'Perempuan', pendidikan: 'D3', pengalaman: '0–2 tahun', spesialisasi: 'Admin Support', skor: null, status: 'Pending Assessment', mitra: 'Mitra Karya Talenta', ekspektasi: 5000000 },
   ],
   penilaian: {}, // { [poolId]: { [modulId]: nilai 1–100 } }
-  offers: [{ id: 'o1', talent: 'p1', job: 'j1', status: 'Menunggu jawaban', batas: '2026-11-19' }, { id: 'o2', talent: 'p2', job: 'j11', status: 'Menunggu jawaban', batas: '2026-11-27', dari: 'Branch Surabaya Ops' }],
+  offers: [{ id: 'o1', talent: 'p1', job: 'j1', status: 'Menunggu jawaban', batas: '2026-11-19' }, { id: 'o2', talent: 'p2', job: 'j11', status: 'Menunggu jawaban', batas: '2026-11-27', dari: 'PT. Metranet Palangkaraya' }],
   remunerations: [
     { id: 'r0', branch: 'b2', bulan: 'Oktober 2026', status: 'Approved', createdAt: '2026-10-19 10:00', submittedAt: '2026-10-19 15:00', thr: false, kak: false, files: ['Permohonan perpanjangan.pdf'], rows: [
       { emp: 'e6', jenis: 'Active', thp: 11000000, skema: 'Normal', additions: [], deductions: [] },
@@ -232,9 +238,9 @@ const baseSeed = () => ({
   // Virtual Account untuk pengiriman gaji (kategori pengiriman, sesuai Figma Scala)
   virtualAccounts: [
     { id: 'va1', nomor: '8808 1200 0001 001', aktif: true, dibuat: '2026-01-05', nama: 'Kantor Pusat', bank: 'BWS', deskripsi: 'Cabang: Jakarta · Menerima transfer dari bank selain Bank Woori' },
-    { id: 'va2', nomor: '3901 0877 2201 002', aktif: true, dibuat: '2026-01-05', nama: 'Kantor Cabang: Karyawan Kontrak', bank: 'BCA', deskripsi: 'Cabang: Bandung, Surabaya, Jakarta · Menerima transfer dari bank selain BCA' },
-    { id: 'va3', nomor: '9881 2201 5501 003', aktif: true, dibuat: '2026-01-05', nama: 'Kantor Cabang: Karyawan Magang', bank: 'BNI', deskripsi: 'Cabang: Bandung, Surabaya, Jakarta · Menerima transfer dari bank selain BNI' },
-    { id: 'va4', nomor: '8900 8877 6601 004', aktif: true, dibuat: '2026-01-05', nama: 'Kantor Cabang: Karyawan Freelance', bank: 'MDR', deskripsi: 'Cabang: Bandung, Surabaya, Jakarta · Menerima transfer dari bank selain Bank Mandiri' },
+    { id: 'va2', nomor: '3901 0877 2201 002', aktif: true, dibuat: '2026-01-05', nama: 'Kantor Cabang: Karyawan Kontrak', bank: 'BCA', deskripsi: 'Cabang: Bandung, Palangkaraya, Jakarta · Menerima transfer dari bank selain BCA' },
+    { id: 'va3', nomor: '9881 2201 5501 003', aktif: true, dibuat: '2026-01-05', nama: 'Kantor Cabang: Karyawan Magang', bank: 'BNI', deskripsi: 'Cabang: Bandung, Palangkaraya, Jakarta · Menerima transfer dari bank selain BNI' },
+    { id: 'va4', nomor: '8900 8877 6601 004', aktif: true, dibuat: '2026-01-05', nama: 'Kantor Cabang: Karyawan Freelance', bank: 'MDR', deskripsi: 'Cabang: Bandung, Palangkaraya, Jakarta · Menerima transfer dari bank selain Bank Mandiri' },
   ],
   disbursements: [], // diisi otomatis dari remunerasi Approved (lihat seed() di bawah)
   payslips: [], // diisi otomatis dari disbursement yang Success (lihat seed() di bawah)
@@ -438,7 +444,7 @@ const baseSeed = () => ({
     2027: { libur: ['Sabtu', 'Minggu'], nasional: [{ tanggal: '2027-01-01', nama: 'Tahun Baru 2027' }], blackout: [] },
   }])),
   // Setup Absen per Branch (Setup Aktivitas › Absensi), mengikuti alur Scala admin /absensi/setup
-  absenSetup: Object.fromEntries([['b1', 'Kantor Utama · PT Metra-Net', -6.2454713, 106.8444758, 'PT Metra-Net (titik dari Google Maps, 9 Des 2026 · alamat lengkap bisa disunting admin)'], ['b2', 'Kantor Bandung', -6.9147, 107.6098, 'Jl. Asia Afrika No. 8, Sumur Bandung, Kota Bandung'], ['b3', 'Kantor Surabaya', -7.2575, 112.7521, 'Jl. Pemuda No. 31, Embong Kaliasin, Surabaya']].map(([b, nama, lat, lng, alamat]) => [b, {
+  absenSetup: Object.fromEntries([['b1', 'PT Metra-Net', -6.2454713, 106.8444758, 'PT Metra-Net (titik dari Google Maps, 9 Des 2026 · alamat lengkap bisa disunting admin)'], ['b2', 'PT. Metranet Bandung', -6.9147, 107.6098, 'Jl. Asia Afrika No. 8, Sumur Bandung, Kota Bandung (titik contoh · atur di Setup Absen)'], ['b3', 'PT. Metranet Palangkaraya', -2.2096, 113.9139, 'Palangka Raya, Kalimantan Tengah (titik sementara di pusat kota · atur di Setup Absen)']].map(([b, nama, lat, lng, alamat]) => [b, {
     // 9 Des: semua karyawan wajib absen dalam 200 m dari titik kantor (WFA dimatikan; admin bisa menyalakan lagi per Branch)
     mode: { WFO: true, WFA: false },
     lokasi: [{ id: b + 'l1', nama, aktif: true, lat, lng, alamat, radius: 200 }],
@@ -470,24 +476,24 @@ const baseSeed = () => ({
     { id: 'n1', to: 'talent', judul: 'Payslip September 2026 sudah terbit', isi: 'Silakan cek menu Payslip.', waktu: '2026-11-01 10:00' },
     { id: 'n2', to: 'talent', judul: 'Pengingat clock in', isi: 'Jangan lupa clock in sebelum 09:00 ya!', waktu: '2026-11-12 07:45' },
     // Notifikasi akun kandidat (emp = id talent penerima; tanpa emp = karyawan)
-    { id: 'n-s1', to: 'talent', emp: 'p2', judul: 'Tawaran baru: Sales Executive', isi: 'Branch Surabaya Ops menawarkan posisi Sales Executive dari Talent Pool. Jawab sebelum 27 Nov 2026.', waktu: '2026-11-18 10:05', menu: 'lowongan' },
-    { id: 'n-s2', to: 'talent', emp: 'p2', judul: 'Lamaran terkirim: Marketing Staff', isi: 'Lamaranmu di Branch Jakarta Digital sedang di tahap Tes tulis.', waktu: '2026-11-16 19:20', menu: 'lowongan' },
+    { id: 'n-s1', to: 'talent', emp: 'p2', judul: 'Tawaran baru: Sales Executive', isi: 'PT. Metranet Palangkaraya menawarkan posisi Sales Executive dari Talent Pool. Jawab sebelum 27 Nov 2026.', waktu: '2026-11-18 10:05', menu: 'lowongan' },
+    { id: 'n-s2', to: 'talent', emp: 'p2', judul: 'Lamaran terkirim: Marketing Staff', isi: 'Lamaranmu di PT. Metranet Jakarta HQ sedang di tahap Tes tulis.', waktu: '2026-11-16 19:20', menu: 'lowongan' },
     { id: 'n-r1', to: 'talent', emp: 'p5', judul: 'Jadwal wawancara terkonfirmasi', isi: 'Backend Engineer · Selasa, 24 Nov 2026 pukul 10:00 WIB (online). Link meeting ada di menu Jadwal Wawancara.', waktu: '2026-11-14 09:30', menu: 'jadwal' },
-    { id: 'n-r2', to: 'talent', emp: 'p5', judul: 'Selamat, kamu lolos ke tahap 4', isi: 'Lamaran Backend Engineer di Branch Jakarta Digital masuk tahap Wawancara & penilaian.', waktu: '2026-11-13 16:10', menu: 'lowongan' },
+    { id: 'n-r2', to: 'talent', emp: 'p5', judul: 'Selamat, kamu lolos ke tahap 4', isi: 'Lamaran Backend Engineer di PT. Metranet Jakarta HQ masuk tahap Wawancara & penilaian.', waktu: '2026-11-13 16:10', menu: 'lowongan' },
   ],
   clock: { in: null, out: null },
 })
 
 // Riwayat disbursement contoh: dihitung dari remunerasi Approved dengan rumus remunerasi (Nett Salary).
-// Remunerasi Oktober 2026 Branch Jakarta Digital (r9) sengaja belum dibayar agar bisa dicoba lewat Create Disbursement.
+// Remunerasi Oktober 2026 PT. Metranet Jakarta HQ (r9) sengaja belum dibayar agar bisa dicoba lewat Create Disbursement.
 const BL = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember']
 export const seed = () => {
   const s = baseSeed()
   mergeTalent(s) // data aplikasi Talent terbaru (21 Nov)
   seedTalentPool(s) // Talent Pool & Mitra (kerja sama outsourcing)
   seedMitraExtra(s) // profil mitra, penempatan di Branch klien, inbox & notifikasi
-  seedHamparan(s, emp) // Branch besar contoh: PT. Hamparan Alam, 300 karyawan
-  const paid = ['r3', 'r4', 'r5', 'r6', 'r7', 'r8', 'r0', 'rha-06', 'rha-07', 'rha-08', 'rha-09', 'rha-10']
+  // 9 Des: PT. Metranet Palangkaraya (b4, 300 karyawan) dihapus atas permintaan Noona
+  const paid = ['r3', 'r4', 'r5', 'r6', 'r7', 'r8', 'r0'].filter((id) => s.remunerations.some((r) => r.id === id))
   s.disbursements = paid.map((rid, i) => {
     const r = s.remunerations.find((x) => x.id === rid)
     const [b, y] = r.bulan.split(' '); const m = BL.indexOf(b) + 1; const mm = String(m).padStart(2, '0')
@@ -498,9 +504,9 @@ export const seed = () => {
     return { id: 'x' + (i + 1), kode: String(115921692176590 + i), branch: r.branch, remun: r.id, bulan: r.bulan, tipe: 'Payroll', jadwal: `${y}-${mm}-25`, h: 4, deskripsi: `Penggajian ${r.bulan}`, va: r.branch === 'b2' ? 'va2' : ['va1', 'va2', 'va1', 'va3', 'va2', 'va1', 'va2'][i % 7], items, total: items.reduce((a, x) => a + x.amount, 0), status: 'Success', createdAt: `${y}-${mm}-21T10:46`, createdBy: 'Rani Hapsari', paidAt: `${y}-${mm}-25T09:00` }
   }).reverse()
   seedAssets(s) // register aset, pergerakan, rusak/servis/hilang
-  seedAttendanceYear(s); s.attDeduct.b4 = { ...s.attDeduct.b1, aktif: true }; { const n = new Date(); seedHamparanToday(s, rndH, isWdH, `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`) } // rekap absensi 2025–2026, riwayat cuti, & pengaturan potongan absensi per Branch
+  seedAttendanceYear(s); // rekap absensi 2025–2026, riwayat cuti, & pengaturan potongan absensi per Branch
   s.root = rootSeed()
-  { const c1 = s.root.customers.find((c) => c.id === 'c1'); if (c1) c1.kuotaKaryawan = 500 } // Growth + add-on karyawan (Branch Hamparan Alam)
+  { const c1 = s.root.customers.find((c) => c.id === 'c1'); if (c1) c1.kuotaKaryawan = 500 } // Growth + add-on karyawan
   { // Audit, review akses & PAM (role Root)
     const c1 = {
       accounts: [...s.admins.map((a) => ({ id: 'c1-a-' + a.id, nama: a.name, email: a.email, role: 'Admin', kota: 'Jakarta', akses: `${a.perms.length} fitur · ${a.branches.length} Branch` })),
@@ -538,7 +544,6 @@ export const seed = () => {
     b1: { aktif: true, mode: 'tanggal', tanggal: 26, jam: '08:00', app: true, email: true },
     b2: { aktif: true, mode: 'tanggal', tanggal: 27, jam: '08:00', app: true, email: true },
     b3: { aktif: true, mode: 'setelah', tanggal: 27, jam: '09:00', app: true, email: true },
-    b4: { aktif: true, mode: 'tanggal', tanggal: 28, jam: '07:00', app: true, email: true },
   }
   s.payslipSetupLog = [
     { id: 'pl1', at: '2026-03-02T09:15', oleh: 'Rani Hapsari', peran: 'Superadmin', branch: 'b1', field: 'Tanggal kirim', sebelum: 'Tanggal 25', sesudah: 'Tanggal 26', alasan: 'Beri jeda 1 hari setelah transfer gaji' },
@@ -562,14 +567,6 @@ export const seed = () => {
     M({ at: '2026-07-30T08:40', periode: 'Juli 2026', branch: 'b3', oleh: 'Rani Hapsari', emp: ['e8'], catatan: 'Konfirmasi ulang setelah transfer gaji dikirim ulang' })
     M({ at: '2026-10-31T09:00', periode: 'Oktober 2026', branch: 'b2', oleh: 'Rani Hapsari', emp: ['e6', 'e7'], catatan: 'Payslip Oktober direvisi (koreksi lembur), kirim ulang ke semua' })
     M({ at: '2026-05-04T15:20', periode: 'April 2026', branch: 'b1', oleh: 'Dewi Anggraini', emp: ['e1'], catatan: 'Permintaan karyawan untuk pengajuan KPR' })
-    { // Hamparan Alam: gagal kirim, kirim ulang, & permintaan karyawan
-      const ha = s.payslipSends.find((x) => x.branch === 'b4' && x.periode === 'Oktober 2026')
-      if (ha) { ha.gagalEmp = ['h18', 'h44', 'h97', 'h133', 'h171', 'h222', 'h256'].filter((id) => ha.emp.includes(id)); ha.gagal = ha.gagalEmp.length; ha.catatan = `${ha.gagal} e-mail gagal terkirim (alamat tidak valid / kotak masuk penuh)` }
-      M({ at: '2026-11-02T10:15', periode: 'Oktober 2026', branch: 'b4', oleh: 'Rani Hapsari', emp: ['h18', 'h44', 'h97', 'h133'], catatan: 'Kirim ulang setelah alamat e-mail diperbaiki (3 masih gagal)' })
-      const jul = s.payslipSends.find((x) => x.branch === 'b4' && x.periode === 'Juli 2026')
-      if (jul) M({ at: '2026-08-03T09:00', periode: 'Juli 2026', branch: 'b4', oleh: 'Rani Hapsari', emp: jul.emp.filter((id, i) => i % 9 === 0).slice(0, 18), catatan: 'Revisi premi panen Juli, payslip dikirim ulang' })
-      M({ at: '2026-10-07T14:20', periode: 'September 2026', branch: 'b4', oleh: 'Dewi Anggraini', emp: ['h12', 'h77'], catatan: 'Permintaan karyawan untuk pengajuan KPR' })
-    }
     s.payslipSends.sort((a, b) => b.at.localeCompare(a.at))
     payslipBranch(s)
   }

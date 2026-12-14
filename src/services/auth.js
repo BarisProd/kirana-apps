@@ -4,7 +4,7 @@ import { cekAkun, hashPw } from '../talent/services/akunBaru.js'
 export const DEMO_ACCOUNTS = {
   superadmin: { email: 'superadmin@kirana.id', password: 'kirana123', nama: 'Rani Wijaya' },
   admin: { email: 'admin@kirana.id', password: 'kirana123', nama: 'Dewi Lestari' },
-  branch: { email: 'jakarta@kirana.id', password: 'kirana123', nama: 'Branch Jakarta Digital' },
+  branch: { email: 'jakarta@kirana.id', password: 'kirana123', nama: 'PT. Metranet Jakarta HQ' },
   talent: { email: 'putri.amalia@contoh.id', password: 'putri123', nama: 'Putri Amalia' },
   mitra: { email: 'mitra@kirana.id', password: 'kirana123', nama: 'Mitra Karya Talenta' },
 }
@@ -36,7 +36,7 @@ export const TEAM_ACCOUNTS = [
   { email: 'root-kirana@yopmail.com', role: 'root', nama: 'Root Kirana' },
   { email: 'superadmin-kirana@yopmail.com', role: 'superadmin', nama: 'Rani Wijaya' },
   { email: 'admin-kirana@yopmail.com', role: 'admin', nama: 'Dewi Lestari' },
-  { email: 'branch-kirana@yopmail.com', role: 'branch', nama: 'Branch Jakarta Digital' },
+  { email: 'branch-kirana@yopmail.com', role: 'branch', nama: 'PT. Metranet Jakarta HQ' },
   { email: 'talent-kirana@yopmail.com', role: 'talent', id: 'e5', nama: 'Putri Amalia' },
   { email: 'mitra-kirana@yopmail.com', role: 'mitra', nama: 'Mitra Karya Talenta' },
 ].map((a) => ({ ...a, hash: H }))

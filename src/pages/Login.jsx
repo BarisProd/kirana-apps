@@ -1,5 +1,6 @@
 import { setAlias } from '../talent/services/session.js'
 import React, { useState } from 'react'
+import { LangToggle } from '../components/LangToggle.jsx'
 import { useNavigate } from '../lib/router.jsx'
 import { Icon, Btn } from '../components/ui.jsx'
 import { Sticker } from '../components/Sticker.jsx'
@@ -30,6 +31,7 @@ export default function Login() {
   }
   return (
     <div className="login">
+      <LangToggle className="lang-fixed" />
       <div className="login-wrap">
         <aside className="login-art" aria-hidden="true">
           {ADMIN ? <span className="brand"><Logo /></span> : <a href="#/" className="brand"><Logo /></a>}

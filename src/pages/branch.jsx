@@ -16,7 +16,7 @@ function DashboardLama({ go }) {
   const mine = s.employees.filter((e) => e.branch === MY())
   return (
     <>
-      <PageHead title="Halo, Branch Jakarta Digital!" sub="Kamis, 12 November 2026" />
+      <PageHead title="Halo, PT. Metranet Jakarta HQ!" sub="Kamis, 12 November 2026" />
       <div className="stats">
         <Stat icon="users" label="Karyawan aktif" value={mine.filter((e) => e.status === 'Aktif').length} />
         <Stat icon="calendar" label="Kontrak habis bulan ini" value={mine.filter((e) => e.end.startsWith('2026-11')).length} />

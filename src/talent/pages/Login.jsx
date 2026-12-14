@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { LangToggle } from '../../components/LangToggle.jsx'
 import { useNavigate, useLocation } from '../lib/router.jsx'
 import { Icon, Btn } from '../components/ui.jsx'
 import { Sticker } from '../components/Sticker.jsx'
@@ -24,13 +25,14 @@ export default function Login() {
     if (eErr || pErr) return
     setBusy(true); const r = await signIn(email, pw); setBusy(false)
     if (!r.ok) return setErr(r.error)
-    // Aplikasi hanya untuk karyawan: cek ke daftar karyawan (bukan dari awalan ID), mis. karyawan Hamparan Alam ber-ID h12
+    // Aplikasi hanya untuk karyawan: cek ke daftar karyawan (bukan dari awalan ID), mis. karyawan Metranet Palangkaraya ber-ID h12
     if (APP && !getState().employees.some((x) => x.id === r.user.id && x.status !== 'Resign')) return setErr('Aplikasi ini khusus karyawan untuk absensi & aktivitas kerja. Pelamar silakan memakai web Kirana.')
     setMe(r.user.id); setAlias(r.user.pilot ? r.user.nama : ''); if (r.user.pilot) applyAlias(r.user.nama)
     nav('/app/talent/beranda')
   }
   return (
     <div className="login">
+      <LangToggle className="lang-fixed" />
       <div className="login-wrap">
         <aside className="login-art" aria-hidden="true">
           <span className="brand"><Logo /></span>

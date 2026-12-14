@@ -1,3 +1,4 @@
+import { getState } from '../../services/store.js'
 import { Sticker } from './Sticker.jsx'
 import { createPortal } from 'react-dom'
 import React, { useEffect, useState } from 'react'
@@ -22,6 +23,8 @@ const ICONS = {
   phone: <><rect x="7" y="2.5" width="10" height="19" rx="2.5" /><path d="M11 18.5h2" /></>,
   copy: <><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h9" /></>,
   refresh: <><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8" /><path d="M4 3v5h5" /><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16" /><path d="M20 21v-5h-5" /></>,
+  play: <path d="M8 5.5v13l10.5-6.5z" />,
+  pause: <path d="M8.5 5.5v13M15.5 5.5v13" />,
   share: <><circle cx="18" cy="5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="19" r="2.5" /><path d="M8.2 10.8l7.6-4.5M8.2 13.2l7.6 4.5" /></>,
   edit: <><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z" /></>,
   trash: <><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5" /></>,
@@ -195,7 +198,11 @@ export function useToast() {
   return [node, setMsg]
 }
 
-export const Avatar = ({ name = '?', size = 36 }) => {
+// Foto profil: pakai src bila diberikan, kalau tidak cari foto karyawan/talent dengan nama yang sama (v1.3.14)
+const fotoByName = (name) => { try { const st = getState(); return (st.employees.find((e) => e.name === name) || st.pool.find((p) => p.name === name))?.foto || null } catch (e) { return null } }
+export const Avatar = ({ name = '?', size = 36, src }) => {
+  const foto = src === undefined ? fotoByName(name) : src
+  if (foto) return <img className="avatar avatar-img" src={foto} alt="" width={size} height={size} style={{ width: size, height: size, objectFit: 'cover' }} />
   // Inisial dari kata yang diawali huruf ("HR (Human Capital)" → "HR", bukan "H(")
   const w = String(name || '').split(' ').filter((x) => /^\p{L}/u.test(x)); const ini = /\(/.test(name) && /^[A-Z]{2,3}$/.test(w[0] || '') ? w[0] : w.map((x) => x[0]).slice(0, 2).join('')
   const hues = ['#0a5950', '#c1d276', '#f9d730', '#3c8d7f', '#7aa64a']

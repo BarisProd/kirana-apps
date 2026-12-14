@@ -21,13 +21,16 @@ import { AppPengajuan } from './pages/AppPengajuan.jsx'
 import { AppProfil } from './pages/AppProfil.jsx'
 import { AppPayslip } from './pages/AppPayslip.jsx'
 import { Onboarding } from './Onboarding.jsx'
+import { AppPopups, PageBoundary } from './AppPopups.jsx'
+import { AppYearbook } from './yearbook/Yearbook.jsx'
 import { TABS, PAGE_TITLE } from './menu.js'
 import LOGO from '../assets/logo-wordmark.png'
+import { LangToggle } from '../components/LangToggle.jsx'
 
 // Halaman yang dibuka dari grid Beranda menyorot tab Beranda; urusan pribadi menyorot tab Profil
 const TAB_OF = { kontrak: 'profil', biodata: 'profil', akun: 'profil', rekap: 'profil', lowongan: 'profil', jadwal: 'profil', pretest: 'profil' }
-const LABEL = { beranda: 'Beranda', riwayat: 'Riwayat absen', pengajuan: 'Pengajuan', payslip: 'Payslip', profil: 'Profil', absensi: 'Absensi', rekap: 'Rekap Saya', kontrak: 'Kontrak', biodata: 'Biodata & Berkas', inventaris: 'Inventaris', resign: 'Resign', inbox: 'Inbox', event: 'Event', karyawan: 'Rekan kerja', feedback: 'Feedback', review: 'Reviews & More', akun: 'Akun & keamanan', lowongan: 'Lowongan & Tawaran', jadwal: 'Jadwal Wawancara', pretest: 'Pre-test' }
-const OWN = { beranda: AppBeranda, riwayat: AppRiwayat, pengajuan: AppPengajuan, profil: AppProfil, payslip: AppPayslip }
+const LABEL = { yearbook: 'Kirana Yearbook', beranda: 'Beranda', riwayat: 'Riwayat absen', pengajuan: 'Pengajuan', payslip: 'Payslip', profil: 'Profil', absensi: 'Absensi', rekap: 'Rekap Saya', kontrak: 'Kontrak', biodata: 'Biodata & Berkas', inventaris: 'Inventaris', resign: 'Resign', inbox: 'Inbox', event: 'Event', karyawan: 'Rekan kerja', feedback: 'Feedback', review: 'Reviews & More', akun: 'Akun & keamanan', lowongan: 'Lowongan & Tawaran', jadwal: 'Jadwal Wawancara', pretest: 'Pre-test' }
+const OWN = { yearbook: AppYearbook, beranda: AppBeranda, riwayat: AppRiwayat, pengajuan: AppPengajuan, profil: AppProfil, payslip: AppPayslip }
 const IS_TAB = (k) => TABS.some(([t]) => t === k)
 
 function SyncPill({ go }) {
@@ -89,6 +92,7 @@ export default function AppShell({ page, sub }) {
           : <button type="button" className="app-back" onClick={back} aria-label="Kembali"><Icon name="back" size={22} /></button>}
         <h1 className="app-title">{key === 'beranda' && !sub ? '' : ((!sub && PAGE_TITLE[key]) || title || LABEL[key])}</h1>
         <SyncPill go={go} />
+        <LangToggle className="app-lang" />
         {key === 'beranda' && <button type="button" className="app-bell" aria-label={`Notifikasi${unread ? `, ${unread} belum dibaca` : ''}`} onClick={() => go('inbox')}><Icon name="bell" size={22} />{unread > 0 && <span className="app-badge">{unread > 9 ? '9+' : unread}</span>}</button>}
       </header>
       <main ref={main} className={`app-main page-${key}`} onTouchStart={onStart} onTouchMove={onMove} onTouchEnd={onEnd}>
@@ -96,7 +100,7 @@ export default function AppShell({ page, sub }) {
         <div className="app-content">
           {update && <div className="app-update" role="status"><Icon name="refresh" size={18} /><span className="grow">Versi baru Kirana sudah siap.</span><button type="button" className="lnk" onClick={applyUpdate}>Muat ulang</button></div>}
           <NetBanner go={go} onlyFailed />
-          {Page ? <Page sub={sub} go={go} toast={toast} /> : <Empty text="Menu ini belum tersedia untuk akunmu." />}
+          <PageBoundary resetKey={key + '/' + (sub || '')}>{Page ? <Page sub={sub} go={go} toast={toast} /> : <Empty text="Menu ini belum tersedia untuk akunmu." />}</PageBoundary>
         </div>
       </main>
       <nav className="app-tabs" aria-label="Navigasi utama">
@@ -107,6 +111,7 @@ export default function AppShell({ page, sub }) {
         })}
       </nav>
       {!prefs.onboarded && me.id && <Onboarding me={me} onDone={() => go('beranda')} />}
+      <AppPopups s={st} me={me} go={go} ready={!!prefs.onboarded && st.employees.some((e) => e.id === ME)} />
       {t}
     </div>
   )

@@ -77,7 +77,7 @@ export const ROLES = {
   root: { label: 'Root · Pemilik Kirana', who: 'Putri Amalia', menu: ROOT_MENU },
   superadmin: { label: 'Superadmin', who: 'Rani Hapsari', menu: ADMIN_MENU, org: 'PT Talenta Digital Nusantara' },
   admin: { label: 'Admin Operasional', who: 'Dewi Anggraini', menu: ADMIN_MENU },
-  branch: { label: 'Branch', who: 'Branch Jakarta Digital', menu: BRANCH_MENU },
+  branch: { label: 'Branch', who: 'PT. Metranet Jakarta HQ', menu: BRANCH_MENU },
   talent: { label: 'Talent', who: 'Putri Amalia', menu: TALENT_MENU },
   mitra: { label: 'Mitra Talent Pool', who: 'Mitra Karya Talenta', menu: MITRA_MENU },
 }

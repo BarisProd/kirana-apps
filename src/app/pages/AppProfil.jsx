@@ -3,7 +3,8 @@
 import React, { useEffect, useState } from 'react'
 import { useStore } from '../../services/store.js'
 import { ME, setMe } from '../../talent/services/session.js'
-import { Icon, Avatar, Modal, Btn, Toggle } from '../../talent/components/ui.jsx'
+import { Icon, Avatar, Modal, Btn, Toggle, useToast } from '../../talent/components/ui.jsx'
+import { FotoProfil } from '../../talent/components/FotoProfil.jsx'
 import { menuState } from '../../talent/services/talentAccess.js'
 import { useNavigate } from '../../lib/router.jsx'
 import { useOutbox } from '../../services/outbox.js'
@@ -12,8 +13,14 @@ import { bioSupported, bioAvailable } from '../../services/biometric.js'
 import { useInstall, promptInstall } from '../../services/pwa.js'
 import { usePrefs, setPrefs, isNative } from '../appState.js'
 import { fmtDate } from '../../talent/pages/shared.jsx'
+import { showPopup, POPUP_DEMO } from '../AppPopups.jsx'
+import { ybForced, setYbForced } from '../yearbook/yearbookData.js'
+import { AbsenHasil } from './AppClock.jsx'
+import { kerjaInfo } from '../../talent/pages/talent.jsx'
 
-const VERSION = '1.3.13'
+const VERSION = '1.3.21'
+const plus = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
+const demoData = (k) => k === 'cuti' ? { jenis: 'Cuti Tahunan', dari: plus(0), sampai: plus(2), hari: 3 } : k === 'cutiOk' ? { jenis: 'Cuti Tahunan', dari: plus(7), sampai: plus(9), hari: 3 } : undefined
 const Row = ({ ic, label, value, onClick, danger, badge }) => (
   <button type="button" className={`pf-row ${danger ? 'danger' : ''}`} onClick={onClick}>
     <span className="pf-ic"><Icon name={ic} size={19} /></span><span className="grow">{label}</span>
@@ -22,11 +29,11 @@ const Row = ({ ic, label, value, onClick, danger, badge }) => (
 )
 
 export function AppProfil({ go }) {
-  const s = useStore(); const nav = useNavigate(); const prefs = usePrefs(); const install = useInstall()
+  const s = useStore(); const nav = useNavigate(); const prefs = usePrefs(); const install = useInstall(); const [t, toast] = useToast()
   const me = s.employees.find((e) => e.id === ME) || s.pool.find((p) => p.id === ME) || {}
   const br = s.branches.find((b) => b.id === me.branch)?.name
   const ob = useOutbox().filter((r) => r.emp === ME && r.status !== 'sent').length
-  const [out, setOut] = useState(false); const [bio, setBio] = useState(null)
+  const [out, setOut] = useState(false); const [bio, setBio] = useState(null); const [demo, setDemo] = useState(null); const [ybF, setYbF] = useState(ybForced())
   useEffect(() => { bioAvailable().then((r) => setBio(r.ok)) }, [])
   const show = (k) => menuState(s, ME, k) !== 'sembunyi'
   const unread = s.inbox.filter((n) => n.to === 'talent' && (!n.emp || n.emp === ME) && !n.read).length
@@ -34,9 +41,9 @@ export function AppProfil({ go }) {
   const keluar = () => { setMe(null); nav('/') }
   const karier = [['lowongan', 'Lowongan & Tawaran', 'briefcase'], ['jadwal', 'Jadwal Wawancara', 'calendar'], ['pretest', 'Pre-test', 'test']].filter(([k]) => show(k))
   return (
-    <div className="pf">
+    <div className="pf">{t}
       <section className="pf-card">
-        <Avatar name={me.name || 'Karyawan'} size={64} />
+        <FotoProfil person={me} size={64} toast={toast} />
         <div className="grow"><h2>{me.name}</h2><p>{me.role || 'Karyawan'}{br ? ` · ${br}` : ''}</p>{me.end && <small>Kontrak s.d. {fmtDate(me.end)}</small>}</div>
         <button type="button" className="icon-btn" aria-label="Biodata & berkas" onClick={() => go('biodata')}><Icon name="edit" size={20} /></button>
       </section>
@@ -71,6 +78,17 @@ export function AppProfil({ go }) {
         {install && <Row ic="smartphone" label="Pasang aplikasi di layar utama" value={install === 'ios' ? 'Bagikan › Tambah ke Layar Utama' : ''} onClick={() => install === 'prompt' && promptInstall()} />}
         <Row ic="settings" label="Akun & keamanan" onClick={() => go('akun')} />
       </div>
+
+      <h3 className="pf-h">Pratinjau pop-up (prototipe)</h3>
+      <div className="pf-list pf-demo">
+        <div className="pf-chips">{POPUP_DEMO.map(([k, l]) => <button key={k} type="button" className="chip" onClick={() => showPopup(k, demoData(k))}>{l}</button>)}
+          <button type="button" className="chip" onClick={() => setDemo('ok')}>Absen berhasil</button><button type="button" className="chip" onClick={() => setDemo('late')}>Absen terlambat</button></div>
+        <small className="muted">Pop-up asli muncul otomatis saat aplikasi dibuka sesuai kondisinya (maks. sekali per hari).</small>
+        <button type="button" className="chip" onClick={() => go('yearbook')}>📒 Buka Kirana Yearbook</button>
+        <label className="pf-yb"><input type="checkbox" checked={ybF} onChange={(e) => { setYbForced(e.target.checked); setYbF(e.target.checked) }} /> Tampilkan Yearbook di luar periode (24 Nov–31 Des)</label>
+      </div>
+      {demo && (() => { const { sh } = kerjaInfo(s, me); const jam = demo === 'late' ? (() => { const [h, m] = sh.masukSampai.split(':').map(Number); const x = h * 60 + m + 17; return `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}` })() : sh.masukDari
+        return <AbsenHasil rec={{ id: 'demo', jenis: 'in', jam, kantor: { nama: kerjaInfo(s, me).lok.nama }, kesehatan: 'Sehat', status: 'sent' }} sh={sh} onClose={() => setDemo(null)} /> })()}
 
       <h3 className="pf-h">Bantuan</h3>
       <div className="pf-list">

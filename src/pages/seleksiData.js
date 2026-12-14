@@ -112,7 +112,7 @@ const fakeGrade = (sel, r, nama, email) => {
   const nilai = {}; ASPEK_GRUP.forEach(([g]) => sel.aspek[g].forEach((a, i) => { if (a.on) nilai[`${g}${i}`] = 3 + Math.round(r() * 2) }))
   return { id: 'g' + Math.round(r() * 1e9), nama, email, nilai, kual: 65 + Math.round(r() * 30), notes: ['Komunikasi jelas dan runtut. Perlu pendalaman di studi kasus.', 'Pengalaman relevan, antusias dengan budaya tim.', 'Analisis bagus, jawaban kadang terlalu singkat.'][Math.floor(r() * 3)], at: '2026-12-02 11:00' }
 }
-// Lowongan contoh Branch Jakarta Digital supaya setiap tahap 1–9 punya contoh (FIKTIF)
+// Lowongan contoh PT. Metranet Jakarta HQ supaya setiap tahap 1–9 punya contoh (FIKTIF)
 const DEMO_JOBS = [
   ['jd2', 'Content Writer', 'Kontrak', 'Staf (Non Manajemen & Non Supervisor)', 2, 'Digital Marketing', '2026-11-02'],
   ['jd3', 'Finance Staff', 'Kontrak', 'Staf (Non Manajemen & Non Supervisor)', 1, 'Admin Support', '2026-10-30'],

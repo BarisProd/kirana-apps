@@ -1,3 +1,4 @@
+import { getState } from '../services/store.js'
 import { createPortal } from 'react-dom'
 import React, { createContext, useContext, useEffect, useState } from 'react'
 import { Sticker } from './Sticker.jsx'
@@ -204,7 +205,11 @@ export function useToast() {
   return [node, setMsg]
 }
 
-export const Avatar = ({ name = '?', size = 36 }) => {
+// Foto profil: pakai src bila diberikan, kalau tidak cari foto karyawan/talent dengan nama yang sama (v1.3.14)
+const fotoByName = (name) => { try { const st = getState(); return (st.employees.find((e) => e.name === name) || st.pool.find((p) => p.name === name))?.foto || null } catch (e) { return null } }
+export const Avatar = ({ name = '?', size = 36, src }) => {
+  const foto = src === undefined ? fotoByName(name) : src
+  if (foto) return <img className="avatar avatar-img" src={foto} alt="" width={size} height={size} style={{ width: size, height: size, objectFit: 'cover' }} />
   // Inisial dari kata yang diawali huruf ("HR (Human Capital)" → "HR", bukan "H(")
   const w = String(name || '').split(' ').filter((x) => /^\p{L}/u.test(x)); const ini = /\(/.test(name) && /^[A-Z]{2,3}$/.test(w[0] || '') ? w[0] : w.map((x) => x[0]).slice(0, 2).join('')
   const hues = ['#0a5950', '#c1d276', '#f9d730', '#3c8d7f', '#7aa64a']

@@ -6,6 +6,8 @@ import './fonts.css'
 import '../styles.css'
 import './app.css'
 import { registerPwa } from '../services/pwa.js'
+import { initI18n } from '../services/i18n.js'
+initI18n()
 registerPwa()
 
 createRoot(document.getElementById('root')).render(<AppKaryawan />)

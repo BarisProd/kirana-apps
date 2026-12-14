@@ -3,9 +3,11 @@
 import React, { useEffect, useState } from 'react'
 import { useStore } from '../../services/store.js'
 import { ME } from '../../talent/services/session.js'
+import { ybAvailable, ybYear, computeYearbook, PERSONAS } from '../yearbook/yearbookData.js'
+import { CHAR } from '../yearbook/assets.js'
 import { Icon, Avatar, Btn, Modal, appLayer } from '../../talent/components/ui.jsx'
 import { SyncChip } from '../../talent/components/OfflineAbsen.jsx'
-import { AppClock } from './AppClock.jsx'
+import { AppClock, AbsenHasil } from './AppClock.jsx'
 import { kerjaInfo } from '../../talent/pages/talent.jsx'
 import { PAGES } from '../../talent/pages/Shell.jsx'
 import { aktifCuti, fmtDate } from '../../talent/pages/shared.jsx'
@@ -75,7 +77,7 @@ function Absen({ go, s0, phase }) {
     <div className="ab">
       <section className="ab-hello">
         <div className="grow"><p className="ab-date">{now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' })}</p><h2>{sapa}, {first} 👋</h2></div>
-        <button type="button" className="ab-ava" onClick={() => go('profil')} aria-label="Buka profil"><Avatar name={me.name || first} size={44} /></button>
+        <button type="button" className="ab-ava" onClick={() => go('profil')} aria-label="Buka profil"><Avatar name={me.name || first} size={44} src={me.foto || null} /></button>
       </section>
       {phase === 'resign' && <p className="ab-note">Resign-mu sudah disetujui. Absen tetap jalan sampai hari kerja terakhir.</p>}
 
@@ -83,7 +85,8 @@ function Absen({ go, s0, phase }) {
         <div className="ab-card-top">
           <div className="ab-card-l">
             <div className="ab-clock" aria-live="off">{pad(now.getHours())}.{pad(now.getMinutes())}<small>{pad(now.getSeconds())}</small></div>
-            <p className="ab-shift"><Icon name="pin" size={13} />{lok.nama}</p>
+            {/* baris 2: lokasi kantor, baris 3: shift & jam — rata kiri sejajar angka jam (9 Des) */}
+            <p className="ab-shift ab-lok">{String(lok.nama || '').replace(/^kantor utama\s*[·\-–|:]\s*/i, '')}</p>
             <p className="ab-shift">{sh.nama} · {dot(sh.masukDari)}–{dot(sh.pulangSampai || sh.pulangDari)}</p>
           </div>
           <button type="button" className={`ab-btn ${step}`} onClick={press} disabled={step === 'done' || step === 'libur'} aria-describedby="ab-hint">
@@ -105,6 +108,11 @@ function Absen({ go, s0, phase }) {
         {att.slice(0, 3).map(([tone, ic, t, d, to]) => <button key={t} type="button" className={`ab-att-i ${tone}`} onClick={() => go(to)}><span className="ab-att-ic"><Icon name={ic} size={18} /></span><span className="grow"><b>{t}</b><small>{d}</small></span><Icon name="chevron" size={18} /></button>)}
       </section>}
 
+      {ybAvailable() && s.employees.some((e) => e.id === ME) && <button type="button" className="yb-banner" onClick={() => go('yearbook')} aria-label={`Kirana Yearbook ${ybYear()} sudah terbit, buka`}>
+        <div><b>Kirana Yearbook {ybYear()} sudah terbit! 📒</b><span>My Year. My Era.</span><small>Buka Yearbook-ku ›</small></div>
+        <img src={CHAR.journey} alt="" />
+      </button>}
+
       <MenuGrid s={s} go={go} onMore={() => setMore(true)} />
 
       {s.blasts.length > 0 && <section className="ab-ann">
@@ -118,30 +126,14 @@ function Absen({ go, s0, phase }) {
         <button type="button" className="icon-btn" aria-label="Sembunyikan" onClick={() => setPrefs({ sembunyiInstal: true })}><Icon name="x" size={18} /></button>
       </section>}
 
-      {cam && <AppClock kind={cam} me={me} onClose={() => setCam(null)} onDone={(rec) => { setCam(null); haptic.success(); setDone(rec) }} />}
+      {cam && <AppClock kind={cam} me={me} sh={sh} onClose={() => setCam(null)} onDone={(rec) => { setCam(null); haptic.success(); setDone(rec) }} />}
       <Modal open={early} title="Belum jam pulang" onClose={() => setEarly(false)} footer={<><Btn kind="ghost" onClick={() => setEarly(false)}>Nanti saja</Btn><Btn onClick={() => { setEarly(false); setCam('out') }}>Tetap absen pulang</Btn></>}>
         <p style={{ margin: 0 }}>Jam pulang {sh.nama} mulai <b>{dot(sh.pulangDari)}</b>. Absen pulang sekarang akan tercatat pulang lebih awal. Absen pulang hanya bisa sekali per hari.</p>
       </Modal>
-      {done && <Success rec={done} onClose={() => setDone(null)} />}
+      {done && <AbsenHasil rec={done} sh={sh} onClose={() => setDone(null)} />}
       <Modal open={more} title="Menu lainnya" onClose={() => setMore(false)}>
         <div className="ab-more">{MORE.filter(([k]) => k.includes('/') || menuState(s, ME, k) !== 'sembunyi').map(([k, l, ic]) => <button key={k} type="button" onClick={() => { setMore(false); go(k) }}><span className="ab-att-ic"><Icon name={ic} size={18} /></span><span className="grow">{l}</span><Icon name="chevron" size={18} /></button>)}</div>
       </Modal>
-    </div>
-  )
-}
-
-// Layar sukses penuh: jelas, cepat hilang sendiri, dan jujur soal status kirim
-function Success({ rec, onClose }) {
-  useEffect(() => { const t = setTimeout(onClose, 4200); return () => clearTimeout(t) }, [])
-  const masuk = rec.jenis === 'in'
-  return appLayer(
-    <div className={`ab-success ${rec.offline ? 'off' : ''}`} role="alertdialog" aria-live="assertive" aria-label="Absen berhasil" onClick={onClose}>
-      <div className="ab-stamp"><Sticker name={masuk ? 'masuk' : 'pulang'} size={150} className="ab-s-stk" /><span className="ab-stamp-c"><Icon name={rec.offline ? 'smartphone' : 'check'} size={22} /></span></div>
-      <h2>{rec.offline ? `Absen ${masuk ? 'masuk' : 'pulang'} tersimpan di HP` : `Absen ${masuk ? 'masuk' : 'pulang'} tercatat`}</h2>
-      <div className="ab-s-time">{dot(rec.jam)}</div>
-      <p>{rec.kantor ? `${rec.kantor.nama} · ${rec.mode}` : rec.mode}{rec.kesehatan ? ` · ${rec.kesehatan}` : ''}</p>
-      <p className="ab-s-sub">{rec.offline ? 'Belum ada sinyal. Absenmu aman dan akan terkirim otomatis.' : masuk ? 'Selamat bekerja! 💪' : 'Terima kasih untuk hari ini! 🌙'}</p>
-      <button type="button" className="ab-s-ok">Oke</button>
     </div>
   )
 }

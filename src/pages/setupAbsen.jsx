@@ -71,7 +71,8 @@ export function SetupAbsen() {
               <input value={l.nama} placeholder="Nama lokasi, mis. Kantor Pusat" disabled={!d.mode.WFO} aria-invalid={tried && !l.nama.trim()} onChange={(e) => patch('lokasi', l.id, { nama: e.target.value })} aria-label="Nama lokasi" />
               <button type="button" className="icon-btn" aria-label="Hapus lokasi" title="Hapus" disabled={!d.mode.WFO} onClick={() => setDel({ k: 'lokasi', id: l.id, nama: l.nama || 'lokasi ini' })}><Icon name="trash" size={18} /></button>
             </div>
-            <small>{l.alamat ? <>{l.alamat}<br />Radius {l.radius} m · {Number(l.lat).toFixed(5)}, {Number(l.lng).toFixed(5)}</> : 'Titik lokasi belum diatur.'}</small>
+            <small>{l.alamat ? <>{l.alamat}<br />{Number(l.lat).toFixed(5)}, {Number(l.lng).toFixed(5)}</> : 'Titik lokasi belum diatur.'}</small>
+            <label className="loc-rad"><span>Radius dari titik lokasi</span><select value={l.radius || 200} disabled={!d.mode.WFO} onChange={(e) => patch('lokasi', l.id, { radius: Number(e.target.value) })} aria-label={`Radius absen ${l.nama || 'lokasi ' + (i + 1)}`}>{radOpt(l.radius || 200).map((m) => <option key={m} value={m}>{m.toLocaleString('id-ID')} meter{m === 200 ? ' (standar)' : ''}</option>)}</select></label>
             <Btn kind="ghost" icon="pin" disabled={!d.mode.WFO} onClick={() => setMap(l)}>{l.alamat ? 'Ubah titik lokasi' : 'Atur titik di peta'}</Btn>
           </div>
         ))}</div>
@@ -121,12 +122,15 @@ export function SetupAbsen() {
   )
 }
 
+// Pilihan radius absen: 100–2000 meter, kelipatan 100 (standar 200)
+export const RADIUS_OPT = Array.from({ length: 20 }, (_, i) => (i + 1) * 100)
+const radOpt = (r) => (RADIUS_OPT.includes(r) ? RADIUS_OPT : [...RADIUS_OPT, r].sort((a, b) => a - b))
 function MapPick({ loc, onClose, onSave }) {
   const [origin] = useState({ lat: loc.lat, lng: loc.lng })
   const [p, setP] = useState({ lat: loc.lat, lng: loc.lng, alamat: loc.alamat || '', radius: loc.radius || 200 }); const [msg, setMsg] = useState(''); const [link, setLink] = useState('')
   const SPAN_LNG = 0.02, SPAN_LAT = 0.012
   const x = 50 + (p.lng - origin.lng) / SPAN_LNG * 100; const y = 50 - (p.lat - origin.lat) / SPAN_LAT * 100
-  const rad = p.radius / 1000 / (SPAN_LNG * 111) * 100
+  const rad = Math.min(p.radius / 1000 / (SPAN_LNG * 111) * 100, 70)
   const click = (e) => { const r = e.currentTarget.getBoundingClientRect(); const fx = (e.clientX - r.left) / r.width; const fy = (e.clientY - r.top) / r.height; setP({ ...p, lng: +(origin.lng + (fx - 0.5) * SPAN_LNG).toFixed(6), lat: +(origin.lat - (fy - 0.5) * SPAN_LAT).toFixed(6) }) }
   const mine = () => {
     if (!navigator.geolocation) return setMsg('Perangkat ini tidak mendukung lokasi.')
@@ -150,7 +154,7 @@ function MapPick({ loc, onClose, onSave }) {
       <Field label="Alamat" hint="Wajib diisi. Tampil ke karyawan saat absen."><textarea rows={2} value={p.alamat} onChange={(e) => setP({ ...p, alamat: e.target.value })} /></Field>
       <div className="gm-prev"><iframe title="Pratinjau Google Maps" loading="lazy" referrerPolicy="no-referrer-when-downgrade" src={`https://www.google.com/maps?q=${p.lat},${p.lng}&z=17&output=embed`} />
         <a className="lnk sm" href={`https://www.google.com/maps?q=${p.lat},${p.lng}`} target="_blank" rel="noopener noreferrer">Cek titik di Google Maps ↗</a></div>
-      <Field label="Radius absen" hint="Karyawan WFO harus berada dalam radius ini saat absen. Standar perusahaan: 200 meter."><select value={p.radius} onChange={(e) => setP({ ...p, radius: Number(e.target.value) })}>{[50, 100, 150, 200, 300, 500].map((m) => <option key={m} value={m}>{m} meter{m === 200 ? ' (standar)' : ''}</option>)}</select></Field>
+      <Field label="Radius absen" hint="Karyawan WFO harus berada dalam radius ini saat absen. Standar perusahaan: 200 meter."><select value={p.radius} onChange={(e) => setP({ ...p, radius: Number(e.target.value) })}>{radOpt(p.radius).map((m) => <option key={m} value={m}>{m} meter{m === 200 ? ' (standar)' : ''}</option>)}</select></Field>
       <p className="muted sm" style={{ margin: 0 }}>Denah di atas hanya untuk menggeser titik. Pratinjau Google Maps menampilkan posisi aslinya (butuh internet; di pratinjau claude.ai bisa tidak tampil).</p>
     </Modal>
   )
