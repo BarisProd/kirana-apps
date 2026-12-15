@@ -137,7 +137,7 @@ export function BranchDashboard({ go }) {
       <div className="dgrid">
         <Card className="d-wide" title="Hadir tepat waktu · 20 hari kerja terakhir" action={<span className="muted sm">% dari karyawan aktif · rata-rata {(Math.round(D.daily.reduce((a, x) => a + x.tepat, 0) / Math.max(1, D.daily.length) * 10) / 10).toLocaleString('id-ID')}%</span>}>
           <LineArea label="Persentase karyawan hadir tepat waktu per hari" unit="%" points={D.daily.map((x) => ({ l: `${new Date(x.iso).getDate()} ${BL3[new Date(x.iso).getMonth()]}`, v: x.tepat }))} />
-          <p className="muted sm mt">Hari ini: {D.workToday ? `${tToday.hadir} hadir · ${tToday.t} terlambat · ${tToday.c} cuti/izin · ${tToday.a} tanpa keterangan` : 'libur'}.</p>
+          <p className="muted sm mt">Hari ini: {D.workToday ? `${tToday.hadir} hadir · ${tToday.t} terlambat · ${tToday.c} cuti · ${tToday.a} tanpa keterangan` : 'libur'}.</p>
         </Card>
         <Card title={`Remunerasi ${curBulan}`} action={<Btn kind="ghost" perm="r" onClick={() => go('remunerasi')}>Buka</Btn>}>
           <SegBar label="Status karyawan dalam pengajuan remunerasi bulan ini" parts={curStat} />

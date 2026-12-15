@@ -119,18 +119,18 @@ const baseSeed = () => ({
     emp(2, { role: 'Admin Support', type: 'Magang', thp: 4500000, skema: 'Khusus', bankOk: false }),
     emp(3, { role: 'Data Analyst', thp: 9500000, end: '2026-11-30' }),
     emp(4, { role: 'QA Engineer', type: 'Freelance', thp: 7000000, bankOk: false, end: '2026-12-15' }),
-    emp(5, { role: 'UI/UX Designer', thp: 10000000, branch: 'b3', shift: 'Shift Pagi Ops' }), // 9 Des: Putri pindah ke PT. Metranet Palangkaraya
+    emp(5, { role: 'UI/UX Designer', thp: 10000000, branch: 'b3' }), // 9 Des: Putri pindah ke PT. Metranet Palangkaraya
     emp(6, { role: 'Frontend Developer', branch: 'b2', thp: 11000000, shift: 'Shift 2' }),
     emp(7, { role: 'Business Analyst', branch: 'b2', thp: 9000000, doc: 'Employee Signed' }),
-    emp(8, { role: 'IT Support', branch: 'b3', thp: 6500000, shift: 'Shift Pagi Ops', jalur: 'Non-Selection', doc: 'Sent' }),
+    emp(8, { role: 'IT Support', branch: 'b3', thp: 6500000, jalur: 'Non-Selection', doc: 'Sent' }),
     emp(9, { name: 'M. Atharrazka', kelamin: 'Laki-laki', role: 'Backend Engineer', level: 'Middle', thp: 13500000, end: '2027-01-05', divisi: 'Engineering' }),
-    emp(10, { name: 'Yuriansyah', kelamin: 'Laki-laki', role: 'Teknisi Gudang', branch: 'b3', thp: 6000000, shift: 'Shift Pagi Ops', divisi: 'Operasional', bank: 'MDR' }),
+    emp(10, { name: 'Yuriansyah', kelamin: 'Laki-laki', role: 'Teknisi Gudang', branch: 'b3', thp: 6000000, divisi: 'Operasional', bank: 'MDR' }),
     emp(11, { name: 'Dewi Amalia', kelamin: 'Perempuan', role: 'HR Generalist', branch: 'b2', thp: 8800000, divisi: 'Human Capital', bank: 'BNI' }),
     emp(12, { name: 'Dhini Anastasya', kelamin: 'Perempuan', role: 'Digital Marketing', branch: 'b2', thp: 7800000, start: '2026-02-02', end: '2027-02-01', divisi: 'Team Product', bankOk: false }),
-    emp(13, { name: 'Rudi Hartanta', kelamin: 'Laki-laki', role: 'Supervisor Operasional', level: 'Senior', branch: 'b3', thp: 9800000, shift: 'Shift Pagi Ops', divisi: 'Operasional', bank: 'MDR' }),
+    emp(13, { name: 'Rudi Hartanta', kelamin: 'Laki-laki', role: 'Supervisor Operasional', level: 'Senior', branch: 'b3', thp: 9800000, divisi: 'Operasional', bank: 'MDR' }),
     emp(14, { name: 'Novi Permatasari', kelamin: 'Perempuan', role: 'Finance Staff', thp: 8500000, divisi: 'Human Capital', bank: 'BCA' }),
     emp(15, { name: 'Sekar Ayu Larasati', kelamin: 'Perempuan', role: 'General Affairs (pengelola aset)', thp: 8200000, divisi: 'Human Capital' }),
-    emp(16, { name: 'Fajar Ramadhan', kelamin: 'Laki-laki', role: 'Driver Operasional', branch: 'b3', thp: 5600000, shift: 'Shift Pagi Ops', divisi: 'Operasional', bank: 'MDR' }),
+    emp(16, { name: 'Fajar Ramadhan', kelamin: 'Laki-laki', role: 'Driver Operasional', branch: 'b3', thp: 5600000, divisi: 'Operasional', bank: 'MDR' }),
     emp(17, { name: 'Hendra Gunawan', kelamin: 'Laki-laki', role: 'IT Support', branch: 'b2', thp: 7600000, start: '2026-04-06', end: '2027-04-05', divisi: 'Engineering', bank: 'BNI' }),
     // 9 Des: akun uji coba punya data karyawan sendiri (sebelumnya menumpang data Putri)
     emp(18, { name: 'Rizki Aditya', kelamin: 'Laki-laki', role: 'Frontend Developer', level: 'Middle', thp: 11500000, divisi: 'Engineering', email: 'rizki@contoh.id', start: '2025-03-03', end: '2027-03-02' }),
@@ -140,7 +140,7 @@ const baseSeed = () => ({
     emp(22, { name: 'Agiet Pradana', kelamin: 'Laki-laki', role: 'Data Engineer', level: 'Middle', thp: 12500000, divisi: 'Engineering', email: 'agiet@contoh.id', start: '2025-04-07', end: '2027-04-06' }),
     emp(23, { name: 'Listya Maharani', kelamin: 'Perempuan', role: 'Content Strategist', thp: 8000000, divisi: 'Team Product', email: 'listya@contoh.id', type: 'Freelance', start: '2023-07-03', end: '2026-12-31' }),
     emp(24, { name: 'Eko Purnomo', kelamin: 'Laki-laki', role: 'Staff HR', branch: 'b2', thp: 8500000, divisi: 'Human Capital', email: 'eko.purnomo@contoh.id', bank: 'BNI', start: '2025-05-05', end: '2027-05-04' }),
-    emp(25, { name: 'Ani Suryadi', kelamin: 'Perempuan', role: 'Staff Operasional', branch: 'b3', thp: 6000000, shift: 'Shift Pagi Ops', divisi: 'Operasional', email: 'ani.suryadi@contoh.id', bank: 'MDR', start: '2025-08-04', end: '2027-08-03' }),
+    emp(25, { name: 'Ani Suryadi', kelamin: 'Perempuan', role: 'Staff Operasional', branch: 'b3', thp: 6000000, divisi: 'Operasional', email: 'ani.suryadi@contoh.id', bank: 'MDR', start: '2025-08-04', end: '2027-08-03' }),
   ],
   jobs: [
     { id: 'j1', branch: 'b1', posisi: 'Backend Engineer', jenis: 'Kontrak', tingkat: 'Middle', kuota: 2, gaji: '12–15 jt', lokasi: 'Jakarta · Hybrid', status: 'Active', approval: 'Approved', pelamar: 18, posted: '2026-10-20', buka: '2026-10-20', tutup: '2026-11-20', kerjaDari: '2026-12-01', kerjaSampai: '2027-11-30', pengalaman: 'Min. 2 tahun sampai 4 tahun', spesialisasi: 'Backend Developer', pendidikan: 'Sarjana S1, Sertifikat Profesional', benefit: 'BPJS Kesehatan, BPJS Ketenagakerjaan, THR' },
@@ -255,18 +255,15 @@ const baseSeed = () => ({
   ],
   // Pengaturan Cuti (Figma admin STA): tab Plan / Active / Carry Over / Inactive dihitung dari tanggal aktif + durasi + carry over
   leaveTypes: [
-    { id: 'lt1', name: 'Cuti Tahunan', kuota: 12, maksBerturut: 3, durasi: 2026, carry: 3, pakai: 'bulanan', aktifSetelah: 0, penerima: '', mulai: '2026-01-01' },
-    { id: 'lt2', kelompok: 'Izin', bukti: 'Surat dokter', name: 'Cuti Sakit', kuota: 8, maksBerturut: 3, durasi: 2026, carry: 0, pakai: 'sekaligus', aktifSetelah: 0, penerima: '', mulai: '2026-01-01' },
-    { id: 'lt3', name: 'Cuti Menikah', kuota: 3, maksBerturut: 3, durasi: 2026, carry: 0, pakai: 'sekaligus', aktifSetelah: 3, penerima: '', mulai: '2026-01-01' },
-    { id: 'lt4', name: 'Cuti Ibadah', kuota: 5, maksBerturut: 10, durasi: 2026, carry: 0, pakai: 'sekaligus', aktifSetelah: 12, penerima: '', mulai: '2026-01-01' },
-    { id: 'lt5', name: 'Cuti Melahirkan', kuota: 90, maksBerturut: 90, durasi: 2026, carry: 0, pakai: 'sekaligus', aktifSetelah: 0, penerima: 'g:P', mulai: '2026-01-01' },
-    { id: 'lt9', kelompok: 'Izin', bukti: '', name: 'Izin Sakit (tanpa surat dokter)', kuota: 6, maksBerturut: 1, durasi: 2026, carry: 0, pakai: 'sekaligus', aktifSetelah: 0, penerima: '', mulai: '2026-01-01' },
-    { id: 'lt10', kelompok: 'Izin', bukti: 'Surat/undangan resmi', name: 'Izin Resmi', kuota: 3, maksBerturut: 3, durasi: 2026, carry: 0, pakai: 'sekaligus', aktifSetelah: 0, penerima: '', mulai: '2026-01-01' },
-    { id: 'lt11', kelompok: 'Izin', bukti: 'Surat tugas', tanpaKuota: true, name: 'Dinas Luar', kuota: 0, maksBerturut: 0, durasi: 2026, carry: 0, pakai: 'sekaligus', aktifSetelah: 0, penerima: '', mulai: '2026-01-01' },
-    { id: 'lt12', kelompok: 'Izin', bukti: '', name: 'Cuti Tidak Dibayar', kuota: 30, maksBerturut: 30, durasi: 2026, carry: 0, pakai: 'sekaligus', aktifSetelah: 0, penerima: '', mulai: '2026-01-01', dibayar: false }, // gaji dipotong (Remunerasi › Sinkron)
-    { id: 'lt6', name: 'Cuti Tahunan 2027', kuota: 12, maksBerturut: 3, durasi: 2027, carry: 3, pakai: 'bulanan', aktifSetelah: 0, penerima: '', mulai: '2027-01-01' },
-    { id: 'lt7', name: 'Cuti Tahunan 2025', kuota: 12, maksBerturut: 3, durasi: 2025, carry: 12, pakai: 'bulanan', aktifSetelah: 0, penerima: '', mulai: '2025-01-01' },
-    { id: 'lt8', name: 'Cuti Tahunan 2024', kuota: 12, maksBerturut: 3, durasi: 2024, carry: 3, pakai: 'bulanan', aktifSetelah: 0, penerima: '', mulai: '2024-01-01' },
+    { id: 'lt1', name: 'Cuti Tahunan', kuota: 12, durasi: 2026, carry: 3, pakai: 'bulanan', aktifSetelah: 0, penerima: '', mulai: '2026-01-01' },
+    { id: 'lt2', name: 'Cuti Sakit', kuota: 8, durasi: 2026, carry: 0, pakai: 'sekaligus', aktifSetelah: 0, penerima: '', mulai: '2026-01-01' },
+    { id: 'lt3', name: 'Cuti Menikah', kuota: 3, durasi: 2026, carry: 0, pakai: 'sekaligus', aktifSetelah: 3, penerima: '', mulai: '2026-01-01' },
+    { id: 'lt4', name: 'Cuti Ibadah', kuota: 5, durasi: 2026, carry: 0, pakai: 'sekaligus', aktifSetelah: 12, penerima: '', mulai: '2026-01-01' },
+    { id: 'lt5', name: 'Cuti Melahirkan', kuota: 90, durasi: 2026, carry: 0, pakai: 'sekaligus', aktifSetelah: 0, penerima: 'g:P', mulai: '2026-01-01' },
+    { id: 'lt12', name: 'Cuti Tidak Dibayar', kuota: 30, durasi: 2026, carry: 0, pakai: 'sekaligus', aktifSetelah: 0, penerima: '', mulai: '2026-01-01', dibayar: false }, // gaji dipotong (Remunerasi › Sinkron)
+    { id: 'lt6', name: 'Cuti Tahunan 2027', kuota: 12, durasi: 2027, carry: 3, pakai: 'bulanan', aktifSetelah: 0, penerima: '', mulai: '2027-01-01' },
+    { id: 'lt7', name: 'Cuti Tahunan 2025', kuota: 12, durasi: 2025, carry: 12, pakai: 'bulanan', aktifSetelah: 0, penerima: '', mulai: '2025-01-01' },
+    { id: 'lt8', name: 'Cuti Tahunan 2024', kuota: 12, durasi: 2024, carry: 3, pakai: 'bulanan', aktifSetelah: 0, penerima: '', mulai: '2024-01-01' },
   ],
   leaveTenure: { masa: 2, tambahan: 4 },
   leavePolicy: 'aturan-kebijakan-penggunaan-cuti-012.pdf',
@@ -277,9 +274,9 @@ const baseSeed = () => ({
     { id: 'l2', emp: 'e5', jenis: 'Cuti Sakit', dari: '2026-10-14', sampai: '2026-10-14', hari: 1, alasan: 'Demam', status: 'Approved', line: [{ by: 'Atasan', status: 'Approved' }, { by: 'HR', status: 'Approved' }] },
   ],
   overtimeTypes: [
-    { id: 'ov1', name: 'Lembur Hari Kerja', maks: 40, komponen: 'Persentase Gaji Pokok', nominal: 0, shift: ['Shift 1', 'Shift 2'], hari: 'Hari Kerja', pengali: [{ dari: 1, sampai: 1, x: 1.5 }, { dari: 2, sampai: 8, x: 2 }] },
-    { id: 'ov2', name: 'Lembur Hari Libur', maks: 40, komponen: 'Persentase Gaji Pokok', nominal: 0, shift: ['Shift 1', 'Shift 2'], hari: 'Hari Libur', pengali: [{ dari: 1, sampai: 8, x: 2 }, { dari: 9, sampai: 9, x: 3 }, { dari: 10, sampai: 12, x: 4 }] },
-    { id: 'ov3', name: 'Lembur Libur Nasional & Cuti Bersama', maks: 40, komponen: 'Nominal Pengali Upah', nominal: 50000, shift: ['Shift 1'], hari: 'Libur Nasional & Cuti Bersama', pengali: [{ dari: 1, sampai: 8, x: 2 }] },
+    { id: 'ov1', name: 'Lembur Hari Kerja', maks: 40, komponen: 'Persentase Gaji Pokok', nominal: 0, shift: ['Shift 1', 'Shift 2'], hari: 'Hari Kerja', pengali: [{ dari: 1, sampai: 1, pct: 150 }, { dari: 2, sampai: 8, pct: 200 }] },
+    { id: 'ov2', name: 'Lembur Hari Libur', maks: 40, komponen: 'Persentase Gaji Pokok', nominal: 0, shift: ['Shift 1', 'Shift 2'], hari: 'Hari Libur', pengali: [{ dari: 1, sampai: 8, pct: 200 }, { dari: 9, sampai: 9, pct: 300 }, { dari: 10, sampai: 12, pct: 400 }] },
+    { id: 'ov3', name: 'Lembur Libur Nasional & Cuti Bersama', maks: 40, komponen: 'Nominal Pengali Upah', nominal: 50000, shift: ['Shift 1'], hari: 'Libur Nasional & Cuti Bersama', pengali: [{ dari: 1, sampai: 8, pct: 200 }] },
   ],
   // Kliring dari finance (mis. kelebihan bayar bulan lalu) → deduction otomatis di remunerasi periode tsb
   kliring: [{ id: 'k1', emp: 'e1', bulan: 'November 2026', nominal: 250000, notes: 'Kelebihan bayar lembur Oktober 2026' }],
@@ -423,11 +420,6 @@ const baseSeed = () => ({
     { id: 'h92', tanggal: '2027-01-01', nama: 'Tahun Baru 2027 Masehi', jenis: 'Libur nasional', branches: [] },
   ],
   workCal: { b1: { hari: [1, 2, 3, 4, 5], cutiBersama: 'libur' }, b2: { hari: [1, 2, 3, 4, 5], cutiBersama: 'libur' }, b3: { hari: [1, 2, 3, 4, 5, 6], cutiBersama: 'potong' } },
-  shifts: [
-    { id: 'sh1', name: 'Shift 1', masuk: '08:30', batas: '09:00', pulang: '17:00' },
-    { id: 'sh2', name: 'Shift 2', masuk: '10:00', batas: '10:30', pulang: '18:30' },
-    { id: 'sh3', name: 'Shift Pagi Ops', masuk: '07:00', batas: '07:15', pulang: '15:00' },
-  ],
   blackout: [{ dari: '2026-11-26', sampai: '2026-11-27', nama: 'Tutup buku kuartal' }],
   // Event (menu Event admin). gambar = data URL hasil crop 1:1, null = belum ada gambar
   events: [
@@ -550,7 +542,7 @@ export const seed = () => {
     { id: 'pl2', at: '2026-06-10T14:20', oleh: 'Rani Hapsari', peran: 'Superadmin', branch: 'b2', field: 'Jam kirim', sebelum: '07:00', sesudah: '08:00', alasan: 'Karyawan Bandung mulai kerja 08:00' },
     { id: 'pl3', at: '2026-06-10T14:20', oleh: 'Rani Hapsari', peran: 'Superadmin', branch: 'b2', field: 'Kanal', sebelum: 'Aplikasi', sesudah: 'Aplikasi + E-mail', alasan: 'Karyawan Bandung mulai kerja 08:00' },
     { id: 'pl4', at: '2026-09-01T10:05', oleh: 'Rani Hapsari', peran: 'Superadmin', branch: 'b3', field: 'Waktu kirim', sebelum: 'Tanggal 27', sesudah: 'Setelah transfer berhasil', alasan: 'Hindari payslip terkirim saat transfer gagal' },
-    { id: 'pl5', at: '2026-11-02T08:30', oleh: 'Rani Hapsari', peran: 'Superadmin', branch: 'b3', field: 'Jam kirim', sebelum: '08:00', sesudah: '09:00', alasan: 'Menyesuaikan Shift Pagi Ops' },
+    { id: 'pl5', at: '2026-11-02T08:30', oleh: 'Rani Hapsari', peran: 'Superadmin', branch: 'b3', field: 'Jam kirim', sebelum: '08:00', sesudah: '09:00', alasan: 'Menyesuaikan jam masuk Shift 1' },
   ]
   {
     const p2 = (n) => String(n).padStart(2, '0'); let n = 0

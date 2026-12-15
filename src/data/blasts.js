@@ -24,7 +24,7 @@ const RAW = [
   ['2026-02-03', '16:20', 'Event & Kegiatan', 'App', B, DEWI, 'Townhall Bandung Q1', 'Townhall Bandung Kamis 5 Feb, 15:00 di ruang serbaguna.'],
   ['2026-02-10', '07:45', 'Darurat & K3', 'Keduanya', S, BAYU, 'Banjir di area gudang', 'Akses gudang timur ditutup sementara. Gunakan pintu barat.'],
   ['2026-02-12', '11:30', 'Libur & Cuti', 'Keduanya', 'Semua', RANI, 'Cuti bersama Imlek 16 Februari', 'Senin 16 Feb cuti bersama, Selasa 17 Feb libur Imlek.'],
-  ['2026-02-18', '08:00', 'Pengingat Absensi', 'App', S, BAYU, 'Shift Pagi Ops mulai 07:00', 'Mulai 23 Feb jam masuk Shift Pagi Ops maju ke 07:00.'],
+  ['2026-02-18', '08:00', 'Pengingat Absensi', 'App', S, BAYU, 'Jam masuk Shift 1 08:30', 'Mulai 23 Feb jam masuk Shift 1 dibuka 08:30, batas 09:00.'],
   ['2026-02-25', '10:05', 'Payroll & Gaji', 'Keduanya', 'Semua', RANI, 'Payslip Februari terbit', 'Payslip Februari 2026 bisa dilihat di menu Payslip.'],
   ['2026-03-02', '09:00', 'Kebijakan HR', 'Email', `${J}, ${B}`, DEWI, 'Kebijakan kerja hybrid', 'WFH maksimal 2 hari/pekan, wajib clock in lewat app.'],
   ['2026-03-09', '14:00', 'Payroll & Gaji', 'Email', 'Semua', RAMA, 'Jadwal pembayaran THR', 'THR dibayarkan 13 Maret 2026 bersama slip terpisah.'],

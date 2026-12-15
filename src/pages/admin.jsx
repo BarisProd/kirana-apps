@@ -7,9 +7,10 @@ import { QuickSummary, tpActive, reqInfo } from './talentPoolUI.jsx'
 import { TP_STATUS } from '../data/talentPool.js'
 import { Sticker, ArtHead } from '../components/Sticker.jsx'
 import { Organisasi, KategoriKaryawan, useDraft, DraftBar } from './admin3.jsx'
+import { PengaturanCuti, TalentSettingCuti, PengaturanLembur, PengaturanReimburse } from './admin4.jsx'
 import { drafts } from '../services/drafts.js'
 import { ADMIN_MENU, SUPER_ONLY } from './menus.js'
-import { KalenderKerja, ShiftSetup } from './absensi2.jsx'
+import { KalenderKerja } from './absensi2.jsx'
 import { SetupAbsen } from './setupAbsen.jsx'
 import { exportExcel } from '../services/export.js'
 
@@ -665,7 +666,10 @@ function EmployeeSetup({ go }) {
 
 // ---------- Setup Aktivitas ----------
 export function SetupAktivitas({ sub, go }) {
-  const s = useStore(); const [tab, setTab] = useState({ kalender: 'Kalender', absensi: 'Absensi' }[sub] || 'Approval'); const [t, toast] = useToast()
+  const s = useStore(); const TAB = { approval: 'Approval', kategori: 'Kategori', kalender: 'Kalender', absensi: 'Absensi', cuti: 'Cuti', lembur: 'Lembur', reimbursement: 'Reimbursement' }
+  const [tab, setTab] = useState(TAB[sub] || 'Approval')
+  React.useEffect(() => { if (TAB[sub]) setTab(TAB[sub]) }, [sub]) // eslint-disable-line react-hooks/exhaustive-deps
+  const [t, toast] = useToast()
   if (sub === 'organisasi') return <Organisasi go={go} />
   return (
     <>
@@ -677,8 +681,10 @@ export function SetupAktivitas({ sub, go }) {
       </Card>}
       {tab === 'Kategori' && <KategoriKaryawan />}
       {tab === 'Kalender' && <KalenderKerja />}
-      {tab === 'Absensi' && <><SetupAbsen /><h3 className="sec-title">Master shift admin</h3><p className="muted sm" style={{ margin: 0 }}>Daftar shift yang dipilih di Data Karyawan (Set Shift) dan dipakai rekap absensi admin.</p><ShiftSetup /></>}
-      {['Cuti', 'Lembur', 'Reimbursement'].includes(tab) && <Card title={'Pengaturan ' + tab}><p>Pengaturan {tab.toLowerCase()} sekarang ada di menu {tab}, mengikuti Figma admin STA.</p><Btn icon="settings" onClick={() => go(tab.toLowerCase() + '/pengaturan')}>Buka Pengaturan {tab}</Btn></Card>}
+      {tab === 'Absensi' && <SetupAbsen />}
+      {tab === 'Cuti' && <><PengaturanCuti go={go} embedded /><TalentSettingCuti go={go} embedded /></>}
+      {tab === 'Lembur' && <PengaturanLembur go={go} embedded />}
+      {tab === 'Reimbursement' && <PengaturanReimburse go={go} embedded />}
       {t}
     </>
   )

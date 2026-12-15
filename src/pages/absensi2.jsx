@@ -23,22 +23,20 @@ export function AbsensiDashboard({ go }) {
   const never = rows.filter((x) => x.ly.semua === 0)
   const habis = rows.filter((x) => x.ly.jatah > 0 && x.ly.sisa === 0)
   const lebih = rows.filter((x) => x.ly.lebih > 0)
-  const long = rows.flatMap((x) => x.ly.long.map((l) => ({ ...x, l })))
   const alpa = rows.filter((x) => x.at.alpa.length).sort((a, c) => c.at.alpa.length - a.at.alpa.length)
   const late = rows.filter((x) => x.at.telat.length).sort((a, c) => c.at.telat.length - a.at.telat.length || c.at.menit - a.at.menit)
   const sampai = y === Number(DATA_SAMPAI.slice(0, 4)) ? `1 Jan – ${fmtDate(DATA_SAMPAI)}` : `1 Jan – 31 Des ${y}`
   const perBulan = Array.from({ length: 12 }, (_, i) => ({ l: BL3[i], full: `${BULAN[i]} ${y}`, v: rows.reduce((a, x) => a + x.at.alpa.filter((z) => z.m === i + 1).length, 0) }))
   const lastM = y === 2026 ? 11 : 12
-  const KAT = s.leaveTypes.filter((lt) => !/^Cuti Tahunan \d/.test(lt.name)).map((lt) => ({ name: lt.name, label: lt.name.startsWith('Cuti Tahunan') ? 'Cuti Tahunan' : lt.name, kel: lt.kelompok || 'Cuti', match: (j) => (lt.name === 'Cuti Tahunan' ? /^Cuti Tahunan/.test(j) : j === lt.name) }))
+  const KAT = s.leaveTypes.filter((lt) => !/^Cuti Tahunan \d/.test(lt.name)).map((lt) => ({ name: lt.name, label: lt.name.startsWith('Cuti Tahunan') ? 'Cuti Tahunan' : lt.name, match: (j) => (lt.name === 'Cuti Tahunan' ? /^Cuti Tahunan/.test(j) : j === lt.name) }))
   const katOf = (x, k) => Object.entries(x.at.kat).filter(([j]) => k.match(j)).reduce((a, [, v]) => a + v, 0)
   const katCols = KAT.filter((k) => rows.some((x) => katOf(x, k) > 0))
   const hkBranch = s.branches.filter((x) => !b || x.id === b).map((x) => ({ x, n: Array.from({ length: lastM }, (_, i) => workdaysOf(s, x.id, y, i + 1).length).reduce((a, v) => a + v, 0) }))
   const jump = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  const tiles = [['ad-never', 'Tidak pernah cuti', never.length, 'calendar'], ['ad-habis', 'Cuti sudah habis', habis.length, 'x'], ['ad-lebih', 'Cuti melebihi jatah', lebih.length, 'wallet'], ['ad-long', 'Cuti melebihi batas berturut', long.length, 'clock'], ['ad-alpa', 'Tidak hadir tanpa absen', alpa.length, 'user'], ['ad-late', 'Sering terlambat', late.length, 'clock']]
+  const tiles = [['ad-never', 'Tidak pernah cuti', never.length, 'calendar'], ['ad-habis', 'Cuti sudah habis', habis.length, 'x'], ['ad-lebih', 'Cuti melebihi jatah', lebih.length, 'wallet'], ['ad-alpa', 'Tidak hadir tanpa absen', alpa.length, 'user'], ['ad-late', 'Sering terlambat', late.length, 'clock']]
   const jatahTxt = (ly) => `${ly.kuota}${ly.carry ? ` + ${ly.carry} carry over` : ''}${ly.bonus ? ` + ${ly.bonus} masa kerja` : ''}${ly.adj ? ' (dikoreksi Talent Setting)' : ''}${ly.cb ? ` · ${ly.cb} hari terpotong cuti bersama` : ''}`
   const xls = () => dlx(toast, [
     sheet('Ringkasan', ['Karyawan', 'Branch', 'Jatah cuti tahunan', 'Terpakai', 'Sisa', 'Lebih', 'Semua cuti (hari)', 'Hari kerja', 'Hadir', 'Tidak absen', 'Terlambat (kali)', 'Terlambat (menit)'], rows.map((x) => [x.e.name, branch(x.e.branch), x.ly.jatah, x.ly.pakai, Math.max(0, x.ly.sisa), x.ly.lebih, x.ly.semua, x.at.hk, x.at.hadir, x.at.alpa.length, x.at.telat.length, x.at.menit])),
-    sheet('Cuti melebihi batas', ['Karyawan', 'Jenis', 'Dari', 'Sampai', 'Hari', 'Batas berturut', 'Lebih'], long.map((x) => [x.e.name, x.l.jenis, x.l.dari, x.l.sampai, x.l.hari, x.l.maks, x.l.hari - x.l.maks])),
     sheet('Tidak absen', ['Karyawan', 'Tanggal'], alpa.flatMap((x) => x.at.alpa.map((a) => [x.e.name, a.tgl]))),
     sheet('Terlambat', ['Karyawan', 'Tanggal', 'Menit'], late.flatMap((x) => x.at.telat.map((a) => [x.e.name, a.tgl, a.menit]))),
   ], `Dashboard-absensi-${y}${b ? '-' + b : ''}`)
@@ -78,21 +76,12 @@ export function AbsensiDashboard({ go }) {
           { h: 'Perlakuan', r: (x) => { const c = s.attDeduct?.[x.e.branch]; return c?.aktif && c.cutiLebih.aktif ? <span className="sm">Dipotong {c.cutiLebih.faktor}× upah harian per hari lebih (Potongan Absensi)</span> : <span className="sm txt-warn">{c?.aktif ? 'Potongan cuti lebih dimatikan di branch ini' : 'Potongan absensi nonaktif di branch ini'}</span> } },
         ]} /> : <Empty text="Tidak ada karyawan yang cutinya melebihi jatah." />}
       </Card>
-      <Card title={<span id="ad-long">Cuti lebih panjang dari batas berturut-turut <span className="muted sm">· {long.length} pengajuan</span></span>} pad={false}>
-        {long.length ? <Table rows={long} cols={[
-          { h: 'Karyawan', r: (x) => <Who e={x.e} br={branch(x.e.branch)} /> }, { h: 'Jenis cuti', r: (x) => x.l.jenis },
-          { h: 'Tanggal', r: (x) => <span className="nowrap">{fmtDate(x.l.dari)} – {fmtDate(x.l.sampai)}</span> }, { h: 'Lama', r: (x) => <b>{x.l.hari} hari</b> },
-          { h: 'Batas', r: (x) => `${x.l.maks} hari berturut` }, { h: 'Selisih', r: (x) => <Badge t="warn">+{x.l.hari - x.l.maks} hari</Badge> },
-          { h: 'Status', r: (x) => <Badge>{x.l.status}</Badge> },
-        ]} /> : <Empty text="Tidak ada cuti yang melebihi batas berturut-turut." />}
-      </Card>
-      <Card title={<span id="ad-kat">Rekap per kategori cuti & izin <span className="muted sm">· hari kerja yang terpakai, {y}</span></span>} pad={false}>
-        <div className="kat-wrap"><HBars label="Total hari per kategori cuti dan izin" rows={katCols.map((k) => ({ l: k.label, v: rows.reduce((a, x) => a + katOf(x, k), 0) }))} /></div>
+      <Card title={<span id="ad-kat">Rekap per kategori cuti <span className="muted sm">· hari kerja yang terpakai, {y}</span></span>} pad={false}>
+        <div className="kat-wrap"><HBars label="Total hari per kategori cuti" rows={katCols.map((k) => ({ l: k.label, v: rows.reduce((a, x) => a + katOf(x, k), 0) }))} /></div>
         <Table rows={rows} cols={[
           { h: 'Karyawan', r: (x) => <Who e={x.e} br={branch(x.e.branch)} /> },
-          ...katCols.map((k) => ({ h: <span>{k.label}<small className="kel">{k.kel}</small></span>, right: true, r: (x) => katOf(x, k) || <span className="muted">—</span> })),
-          { h: 'Total cuti', right: true, r: (x) => <b>{katCols.filter((k) => k.kel === 'Cuti').reduce((a, k) => a + katOf(x, k), 0)}</b> },
-          { h: 'Total izin', right: true, r: (x) => <b>{katCols.filter((k) => k.kel === 'Izin').reduce((a, k) => a + katOf(x, k), 0)}</b> },
+          ...katCols.map((k) => ({ h: k.label, right: true, r: (x) => katOf(x, k) || <span className="muted">—</span> })),
+          { h: 'Total cuti', right: true, r: (x) => <b>{katCols.reduce((a, k) => a + katOf(x, k), 0)}</b> },
         ]} />
       </Card>
       <Card title={<span id="ad-alpa">Tidak hadir karena tidak absen <span className="muted sm">· {alpa.length} karyawan</span></span>} pad={false}>
@@ -116,10 +105,9 @@ export function AbsensiDashboard({ go }) {
         <ul className="ad-info">
           <li><b>Hari kerja</b> mengikuti kalender kerja tiap Branch (Setup Aktivitas › Kalender): {hkBranch.map(({ x, n }) => `${x.name} ${n} hari`).join(' · ')}. Libur nasional, cuti bersama, dan libur perusahaan tidak dihitung tidak absen.</li>
           <li><b>Terlambat</b> = absen masuk setelah batas jam masuk shift karyawan (Setup Aktivitas › Absensi). Toleransi potongan diatur per Branch di Potongan Absensi.</li>
-          <li><b>Cuti & izin</b> dipilih karyawan saat mengajukan, sesuai kategori di Pengaturan Cuti. Kategori kelompok Izin (sakit, izin resmi, dinas luar) tidak dihitung "pernah cuti" tetapi juga tidak dianggap tidak absen.</li>
           <li><b>Jatah cuti tahunan</b> = kuota kategori + sisa tahun lalu (carry over) + tambahan masa kerja, atau angka koreksi di Talent Setting. Di Branch yang cuti bersamanya memotong cuti tahunan, hari cuti bersama ikut terhitung terpakai.</li>
         </ul>
-        <div className="row-act mt"><Btn kind="ghost" icon="calendar" onClick={() => go('setup-aktivitas/kalender')}>Kalender kerja</Btn><Btn kind="ghost" icon="clock" onClick={() => go('setup-aktivitas/absensi')}>Jam shift</Btn><Btn kind="ghost" icon="settings" onClick={() => go('cuti/pengaturan')}>Kategori cuti & izin</Btn></div>
+        <div className="row-act mt"><Btn kind="ghost" icon="calendar" onClick={() => go('setup-aktivitas/kalender')}>Kalender kerja</Btn><Btn kind="ghost" icon="clock" onClick={() => go('setup-aktivitas/absensi')}>Jam shift</Btn><Btn kind="ghost" icon="settings" onClick={() => go('setup-aktivitas/cuti')}>Kategori cuti</Btn></div>
       </Card>
       {t}
     </>
@@ -305,30 +293,6 @@ export function KalenderKerja() {
         </div>}
       </Modal>
       <Modal open={!!del} title="Hapus hari libur" onClose={() => setDel(null)} footer={<><Btn kind="ghost" onClick={() => setDel(null)}>Batal</Btn><Btn kind="danger" onClick={() => { api.deleteHoliday(del.id); setDel(null); toast('Hari libur dihapus') }}>Hapus</Btn></>}><p>Hapus <b>{del?.nama}</b> ({del && fmtDate(del.tanggal)})? Rekap absensi di tanggal itu akan dihitung ulang sebagai hari kerja.</p></Modal>
-      {t}
-    </>
-  )
-}
-export function ShiftSetup() {
-  const s = useStore(); const [t, toast] = useToast(); const [ed, setEd] = useState(null); const [del, setDel] = useState(null)
-  const n = (x) => s.employees.filter((e) => (e.shift || s.shifts[0].name) === x.name).length
-  const ok = ed && ed.name.trim() && ed.masuk && ed.batas >= ed.masuk && ed.pulang > ed.masuk && !s.shifts.some((x) => x.name.toLowerCase() === ed.name.trim().toLowerCase() && x.id !== ed.id)
-  return (
-    <>
-      <Card title="Jam kerja per shift" action={<Btn icon="plus" onClick={() => setEd({ id: null, name: '', masuk: '08:00', batas: '08:15', pulang: '17:00' })}>Tambah shift</Btn>} pad={false}>
-        <Table rows={s.shifts} cols={[
-          { h: 'Shift', r: (x) => <strong>{x.name}</strong> }, { h: 'Jam masuk', k: 'masuk' }, { h: 'Batas masuk (terlambat setelah)', r: (x) => <b>{x.batas}</b> }, { h: 'Jam pulang', k: 'pulang' },
-          { h: 'Karyawan', r: (x) => `${n(x)} orang` },
-          { h: '', r: (x) => <div className="row-act"><button className="icon-btn" aria-label={'Edit ' + x.name} onClick={() => setEd({ ...x })}><Icon name="edit" size={18} /></button><button className="icon-btn" aria-label={'Hapus ' + x.name} disabled={n(x) > 0} title={n(x) ? 'Masih dipakai karyawan' : 'Hapus'} onClick={() => setDel(x)}><Icon name="trash" size={18} /></button></div> },
-        ]} />
-      </Card>
-      <Note>Terlambat dihitung bila absen masuk melewati batas masuk shift. Shift tiap karyawan diatur di Data Karyawan. Hari kerja mengikuti kalender kerja Branch.</Note>
-      <Modal open={!!ed} title={ed?.id ? 'Edit shift' : 'Tambah shift'} onClose={() => setEd(null)} footer={<><Btn kind="ghost" onClick={() => setEd(null)}>Batal</Btn><Btn disabled={!ok} onClick={() => { api.saveShift(ed.id, { name: ed.name.trim(), masuk: ed.masuk, batas: ed.batas, pulang: ed.pulang }); setEd(null); toast('Shift disimpan') }}>Simpan</Btn></>}>
-        {ed && <div className="form"><Field label="Nama shift"><input value={ed.name} onChange={(e) => setEd({ ...ed, name: e.target.value })} placeholder="Contoh: Shift Malam" /></Field>
-          <div className="form two"><Field label="Jam masuk"><input type="time" value={ed.masuk} onChange={(e) => setEd({ ...ed, masuk: e.target.value })} /></Field><Field label="Batas masuk" hint="Absen setelah jam ini = terlambat."><input type="time" value={ed.batas} onChange={(e) => setEd({ ...ed, batas: e.target.value })} /></Field>
-            <Field label="Jam pulang"><input type="time" value={ed.pulang} onChange={(e) => setEd({ ...ed, pulang: e.target.value })} /></Field></div></div>}
-      </Modal>
-      <Modal open={!!del} title="Hapus shift" onClose={() => setDel(null)} footer={<><Btn kind="ghost" onClick={() => setDel(null)}>Batal</Btn><Btn kind="danger" onClick={() => { api.deleteShift(del.id); setDel(null); toast('Shift dihapus') }}>Hapus</Btn></>}><p>Hapus <b>{del?.name}</b>?</p></Modal>
       {t}
     </>
   )

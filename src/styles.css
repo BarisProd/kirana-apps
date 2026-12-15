@@ -1877,3 +1877,17 @@ main .card{min-width:0;max-width:100%}
 .kal-hint{display:block}.kal-legend{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 2px;font-size:.84rem;color:var(--mut)}.kal-legend span{display:inline-flex;align-items:center;gap:6px}
 .lang-tg{display:inline-flex;flex:none;align-items:center;padding:3px;border-radius:999px;background:#fff;border:1px solid var(--line,#e3e4da);gap:2px}.lang-tg button{min-width:34px;min-height:30px;padding:0 8px;border:0;border-radius:999px;background:transparent;font:800 12px Nunito,system-ui,sans-serif;color:#5b6b67;cursor:pointer;letter-spacing:.02em}.lang-tg button.on{background:var(--g,#0a5950);color:#fff}
 .lang-fixed{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));z-index:90;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+/* Dropdown ceklis (Pengaturan Lembur › Jadwal Shift) */
+.cdrop{position:relative;width:100%}
+.cdrop-btn{width:100%;min-height:44px;display:flex;align-items:center;text-align:left;padding:10px calc(12px + 22px) 10px 12px;border:1.5px solid #d8dbd0;border-radius:12px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230a5950' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center/16px;cursor:pointer}
+.cdrop-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cdrop-btn.on,.cdrop-btn:focus-visible{border-color:var(--g);outline:none}
+.cdrop-menu{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 4px);background:#fff;border:1.5px solid #d8dbd0;border-radius:12px;box-shadow:0 8px 24px rgba(10,40,35,.12);padding:6px;max-height:240px;overflow:auto}
+.cdrop-it{display:flex;align-items:center;gap:10px;padding:10px;border-radius:8px;cursor:pointer}
+.cdrop-it:hover{background:var(--g3)}
+.cdrop-it input{width:18px;height:18px;accent-color:var(--g);margin:0}
+@media (hover:hover) and (pointer:fine){.cdrop-btn{min-height:38px;padding-top:8px;padding-bottom:8px;border-radius:10px}.cdrop-it{padding:8px}}
+/* Password + tombol lihat (Admin & Izin › New Admin) */
+.pw-wrap{position:relative;display:block}
+.pw-wrap input{padding-right:48px !important}
+.pw-wrap .icon-btn{position:absolute;right:4px;top:50%;transform:translateY(-50%)}

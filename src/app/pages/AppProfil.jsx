@@ -18,7 +18,7 @@ import { ybForced, setYbForced } from '../yearbook/yearbookData.js'
 import { AbsenHasil } from './AppClock.jsx'
 import { kerjaInfo } from '../../talent/pages/talent.jsx'
 
-const VERSION = '1.3.21'
+const VERSION = '1.3.24'
 const plus = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
 const demoData = (k) => k === 'cuti' ? { jenis: 'Cuti Tahunan', dari: plus(0), sampai: plus(2), hari: 3 } : k === 'cutiOk' ? { jenis: 'Cuti Tahunan', dari: plus(7), sampai: plus(9), hari: 3 } : undefined
 const Row = ({ ic, label, value, onClick, danger, badge }) => (

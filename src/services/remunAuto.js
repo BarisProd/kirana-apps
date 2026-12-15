@@ -29,7 +29,7 @@ function lemburNominal(s, e, o, setup) {
   const { gp } = splitThp(e.thp, setup)
   const upahJam = tp?.komponen === 'Nominal Pengali Upah' ? Number(tp.nominal) || 0 : gp / 173 // Kepmenakertrans 102/2004
   let total = 0
-  for (let h = 1; h <= Math.ceil(o.durasi); h++) { const x = (tp?.pengali || []).find((r) => h >= r.dari && h <= r.sampai)?.x ?? (h === 1 ? 1.5 : 2); total += upahJam * x * Math.min(1, o.durasi - h + 1) }
+  for (let h = 1; h <= Math.ceil(o.durasi); h++) { const r = (tp?.pengali || []).find((z) => h >= z.dari && h <= z.sampai); const x = r ? (r.pct ?? (r.x ?? 0) * 100) / 100 : (h === 1 ? 1.5 : 2) /* pengali dalam persen */; total += upahJam * x * Math.min(1, o.durasi - h + 1) }
   return Math.round(total)
 }
 

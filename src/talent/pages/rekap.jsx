@@ -110,7 +110,7 @@ export function RekapT({ go }) {
         { h: 'Status', r: (r) => <Badge>{r.status}</Badge> }]} />
         {list.length > lim && <div className="more-row"><Btn kind="ghost" onClick={() => setLim(lim + 31)}>Tampilkan {Math.min(31, list.length - lim)} lagi</Btn><span className="muted sm">{lim} dari {list.length}</span></div>}
       </Card>
-      <Note><div>Ada yang tidak sesuai? Ajukan <button type="button" className="lnk" onClick={() => go('cuti')}>cuti/izin</button> untuk hari berhalangan, atau hubungi HR lewat <button type="button" className="lnk" onClick={() => go('inbox')}>Inbox</button> untuk koreksi absen.</div></Note>
+      <Note><div>Ada yang tidak sesuai? Ajukan <button type="button" className="lnk" onClick={() => go('cuti')}>cuti</button> untuk hari berhalangan, atau hubungi HR lewat <button type="button" className="lnk" onClick={() => go('inbox')}>Inbox</button> untuk koreksi absen.</div></Note>
       {t}
     </>
   )

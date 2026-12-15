@@ -183,7 +183,7 @@ export const talentSeedRaw = () => ({
     { id: 'lt5', name: 'Cuti Melahirkan', kuota: 90, durasi: 2026, carry: 0, pakai: 'sekaligus', aktifSetelah: 0, penerima: 'g:P', mulai: '2026-01-01' },
     { id: 'lt6', name: 'Cuti Tahunan 2027', kuota: 12, durasi: 2027, carry: 3, pakai: 'bulanan', aktifSetelah: 0, penerima: '', mulai: '2027-01-01' },
     { id: 'lt7', name: 'Cuti Tahunan 2025', kuota: 12, durasi: 2025, carry: 12, pakai: 'bulanan', aktifSetelah: 0, penerima: '', mulai: '2025-01-01' },
-    { id: 'lt9', name: 'Cuti Tidak Dibayar', kuota: 30, durasi: 2026, carry: 0, pakai: 'sekaligus', aktifSetelah: 0, penerima: '', mulai: '2026-01-01', dibayar: false },
+    { id: 'lt12', name: 'Cuti Tidak Dibayar', kuota: 30, durasi: 2026, carry: 0, pakai: 'sekaligus', aktifSetelah: 0, penerima: '', mulai: '2026-01-01', dibayar: false },
     { id: 'lt8', name: 'Cuti Tahunan 2024', kuota: 12, durasi: 2024, carry: 3, pakai: 'bulanan', aktifSetelah: 0, penerima: '', mulai: '2024-01-01' },
   ],
   leaveTenure: { masa: 2, tambahan: 4 },
@@ -195,9 +195,9 @@ export const talentSeedRaw = () => ({
     { id: 'l2', emp: 'e5', jenis: 'Cuti Sakit', dari: '2026-10-14', sampai: '2026-10-14', hari: 1, alasan: 'Demam', status: 'Approved', line: [{ by: 'Atasan', status: 'Approved' }, { by: 'HR', status: 'Approved' }] },
   ],
   overtimeTypes: [
-    { id: 'ov1', name: 'Lembur Hari Kerja', maks: 40, komponen: 'Persentase Gaji Pokok', nominal: 0, shift: ['Shift 1', 'Shift 2'], hari: 'Hari Kerja', pengali: [{ dari: 1, sampai: 1, x: 1.5 }, { dari: 2, sampai: 8, x: 2 }] },
-    { id: 'ov2', name: 'Lembur Hari Libur', maks: 40, komponen: 'Persentase Gaji Pokok', nominal: 0, shift: ['Shift 1', 'Shift 2'], hari: 'Hari Libur', pengali: [{ dari: 1, sampai: 8, x: 2 }, { dari: 9, sampai: 9, x: 3 }, { dari: 10, sampai: 12, x: 4 }] },
-    { id: 'ov3', name: 'Lembur Libur Nasional & Cuti Bersama', maks: 40, komponen: 'Nominal Pengali Upah', nominal: 50000, shift: ['Shift 1'], hari: 'Libur Nasional & Cuti Bersama', pengali: [{ dari: 1, sampai: 8, x: 2 }] },
+    { id: 'ov1', name: 'Lembur Hari Kerja', maks: 40, komponen: 'Persentase Gaji Pokok', nominal: 0, shift: ['Shift 1', 'Shift 2'], hari: 'Hari Kerja', pengali: [{ dari: 1, sampai: 1, pct: 150 }, { dari: 2, sampai: 8, pct: 200 }] },
+    { id: 'ov2', name: 'Lembur Hari Libur', maks: 40, komponen: 'Persentase Gaji Pokok', nominal: 0, shift: ['Shift 1', 'Shift 2'], hari: 'Hari Libur', pengali: [{ dari: 1, sampai: 8, pct: 200 }, { dari: 9, sampai: 9, pct: 300 }, { dari: 10, sampai: 12, pct: 400 }] },
+    { id: 'ov3', name: 'Lembur Libur Nasional & Cuti Bersama', maks: 40, komponen: 'Nominal Pengali Upah', nominal: 50000, shift: ['Shift 1'], hari: 'Libur Nasional & Cuti Bersama', pengali: [{ dari: 1, sampai: 8, pct: 200 }] },
   ],
   // Kliring dari finance (mis. kelebihan bayar bulan lalu) → deduction otomatis di remunerasi periode tsb
   kliring: [{ id: 'k1', emp: 'e1', bulan: 'November 2026', nominal: 250000, notes: 'Kelebihan bayar lembur Oktober 2026' }],

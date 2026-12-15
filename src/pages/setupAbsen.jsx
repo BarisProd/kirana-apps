@@ -23,24 +23,12 @@ export function SetupAbsen() {
   const s = useStore(); const [t, toast] = useToast()
   const [br, setBr] = useState(s.branches[0]?.id || '')
   const load = (b) => { const x = structuredClone({ ...EMPTY, ...(s.absenSetup?.[b] || {}) }); x.offline = { ...EMPTY.offline, ...(x.offline || {}) }; return x }
-  const [d, setD] = useState(() => load(br)); const [map, setMap] = useState(null); const [tried, setTried] = useState(false); const [saved, setSaved] = useState(false); const [del, setDel] = useState(null)
-  useEffect(() => { setD(load(br)); setTried(false) }, [br])
+  const [d, setD] = useState(() => load(br)); const [map, setMap] = useState(null); const [saved, setSaved] = useState(false)
+  useEffect(() => { setD(load(br)) }, [br])
   const dirty = JSON.stringify(d) !== JSON.stringify(load(br))
   const set = (k, v) => setD({ ...d, [k]: v })
   const patch = (k, id, p) => set(k, d[k].map((x) => x.id === id ? { ...x, ...p } : x))
-  const errs = []
-  if (!d.mode.WFO && !d.mode.WFA) errs.push('Pilih minimal satu mode absensi')
-  if (d.mode.WFO && !d.lokasi.some((l) => l.aktif)) errs.push('Mode WFO butuh minimal satu lokasi aktif')
-  d.lokasi.forEach((l, i) => { if (!l.nama.trim()) errs.push(`Lokasi ${i + 1}: nama belum diisi`) })
-  if (!d.shifts.some((x) => x.aktif)) errs.push('Minimal satu shift harus aktif')
-  d.shifts.forEach((x, i) => {
-    const n = x.nama.trim() || `Shift ${i + 1}`
-    if (!x.nama.trim()) errs.push(`Shift ${i + 1}: nama belum diisi`)
-    if (x.masukDari >= x.masukSampai) errs.push(`${n}: jam masuk "dari" harus lebih awal dari "sampai"`)
-    if (x.pulangDari >= x.pulangSampai) errs.push(`${n}: jam pulang "dari" harus lebih awal dari "sampai"`)
-  })
-  d.kesehatan.forEach((x, i) => { if (!x.nama.trim()) errs.push(`Status kesehatan ${i + 1}: nama belum diisi`) })
-  const save = () => { setTried(true); if (errs.length) return; api.saveAbsenSetup(br, d); setSaved(true) }
+  const save = () => { api.saveAbsenSetup(br, d); setSaved(true) }
   const name = s.branches.find((b) => b.id === br)?.name
   return (
     <Card>
@@ -68,8 +56,8 @@ export function SetupAbsen() {
           <div key={l.id} className={`loc ${l.aktif ? 'on' : ''}`}>
             <div className="loc-top">
               <input type="checkbox" checked={l.aktif} disabled={!d.mode.WFO} onChange={(e) => patch('lokasi', l.id, { aktif: e.target.checked })} aria-label={`Aktifkan ${l.nama || 'lokasi ' + (i + 1)}`} />
-              <input value={l.nama} placeholder="Nama lokasi, mis. Kantor Pusat" disabled={!d.mode.WFO} aria-invalid={tried && !l.nama.trim()} onChange={(e) => patch('lokasi', l.id, { nama: e.target.value })} aria-label="Nama lokasi" />
-              <button type="button" className="icon-btn" aria-label="Hapus lokasi" title="Hapus" disabled={!d.mode.WFO} onClick={() => setDel({ k: 'lokasi', id: l.id, nama: l.nama || 'lokasi ini' })}><Icon name="trash" size={18} /></button>
+              <input value={l.nama} placeholder="Nama lokasi, mis. Kantor Pusat" disabled={!d.mode.WFO} onChange={(e) => patch('lokasi', l.id, { nama: e.target.value })} aria-label="Nama lokasi" />
+              <button type="button" className="icon-btn" aria-label="Hapus lokasi" title="Hapus" disabled={!d.mode.WFO} onClick={() => set('lokasi', d.lokasi.filter((x) => x.id !== l.id))}><Icon name="trash" size={18} /></button>
             </div>
             <small>{l.alamat ? <>{l.alamat}<br />{Number(l.lat).toFixed(5)}, {Number(l.lng).toFixed(5)}</> : 'Titik lokasi belum diatur.'}</small>
             <label className="loc-rad"><span>Radius dari titik lokasi</span><select value={l.radius || 200} disabled={!d.mode.WFO} onChange={(e) => patch('lokasi', l.id, { radius: Number(e.target.value) })} aria-label={`Radius absen ${l.nama || 'lokasi ' + (i + 1)}`}>{radOpt(l.radius || 200).map((m) => <option key={m} value={m}>{m.toLocaleString('id-ID')} meter{m === 200 ? ' (standar)' : ''}</option>)}</select></label>
@@ -84,13 +72,13 @@ export function SetupAbsen() {
           {d.shifts.map((x, i) => (
             <div key={x.id} className={`shift ${x.aktif ? '' : 'off'}`}>
               <div className="shift-top">
-                <Field label="Nama shift"><input value={x.nama} placeholder={`Shift ${i + 1}`} aria-invalid={tried && !x.nama.trim()} onChange={(e) => patch('shifts', x.id, { nama: e.target.value })} /></Field>
+                <Field label="Nama shift"><input value={x.nama} placeholder={`Shift ${i + 1}`} onChange={(e) => patch('shifts', x.id, { nama: e.target.value })} /></Field>
                 <Toggle on={x.aktif} onChange={() => patch('shifts', x.id, { aktif: !x.aktif })} label={x.aktif ? 'Aktif' : 'Nonaktif'} />
-                <button type="button" className="icon-btn" aria-label="Hapus shift" title="Hapus" onClick={() => setDel({ k: 'shifts', id: x.id, nama: x.nama || `Shift ${i + 1}` })}><Icon name="trash" size={18} /></button>
+                <button type="button" className="icon-btn" aria-label="Hapus shift" title="Hapus" onClick={() => set('shifts', d.shifts.filter((y) => y.id !== x.id))}><Icon name="trash" size={18} /></button>
               </div>
               <div className="shift-times">
-                <Field label={<span className="lbl-in">Jam masuk</span>}><div className="time-pair"><input type="time" value={x.masukDari} aria-label="Jam masuk dari" aria-invalid={tried && x.masukDari >= x.masukSampai} onChange={(e) => patch('shifts', x.id, { masukDari: e.target.value })} /><span>s.d.</span><input type="time" value={x.masukSampai} aria-label="Jam masuk sampai" aria-invalid={tried && x.masukDari >= x.masukSampai} onChange={(e) => patch('shifts', x.id, { masukSampai: e.target.value })} /></div></Field>
-                <Field label={<span className="lbl-out">Jam pulang</span>}><div className="time-pair"><input type="time" value={x.pulangDari} aria-label="Jam pulang dari" aria-invalid={tried && x.pulangDari >= x.pulangSampai} onChange={(e) => patch('shifts', x.id, { pulangDari: e.target.value })} /><span>s.d.</span><input type="time" value={x.pulangSampai} aria-label="Jam pulang sampai" aria-invalid={tried && x.pulangDari >= x.pulangSampai} onChange={(e) => patch('shifts', x.id, { pulangSampai: e.target.value })} /></div></Field>
+                <Field label={<span className="lbl-in">Jam masuk</span>}><div className="time-pair"><input type="time" value={x.masukDari} aria-label="Jam masuk dari" onChange={(e) => patch('shifts', x.id, { masukDari: e.target.value })} /><span>s.d.</span><input type="time" value={x.masukSampai} aria-label="Jam masuk sampai" onChange={(e) => patch('shifts', x.id, { masukSampai: e.target.value })} /></div></Field>
+                <Field label={<span className="lbl-out">Jam pulang</span>}><div className="time-pair"><input type="time" value={x.pulangDari} aria-label="Jam pulang dari" onChange={(e) => patch('shifts', x.id, { pulangDari: e.target.value })} /><span>s.d.</span><input type="time" value={x.pulangSampai} aria-label="Jam pulang sampai" onChange={(e) => patch('shifts', x.id, { pulangSampai: e.target.value })} /></div></Field>
               </div>
             </div>
           ))}
@@ -102,18 +90,14 @@ export function SetupAbsen() {
         <div className="health">{d.kesehatan.map((x, i) => (
           <div key={x.id} className="hk">
             <input type="checkbox" className="chk" checked={x.aktif} onChange={(e) => patch('kesehatan', x.id, { aktif: e.target.checked })} aria-label={`Tampilkan ${x.nama || 'status ' + (i + 1)}`} />
-            <input type="text" value={x.nama} placeholder="Nama kondisi" aria-invalid={tried && !x.nama.trim()} onChange={(e) => patch('kesehatan', x.id, { nama: e.target.value })} aria-label="Nama kondisi kesehatan" />
+            <input type="text" value={x.nama} placeholder="Nama kondisi" onChange={(e) => patch('kesehatan', x.id, { nama: e.target.value })} aria-label="Nama kondisi kesehatan" />
             <button type="button" className="icon-btn" aria-label={`Hapus ${x.nama}`} title="Hapus" onClick={() => set('kesehatan', d.kesehatan.filter((y) => y.id !== x.id))}><Icon name="trash" size={16} /></button>
           </div>
         ))}</div>
         <button type="button" className="add-link" onClick={() => set('kesehatan', [...d.kesehatan, { id: rid('h'), nama: '', aktif: true }])}><Icon name="plus" size={18} />Tambah status kesehatan</button>
       </div>
-      {tried && errs.length > 0 && <Note><div><b>Periksa lagi sebelum menyimpan:</b><ul style={{ margin: '4px 0 0', paddingLeft: 18 }}>{errs.map((e) => <li key={e}>{e}</li>)}</ul></div></Note>}
-      <div className="row-end"><Btn kind="ghost" disabled={!dirty} onClick={() => { setD(load(br)); setTried(false); toast('Perubahan dibatalkan') }}>Reset</Btn><Btn disabled={!dirty} onClick={save}>Save</Btn></div>
+      <div className="row-end"><Btn kind="ghost" disabled={!dirty} onClick={() => { setD(load(br)); toast('Perubahan dibatalkan') }}>Reset</Btn><Btn disabled={!dirty} onClick={save}>Save</Btn></div>
       {map && <MapPick loc={map} onClose={() => setMap(null)} onSave={(p) => { set('lokasi', d.lokasi.some((l) => l.id === map.id) ? d.lokasi.map((l) => l.id === map.id ? { ...l, ...p } : l) : [...d.lokasi, { ...map, ...p }]); setMap(null) }} />}
-      <Modal open={!!del} title="Hapus?" onClose={() => setDel(null)} footer={<><Btn kind="ghost" onClick={() => setDel(null)}>Batal</Btn><Btn onClick={() => { set(del.k, d[del.k].filter((x) => x.id !== del.id)); setDel(null) }}>Hapus</Btn></>}>
-        <p style={{ margin: 0 }}>{del?.nama} akan dihapus dari pengaturan ini. Perubahan baru berlaku setelah Save.</p>
-      </Modal>
       <Modal open={saved} title="Tersimpan" onClose={() => setSaved(false)} footer={<Btn onClick={() => setSaved(false)}>OK</Btn>}>
         <div className="center"><Icon name="checkCircle" size={44} /><p style={{ margin: 0 }}>Setup absen {name} berhasil disimpan.</p></div>
       </Modal>
@@ -162,7 +146,7 @@ function MapPick({ loc, onClose, onSave }) {
 
 // ---------- Blackout dates (bisa diubah) ----------
 export function BlackoutEditor({ canU = true }) {
-  const s = useStore(); const [t, toast] = useToast(); const [ed, setEd] = useState(null); const [del, setDel] = useState(null)
+  const s = useStore(); const [t, toast] = useToast(); const [ed, setEd] = useState(null)
   const list = (s.blackout || []).map((b, i) => ({ ...b, i })).sort((a, b) => a.dari.localeCompare(b.dari))
   const brName = (id) => s.branches.find((b) => b.id === id)?.name
   const ok = ed && ed.dari && ed.sampai && ed.sampai >= ed.dari && ed.nama.trim() && (ed.semua || ed.branches.length)

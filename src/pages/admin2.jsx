@@ -1,6 +1,8 @@
 // Halaman admin hasil sisir ulang Figma (13 Nov 2026): tombol & kolom disamakan dengan desain Scala.
+import { shiftNames } from '../services/attendance.js'
 import React, { useState } from 'react'
 import { useStore, api } from '../services/store.js'
+import { hashPw } from '../talent/services/akunBaru.js'
 import { rupiah } from '../services/payroll.js'
 import { exportExcel } from '../services/export.js'
 import { Btn, Card, Badge, Table, Modal, Field, Toggle, useToast, Avatar, PageHead, Note, Icon, Empty, usePerm } from '../components/ui.jsx'
@@ -29,13 +31,14 @@ const EMPTY_ADMIN = { adminId: '', name: '', email: '', divisi: '', jabatan: '',
 export function AdminIzin({ sub, go }) {
   const s = useStore(); const [t, toast] = useToast()
   const [q, setQ] = useState(''); const [off, setOff] = useState(null)
+  const [pw, setPw] = useState(''); const [showPw, setShowPw] = useState(false) // password tidak ikut disimpan di draft
   const id = sub && sub !== 'baru' ? sub : null; const src = id && s.admins.find((a) => a.id === id)
   const d = useDraft('admin:' + (sub || 'none'), structuredClone(src ? { ...EMPTY_ADMIN, ...src } : EMPTY_ADMIN))
   const f = sub ? d.value : null; const setF = d.set
   const rows = s.admins.filter((a) => a.name.toLowerCase().includes(q.toLowerCase()))
   const set = (k, v) => setF({ ...f, [k]: v })
   const tog = (k, v, on) => set(k, on ? [...f[k], v] : f[k].filter((x) => x !== v))
-  const valid = f && f.adminId.trim() && f.name.trim() && /^\S+@\S+\.\S+$/.test(f.email)
+  const valid = f && f.adminId.trim() && f.name.trim() && /^\S+@\S+\.\S+$/.test(f.email) && (id ? (!pw || pw.length >= 8) : pw.length >= 8)
   if (sub) {
     if (id && !src) return <Empty text="Admin tidak ditemukan." />
     return (
@@ -52,7 +55,7 @@ export function AdminIzin({ sub, go }) {
               <Field label="Email"><input type="email" value={f.email} onChange={(e) => set('email', e.target.value)} placeholder="Masukkan Email Admin" /></Field>
               <Field label="Divisi"><input value={f.divisi} onChange={(e) => set('divisi', e.target.value)} placeholder="Masukkan Divisi Admin" /></Field>
               <Field label="Jabatan"><input value={f.jabatan} onChange={(e) => set('jabatan', e.target.value)} placeholder="Masukkan Jabatan Admin" /></Field>
-              <Field label="Password" hint="Admin mengatur password sendiri lewat tautan yang dikirim ke e-mail."><input disabled value="Dikirim lewat e-mail" /></Field>
+              <Field label="Password" hint={id ? 'Kosongkan bila password tidak diubah. Minimal 8 karakter.' : 'Minimal 8 karakter.'}><span className="pw-wrap"><input type={showPw ? 'text' : 'password'} autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} placeholder={id ? 'Isi untuk mengganti password' : 'Masukkan password'} /><button type="button" className="icon-btn" aria-label={showPw ? 'Sembunyikan password' : 'Tampilkan password'} onClick={() => setShowPw(!showPw)}><Icon name="eye" size={18} /></button></span></Field>
             </div>
           </section>
           <section className="fsec">
@@ -63,7 +66,7 @@ export function AdminIzin({ sub, go }) {
             <h3 className="fsec-h">Hak akses per fitur</h3>
             <PermMatrix f={f} setF={setF} />
           </section>
-          <div className="row-end"><Btn kind="ghost" onClick={() => go('admin-izin')}>Close</Btn><Btn disabled={!valid} onClick={() => { api.saveAdmin(id, f); d.clear(); toast(id ? 'Data admin diperbarui' : 'Admin dibuat. Tautan atur password dikirim ke e-mail'); go('admin-izin') }}>Save</Btn></div>
+          <div className="row-end"><Btn kind="ghost" onClick={() => go('admin-izin')}>Close</Btn><Btn disabled={!valid} onClick={async () => { const h = pw ? await hashPw(pw) : null; api.saveAdmin(id, h ? { ...f, pwHash: h } : f); setPw(''); d.clear(); toast(id ? 'Data admin diperbarui' : 'Admin dibuat'); go('admin-izin') }}>Save</Btn></div>
         </Card>
       </>
     )
@@ -270,7 +273,7 @@ export function DataKaryawan({ role, sub, go }) {
         <Search value={q} onChange={setQ} ph="Cari nama" />
       </div>
       <div className="filters"><label className="chk-l"><input type="checkbox" className="chk" checked={allSel} onChange={() => setSel(allSel ? [] : rows.map((r) => r.id))} />Select All</label>
-        <Btn icon="settings" disabled={!sel.length} onClick={() => setBulk({ shift: 'Shift 1', lokasi: 'Kantor Branch' })}>Set Shift & Location ({sel.length})</Btn></div>
+        <Btn icon="settings" disabled={!sel.length} onClick={() => setBulk({ shift: shiftNames(s, [...new Set(s.employees.filter((e) => sel.includes(e.id)).map((e) => e.branch))])[0] || 'Shift 1', lokasi: 'Kantor Branch' })}>Set Shift & Location ({sel.length})</Btn></div>
       <Card pad={false}><Table rows={rows} empty="Tidak ada karyawan untuk filter ini." cols={[
         { h: '', r: (r) => <input type="checkbox" className="chk" aria-label={'Pilih ' + r.name} checked={sel.includes(r.id)} onChange={(e) => setSel(e.target.checked ? [...sel, r.id] : sel.filter((x) => x !== r.id))} /> },
         { h: 'Karyawan', r: (r) => <div className="who"><Avatar name={r.name} size={44} /><div><a className="link" href={`#/app/${role}/data-karyawan/${r.id}`}>{r.name}</a><div className="muted sm">{branch(r.branch)}</div></div></div> },
@@ -279,17 +282,17 @@ export function DataKaryawan({ role, sub, go }) {
         { h: 'Shift', r: (r) => (r.shift ? <Badge t="neutral">{r.shift}</Badge> : <Badge t="warn">Belum diatur</Badge>) }, { h: 'Lokasi', r: (r) => r.lokasi || 'Kantor Branch' }, { h: 'Divisi', r: (r) => r.divisi || <Badge t="warn">Belum diatur</Badge> },
         { h: 'Rekening', r: (r) => <Badge t={r.bankOk ? 'ok' : 'bad'}>{r.bankOk ? 'Tersinkron' : 'Belum sinkron'}</Badge> },
         { h: 'Action', r: (r) => <div className="row-act"><Toggle on={r.enabled !== false} onChange={() => { api.setEmp([r.id], { enabled: r.enabled === false }); toast(r.enabled === false ? 'Akses kerja diaktifkan' : 'Akses kerja dinonaktifkan') }} label={r.enabled !== false ? 'Enable' : 'Disable'} />
-          <button className="icon-btn" title="Setup data karyawan" aria-label={'Setup ' + r.name} onClick={() => setGear({ id: r.id, name: r.name, role: r.role, divisi: r.divisi || '', shift: r.shift || 'Shift 1' })}><Icon name="settings" size={18} /></button></div> },
+          <button className="icon-btn" title="Setup data karyawan" aria-label={'Setup ' + r.name} onClick={() => setGear({ id: r.id, branch: r.branch, name: r.name, role: r.role, divisi: r.divisi || '', shift: r.shift || 'Shift 1' })}><Icon name="settings" size={18} /></button></div> },
       ]} /></Card>
       <Modal open={!!bulk} title="Set Shift & Location" onClose={() => setBulk(null)} footer={<><Btn kind="ghost" onClick={() => setBulk(null)}>Batal</Btn><Btn onClick={() => { api.setEmp(sel, bulk); setBulk(null); toast(`Shift & lokasi diatur untuk ${sel.length} karyawan`); setSel([]) }}>Save</Btn></>}>
         {bulk && <div className="form"><p><Badge t="ok">{sel.length} karyawan</Badge> dipilih</p>
-          <Field label="Shift kerja"><select value={bulk.shift} onChange={(e) => setBulk({ ...bulk, shift: e.target.value })}>{s.shifts.map((x) => <option key={x.id}>{x.name}</option>)}</select></Field>
+          <Field label="Shift kerja"><select value={bulk.shift} onChange={(e) => setBulk({ ...bulk, shift: e.target.value })}>{shiftNames(s, [...new Set(s.employees.filter((e) => sel.includes(e.id)).map((e) => e.branch))]).map((x) => <option key={x}>{x}</option>)}</select></Field>
           <Field label="Lokasi kerja"><select value={bulk.lokasi} onChange={(e) => setBulk({ ...bulk, lokasi: e.target.value })}><option>Kantor Branch</option><option>WFA (bebas lokasi)</option></select></Field></div>}
       </Modal>
       <Modal open={!!gear} title={gear ? 'Setup Data Karyawan · ' + gear.name : ''} onClose={() => setGear(null)} footer={<><Btn kind="ghost" onClick={() => setGear(null)}>Batal</Btn><Btn onClick={() => { api.setEmp([gear.id], { role: gear.role, divisi: gear.divisi, shift: gear.shift }); setGear(null); toast('Data karyawan tersimpan') }}>Save</Btn></>}>
         {gear && <div className="form"><Field label="Role / Jabatan"><input value={gear.role} onChange={(e) => setGear({ ...gear, role: e.target.value })} /></Field>
           <Field label="Divisi"><select value={gear.divisi} onChange={(e) => setGear({ ...gear, divisi: e.target.value })}><option value="">Pilih divisi</option>{[...new Set([...uniq('divisi'), 'Human Capital', 'Finance'])].map((d) => <option key={d}>{d}</option>)}</select></Field>
-          <Field label="Shift Kerja Tetap"><div className="seg">{s.shifts.map((x) => x.name).map((x) => <button type="button" key={x} className={gear.shift === x ? 'on' : ''} onClick={() => setGear({ ...gear, shift: x })}>{x}</button>)}</div></Field></div>}
+          <Field label="Shift Kerja Tetap"><div className="seg">{shiftNames(s, [gear.branch]).map((x) => <button type="button" key={x} className={gear.shift === x ? 'on' : ''} onClick={() => setGear({ ...gear, shift: x })}>{x}</button>)}</div></Field></div>}
       </Modal>
       <Modal open={hist} title="History unduhan" onClose={() => setHist(false)} footer={<Btn kind="ghost" onClick={() => setHist(false)}>Close</Btn>}><Table rows={[{ f: 'data-karyawan_oktober-2026.xls', w: '2026-11-01' }, { f: 'data-karyawan_september-2026.xls', w: '2026-10-01' }]} cols={[{ h: 'File', k: 'f' }, { h: 'Tanggal', r: (r) => fmtDate(r.w) }]} /><p className="muted sm">Contoh riwayat. Di produksi berisi file yang pernah diunduh admin.</p></Modal>{t}
     </>

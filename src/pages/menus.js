@@ -27,7 +27,7 @@ export const FEATURE_NOTE = {
   absensi: 'Tambah: koreksi manual · Ubah: setujui/tolak keterlambatan',
   'dashboard-absensi': 'Hanya lihat & unduh Excel',
   'potongan-absensi': 'Lihat: laporan potongan · Ubah: aturan potongan per Branch',
-  cuti: 'Tambah/Ubah/Hapus: kategori cuti & izin, approval, Talent Setting',
+  cuti: 'Tambah/Ubah/Hapus: kategori cuti, approval, Talent Setting',
   inventaris: 'Lihat: daftar, rekap & dashboard pengembalian · Tambah: serahkan barang · Ubah: tandai dikembalikan · Hapus: kategori',
   blast: 'Lihat: rekap kategori × Branch & riwayat blast · Tambah: kirim blast (app, e-mail, atau keduanya) · Hapus: hapus riwayat blast',
   event: 'Lihat: kalender & daftar event per bulan · Tambah: buat event (Branch, peserta, gambar) · Ubah: edit event · Hapus: hapus event',

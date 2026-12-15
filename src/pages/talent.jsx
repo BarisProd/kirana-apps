@@ -66,11 +66,11 @@ export function CutiT() {
   const s = useStore()
   const usedOf = (n) => s.leaves.filter((l) => l.emp === ME && l.jenis === n && l.status !== 'Rejected').reduce((a, b) => a + b.hari, 0)
   return <RequestPage title="Cuti" sub="Tanpa cuti setengah hari. Kalender menandai libur & blackout dates." col="leaves" modul="Cuti"
-    summary={<div className="stats">{aktifCuti(s, ME).filter((lt) => !lt.tanpaKuota && (lt.kelompok || 'Cuti') === 'Cuti').map((lt) => <Stat key={lt.name} label={lt.name} value={`${lt.kuota - usedOf(lt.name)}/${lt.kuota}`} hint="sisa hari" />)}</div>}
+    summary={<div className="stats">{aktifCuti(s, ME).map((lt) => <Stat key={lt.name} label={lt.name} value={`${lt.kuota - usedOf(lt.name)}/${lt.kuota}`} hint="sisa hari" />)}</div>}
     cols={[{ h: 'Jenis', k: 'jenis' }, { h: 'Tanggal', r: (r) => fmtDate(r.dari) + (r.sampai !== r.dari ? ' – ' + fmtDate(r.sampai) : '') }, { h: 'Hari', k: 'hari' }, { h: 'Alasan', k: 'alasan' }]}
     form={{ init: { jenis: 'Cuti Tahunan', dari: '2026-11-26', sampai: '2026-11-27', alasan: '' }, map: (f) => ({ jenis: f.jenis, dari: f.dari, sampai: f.sampai, hari: days(f.dari, f.sampai), alasan: f.alasan }),
       render: (f, setF, st) => <>
-        <Field label="Jenis cuti / izin" hint={(() => { const lt = aktifCuti(st, ME).find((l) => l.name === f.jenis); return lt?.bukti ? `Wajib lampirkan: ${lt.bukti}` : '' })()}><select value={f.jenis} onChange={(e) => setF({ ...f, jenis: e.target.value })}>{['Cuti', 'Izin'].map((g) => <optgroup key={g} label={g}>{aktifCuti(st, ME).filter((l) => (l.kelompok || 'Cuti') === g).map((l) => <option key={l.name}>{l.name}</option>)}</optgroup>)}</select></Field>
+        <Field label="Jenis cuti"><select value={f.jenis} onChange={(e) => setF({ ...f, jenis: e.target.value })}>{aktifCuti(st, ME).map((l) => <option key={l.name}>{l.name}</option>)}</select></Field>
         <div className="form two"><Field label="Dari"><input type="date" value={f.dari} onChange={(e) => setF({ ...f, dari: e.target.value })} /></Field><Field label="Sampai"><input type="date" value={f.sampai} onChange={(e) => setF({ ...f, sampai: e.target.value })} /></Field></div>
         <div className="mini-cal">{[...st.holidays, ...st.blackout.map((b) => ({ tanggal: b.dari + ' – ' + b.sampai, nama: b.nama + ' (blackout)' }))].map((h) => <div key={h.tanggal}><b>{h.tanggal.includes('–') ? h.tanggal.split(' – ').map(fmtDate).join(' – ') : fmtDate(h.tanggal)}</b><span>{h.nama}</span></div>)}</div>
         <Field label="Alasan"><textarea rows={2} value={f.alasan} onChange={(e) => setF({ ...f, alasan: e.target.value })} /></Field>
@@ -79,7 +79,7 @@ export function CutiT() {
       if (f.sampai < f.dari) return 'Tanggal selesai tidak boleh sebelum tanggal mulai.'
       if (st.blackout.some((b) => !(f.sampai < b.dari || f.dari > b.sampai))) return 'Tanggal yang kamu pilih masuk periode blackout days perusahaan. Pilih tanggal lain ya.'
       if (st.holidays.some((h) => h.tanggal >= f.dari && h.tanggal <= f.sampai)) return 'Ada hari libur nasional di rentang itu — tidak perlu ambil cuti di hari libur.'
-      const lt = aktifCuti(st, ME).find((l) => l.name === f.jenis); if (!lt.tanpaKuota && usedOf(f.jenis) + days(f.dari, f.sampai) > lt.kuota) return 'Kuota cutimu tidak cukup untuk rentang tanggal ini.'
+      const lt = aktifCuti(st, ME).find((l) => l.name === f.jenis); if (usedOf(f.jenis) + days(f.dari, f.sampai) > lt.kuota) return 'Kuota cutimu tidak cukup untuk rentang tanggal ini.'
       if (f.sampai > st.employees.find((e) => e.id === ME).end) return 'Cuti tidak boleh melewati tanggal akhir kontrak.'
       return ''
     }} />

@@ -24,22 +24,22 @@ const spanWd = (s, bid, y, m, d, n) => { const out = []; const dt = new Date(y, 
 
 // ---------- Data contoh ----------
 const PLAN = { // [tahun, bulan, tanggal, hari, jenis?]
-  e0: [[2026, 9, 1, 3, 'Dinas Luar'], [2025, 3, 10, 3], [2025, 6, 16, 3], [2025, 9, 8, 2], [2025, 12, 22, 2], [2026, 3, 9, 2], [2026, 7, 13, 3], [2026, 9, 21, 1]],
-  e1: [[2026, 5, 20, 1, 'Izin Sakit (tanpa surat dokter)'], [2026, 10, 7, 1, 'Izin Sakit (tanpa surat dokter)'], [2025, 2, 3, 3], [2025, 5, 12, 3], [2025, 8, 18, 3], [2025, 12, 15, 3], [2026, 4, 6, 2], [2026, 8, 10, 5]],
-  e2: [[2026, 2, 3, 2, 'Cuti Sakit'], [2026, 7, 6, 1, 'Izin Sakit (tanpa surat dokter)'], [2025, 4, 7, 2], [2025, 8, 11, 2], [2025, 11, 10, 2], [2026, 5, 18, 1], [2026, 9, 14, 2]],
+  e0: [[2025, 3, 10, 3], [2025, 6, 16, 3], [2025, 9, 8, 2], [2025, 12, 22, 2], [2026, 3, 9, 2], [2026, 7, 13, 3], [2026, 9, 21, 1]],
+  e1: [[2026, 5, 20, 1, 'Cuti Sakit'], [2026, 10, 7, 1, 'Cuti Sakit'], [2025, 2, 3, 3], [2025, 5, 12, 3], [2025, 8, 18, 3], [2025, 12, 15, 3], [2026, 4, 6, 2], [2026, 8, 10, 5]],
+  e2: [[2026, 2, 3, 2, 'Cuti Sakit'], [2026, 7, 6, 1, 'Cuti Sakit'], [2025, 4, 7, 2], [2025, 8, 11, 2], [2025, 11, 10, 2], [2026, 5, 18, 1], [2026, 9, 14, 2]],
   e3: [[2025, 1, 20, 3], [2025, 4, 14, 3], [2025, 7, 7, 3], [2025, 10, 6, 3], [2026, 2, 9, 3], [2026, 5, 4, 3], [2026, 7, 20, 3], [2026, 9, 7, 2], [2026, 10, 26, 1]],
-  e4: [[2025, 3, 3, 2], [2025, 6, 9, 3], [2025, 10, 20, 3], [2026, 3, 16, 2], [2026, 6, 22, 1], [2026, 8, 3, 4, 'Cuti Sakit'], [2026, 4, 21, 2, 'Izin Sakit (tanpa surat dokter)']],
+  e4: [[2025, 3, 3, 2], [2025, 6, 9, 3], [2025, 10, 20, 3], [2026, 3, 16, 2], [2026, 6, 22, 1], [2026, 8, 3, 4, 'Cuti Sakit'], [2026, 4, 21, 2, 'Cuti Sakit']],
   e5: [[2025, 2, 17, 3], [2025, 7, 21, 3], [2025, 12, 1, 3], [2026, 6, 8, 2]],
-  e6: [[2026, 6, 8, 4, 'Dinas Luar'], [2026, 10, 12, 2, 'Dinas Luar'], [2025, 3, 24, 3], [2025, 8, 4, 3], [2025, 11, 17, 3]],
-  e7: [[2026, 11, 2, 2, 'Izin Resmi'], [2025, 4, 21, 3], [2025, 7, 14, 3], [2025, 9, 22, 2], [2025, 12, 8, 2], [2026, 1, 26, 3], [2026, 4, 13, 3], [2026, 6, 15, 3], [2026, 8, 24, 3], [2026, 10, 19, 4]],
-  e8: [[2026, 3, 9, 2, 'Cuti Sakit'], [2026, 9, 14, 1, 'Izin Resmi']],
-  e9: [[2025, 4, 14, 3], [2025, 8, 18, 2], [2025, 12, 22, 3], [2026, 2, 23, 3], [2026, 6, 22, 2], [2026, 10, 5, 3], [2026, 8, 10, 2, 'Dinas Luar']],
-  e10: [[2025, 6, 9, 3], [2025, 10, 13, 3], [2026, 4, 13, 2], [2026, 7, 13, 3], [2026, 9, 21, 1, 'Izin Sakit (tanpa surat dokter)']],
+  e6: [[2025, 3, 24, 3], [2025, 8, 4, 3], [2025, 11, 17, 3]],
+  e7: [[2025, 4, 21, 3], [2025, 7, 14, 3], [2025, 9, 22, 2], [2025, 12, 8, 2], [2026, 1, 26, 3], [2026, 4, 13, 3], [2026, 6, 15, 3], [2026, 8, 24, 3], [2026, 10, 19, 4]],
+  e8: [[2026, 3, 9, 2, 'Cuti Sakit']],
+  e9: [[2025, 4, 14, 3], [2025, 8, 18, 2], [2025, 12, 22, 3], [2026, 2, 23, 3], [2026, 6, 22, 2], [2026, 10, 5, 3]],
+  e10: [[2025, 6, 9, 3], [2025, 10, 13, 3], [2026, 4, 13, 2], [2026, 7, 13, 3], [2026, 9, 21, 1, 'Cuti Sakit']],
   e11: [[2025, 3, 17, 3], [2025, 7, 7, 3], [2025, 11, 3, 2], [2026, 1, 12, 3], [2026, 4, 27, 3], [2026, 7, 6, 3], [2026, 9, 7, 3], [2026, 11, 9, 3]],
-  e12: [[2026, 5, 4, 1, 'Izin Sakit (tanpa surat dokter)']],
+  e12: [[2026, 5, 4, 1, 'Cuti Sakit']],
   e13: [[2025, 5, 19, 3], [2025, 9, 8, 3], [2025, 12, 15, 3], [2026, 3, 2, 3], [2026, 8, 3, 6], [2026, 10, 26, 2, 'Cuti Sakit']],
-  e15: [[2025, 5, 5, 3], [2025, 10, 20, 3], [2026, 3, 30, 3], [2026, 8, 24, 3], [2026, 10, 12, 1, 'Izin Resmi']],
-  e16: [[2025, 7, 14, 3], [2026, 1, 19, 2], [2026, 6, 29, 3], [2026, 9, 7, 2, 'Izin Sakit (tanpa surat dokter)']],
+  e15: [[2025, 5, 5, 3], [2025, 10, 20, 3], [2026, 3, 30, 3], [2026, 8, 24, 3]],
+  e16: [[2025, 7, 14, 3], [2026, 1, 19, 2], [2026, 6, 29, 3], [2026, 9, 7, 2, 'Cuti Sakit']],
   // Akun demo Jakarta HQ, Bandung & Palangkaraya (9 Des): pola cuti berbeda supaya Yearbook 2026 punya persona beragam
   e18: [[2025, 8, 15, 1], [2026, 4, 3, 1], [2026, 8, 14, 1], [2026, 10, 30, 1], [2026, 6, 1, 1]],
   e19: [[2025, 10, 15, 2], [2026, 6, 17, 2]],
@@ -47,7 +47,7 @@ const PLAN = { // [tahun, bulan, tanggal, hari, jenis?]
   e22: [[2025, 11, 12, 2], [2026, 5, 13, 1]],
   e24: [[2026, 7, 8, 2], [2026, 10, 14, 1]],
   e25: [[2026, 2, 10, 2], [2026, 9, 2, 3]],
-  e14: [[2025, 6, 23, 3], [2025, 10, 6, 3], [2026, 2, 9, 2], [2026, 5, 11, 3], [2026, 9, 28, 2], [2026, 6, 15, 2, 'Izin Resmi']],
+  e14: [[2025, 6, 23, 3], [2025, 10, 6, 3], [2026, 2, 9, 2], [2026, 5, 11, 3], [2026, 9, 28, 2]],
 }
 const PROFIL = { e0: [0.03, 1], e1: [0.14, 2], e2: [0.06, 7], e3: [0.04, 1], e4: [0.09, 4], e5: [0.05, 0], e6: [0.02, 0], e7: [0.05, 2], e8: [0.11, 3], e9: [0.08, 1], e10: [0.1, 5], e11: [0.03, 0], e12: [0.12, 3], e13: [0.05, 2], e14: [0.04, 1], e15: [0.03, 0], e16: [0.09, 2], e17: [0.06, 1], e18: [0.03, 0], e19: [0.005, 0], e20: [0.05, 1], e21: [0.04, 0], e22: [0.06, 1], e23: [0.04, 0], e24: [0.03, 0], e25: [0.05, 1] } // [peluang terlambat/hari, tidak absen/tahun]
 const ALASAN = ['Acara keluarga', 'Liburan keluarga', 'Urusan pribadi', 'Mudik', 'Istirahat', 'Pernikahan saudara']
@@ -102,13 +102,10 @@ export function leaveYear(s, empId, y) {
   // Cuti bersama yang di Branch ini memotong jatah cuti tahunan
   const cb = (s.workCal?.[e.branch]?.cutiBersama === 'potong') ? s.holidays.filter((h) => h.jenis === 'Cuti bersama' && h.tanggal.startsWith(String(y)) && h.tanggal <= DATA_SAMPAI && (s.workCal[e.branch].hari || []).includes(dow(h.tanggal))).length : 0
   const pakai = lt ? adj?.terpakai ?? used(lt, y) + cb : 0
-  const tipe = (n) => s.leaveTypes.find((t) => t.name === n)
-  const long = mine.filter((l) => l.status !== 'Rejected' && tipe(l.jenis)?.maksBerturut && l.hari > tipe(l.jenis).maksBerturut).map((l) => ({ ...l, maks: tipe(l.jenis).maksBerturut }))
   return {
     lt, kuota: lt?.kuota || 0, carry, carryBulan: prev?.carry || 0, bonus, adj, jatah, pakai, sisa: jatah - pakai, lebih: Math.max(0, pakai - jatah),
     pending: mine.filter((l) => l.status === 'Waiting' && l.jenis === lt?.name).reduce((a, b) => a + b.hari, 0),
-    semua: mine.filter((l) => l.status === 'Approved' && (tipe(l.jenis)?.kelompok || 'Cuti') === 'Cuti').reduce((a, b) => a + b.hari, 0), long, cb,
-    izin: mine.filter((l) => l.status === 'Approved' && tipe(l.jenis)?.kelompok === 'Izin').reduce((a, b) => a + b.hari, 0),
+    semua: mine.filter((l) => l.status === 'Approved').reduce((a, b) => a + b.hari, 0), cb,
     terakhir: s.leaves.filter((l) => l.emp === empId && l.status === 'Approved').sort((a, b) => b.dari.localeCompare(a.dari))[0],
   }
 }
@@ -123,7 +120,10 @@ export function overflowByMonth(s, empId, y) {
 }
 
 // ---------- Absensi ----------
-export const shiftOf = (s, e) => s.shifts?.find((x) => x.name === e.shift) || s.shifts?.[0] || { name: 'Shift 1', masuk: '08:30', batas: '09:00', pulang: '17:00' }
+// Shift diambil dari Setup Aktivitas › Absensi per Branch (satu sumber; "Master shift admin" dihapus 15 Des)
+export const branchShifts = (s, bid) => (s.absenSetup?.[bid]?.shifts || []).filter((x) => x.aktif && x.nama)
+export const shiftNames = (s, bids) => [...new Set(bids.flatMap((b) => branchShifts(s, b).map((x) => x.nama)))]
+export const shiftOf = (s, e) => { const l = branchShifts(s, e.branch); const x = l.find((z) => z.nama === e.shift) || l[0]; return x ? { name: x.nama, masuk: x.masukDari, batas: x.masukSampai, pulang: x.pulangDari } : { name: 'Shift 1', masuk: '08:30', batas: '09:00', pulang: '17:00' } }
 const addMin = (hhmm, n) => { const t = Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5)) + n; return `${p2(Math.floor(t / 60))}:${p2(t % 60)}` }
 export const jamMasuk = (s, e, menit) => addMin(shiftOf(s, e).batas, menit)
 // Rekap 1 bulan mengikuti kalender kerja Branch yang berlaku saat ini (hari kerja, libur nasional, cuti bersama, libur perusahaan)

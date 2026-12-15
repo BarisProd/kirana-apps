@@ -32,7 +32,7 @@ const Aturan = ({ file, onChange, title }) => (
 )
 
 // =================== CUTI ===================
-const CUTI_BLANK = { id: null, kelompok: 'Cuti', bukti: '', tanpaKuota: false, name: '', kuota: '', maksBerturut: '', durasi: '', carry: '', pakai: 'bulanan', aktifMode: 'langsung', aktifSetelah: '', penerima: '', mulai: '' }
+const CUTI_BLANK = { id: null, name: '', kuota: '', durasi: '', carry: '', pakai: 'bulanan', aktifMode: 'langsung', aktifSetelah: '', penerima: '', mulai: '' }
 export function PengaturanCuti({ go, embedded }) {
   const s = useStore(); const [t, toast] = useToast(); const [tab, setTab] = useState('Active')
   const [f, setF] = useState(null); const [del, setDel] = useState(null); const [dup, setDup] = useState(null)
@@ -41,23 +41,23 @@ export function PengaturanCuti({ go, embedded }) {
   const rows = s.leaveTypes.filter((lt) => cutiTab(lt) === tab)
   const editable = tab === 'Plan' || tab === 'Active'
   const set = (k, v) => setF({ ...f, [k]: v })
-  const valid = f && f.name.trim() && (f.tanpaKuota || Number(f.kuota) > 0) && f.durasi && f.mulai && (f.aktifMode === 'langsung' || Number(f.aktifSetelah) > 0)
+  const valid = f && f.name.trim() && Number(f.kuota) > 0 && f.durasi && f.mulai && (f.aktifMode === 'langsung' || Number(f.aktifSetelah) > 0)
   const save = () => {
-    api.saveType('leaveTypes', f.id, { kelompok: f.kelompok, bukti: f.bukti.trim(), tanpaKuota: !!f.tanpaKuota, name: f.name.trim(), kuota: f.tanpaKuota ? 0 : Number(f.kuota), maksBerturut: Number(f.maksBerturut) || 0, durasi: Number(f.durasi), carry: Number(f.carry) || 0, pakai: f.pakai, aktifSetelah: f.aktifMode === 'langsung' ? 0 : Number(f.aktifSetelah), penerima: f.penerima, mulai: f.mulai })
+    api.saveType('leaveTypes', f.id, { name: f.name.trim(), kuota: Number(f.kuota), durasi: Number(f.durasi), carry: Number(f.carry) || 0, pakai: f.pakai, aktifSetelah: f.aktifMode === 'langsung' ? 0 : Number(f.aktifSetelah), penerima: f.penerima, mulai: f.mulai })
     setF(null); toast('Kategori cuti tersimpan')
   }
   return (
     <>
       {!embedded && <Crumb items={[['Cuti', () => go('cuti')], ['Pengaturan Cuti']]} />}
       <Head embedded={embedded} title="Pengaturan Cuti" sub="Kategori cuti & kuota hari cuti. Tab ditentukan otomatis dari tanggal pengaktifan, durasi aktif, dan carry over." />
-      <Card title="Kategori Cuti & Izin">
+      <Card title="Kategori Cuti">
         <Tabs tabs={['Plan', 'Active', 'Carry Over', 'Inactive']} value={tab} onChange={setTab} />
         <div className="type-list">{rows.length ? rows.map((lt) => (
           <div key={lt.id} className="type-row">
             <strong className="grow">{lt.name}</strong><span className="kpill">{lt.kuota} Hari</span><span className="muted">{fmtDate(lt.mulai)}</span>
             <span className="muted sm">{penerimaLabel(s, lt.penerima)}</span>
             <div className="row-act">
-              {editable && <button className="icon-btn" title="Edit" aria-label={'Edit ' + lt.name} onClick={() => setF({ ...CUTI_BLANK, ...lt, kelompok: lt.kelompok || 'Cuti', bukti: lt.bukti || '', kuota: String(lt.kuota), maksBerturut: String(lt.maksBerturut || ''), carry: String(lt.carry || ''), aktifMode: lt.aktifSetelah ? 'setelah' : 'langsung', aktifSetelah: String(lt.aktifSetelah || '') })}><Icon name="edit" size={18} /></button>}
+              {editable && <button className="icon-btn" title="Edit" aria-label={'Edit ' + lt.name} onClick={() => setF({ ...CUTI_BLANK, ...lt, kuota: String(lt.kuota), carry: String(lt.carry || ''), aktifMode: lt.aktifSetelah ? 'setelah' : 'langsung', aktifSetelah: String(lt.aktifSetelah || '') })}><Icon name="edit" size={18} /></button>}
               {editable && <button className="icon-btn" title="Hapus" aria-label={'Hapus ' + lt.name} onClick={() => setDel(lt)}><Icon name="trash" size={18} /></button>}
               <button className="icon-btn" title="Salin" aria-label={'Salin ' + lt.name} onClick={() => setDup(lt)}><Icon name="layers" size={18} /></button>
             </div>
@@ -78,12 +78,9 @@ export function PengaturanCuti({ go, embedded }) {
       <Modal wide open={!!f} title={f?.id ? 'Edit Kategori' : 'Tambahkan Kategori'} onClose={() => setF(null)} footer={<><Btn kind="ghost" onClick={() => setF(null)}>Batal</Btn><Btn icon="send" disabled={!valid} onClick={save}>Kirim</Btn></>}>
         {f && <>
           <div className="form two">
-            <Field label="Kelompok" hint="Izin = sakit, izin resmi, dinas luar. Tidak dihitung sebagai cuti, tetapi juga bukan tidak absen."><div className="seg">{['Cuti', 'Izin'].map((x) => <button type="button" key={x} className={f.kelompok === x ? 'on' : ''} onClick={() => set('kelompok', x)}>{x}</button>)}</div></Field>
-            <Field label="Bukti yang wajib dilampirkan" hint="Kosongkan bila tidak perlu."><input value={f.bukti} onChange={(e) => set('bukti', e.target.value)} placeholder="Contoh: Surat dokter" /></Field>
             <Field label="Kategori Cuti"><input value={f.name} onChange={(e) => set('name', e.target.value)} placeholder="Masukkan nama kategori cuti (contoh: Annual Leave)" /></Field>
-            <Field label="Kuota Hari">{f.tanpaKuota ? <input disabled value="Tanpa batas kuota" /> : <Num value={f.kuota} onChange={(v) => set('kuota', v)} suffix="Hari" placeholder="Masukkan jumlah hari cuti (angka)" aria-label="Kuota hari" />}<label className="chk-l sm"><input type="checkbox" checked={!!f.tanpaKuota} onChange={(e) => set('tanpaKuota', e.target.checked)} />Tanpa batas kuota (mis. dinas luar)</label></Field>
+            <Field label="Kuota Hari"><Num value={f.kuota} onChange={(v) => set('kuota', v)} suffix="Hari" placeholder="Masukkan jumlah hari cuti (angka)" aria-label="Kuota hari" /></Field>
             <Field label="Durasi Aktif"><select value={f.durasi} onChange={(e) => set('durasi', e.target.value)}><option value="">Pilih tahun cuti aktif</option>{years.map((y) => <option key={y}>{y}</option>)}</select></Field>
-            <Field label="Maks. hari berturut-turut" hint="Batas hari dalam satu kali pengajuan. Kosongkan bila tidak dibatasi. Dipantau di Dashboard Absensi."><Num value={f.maksBerturut} onChange={(v) => set('maksBerturut', v)} suffix="Hari" placeholder="Contoh: 3" aria-label="Maksimal hari berturut-turut" /></Field>
             <Field label="Carry Over" hint="Carry over = sisa cuti tahun lalu yang boleh dipakai tahun depan dengan batas waktu tertentu."><Num value={f.carry} onChange={(v) => set('carry', v)} suffix="Bulan" placeholder="Jumlah bulan carry over (angka)" aria-label="Carry over bulan" /></Field>
           </div>
           <fieldset className="rg"><legend>Waktu Pemakaian Cuti</legend>
@@ -142,15 +139,37 @@ export function TalentSettingCuti({ go, embedded }) {
 // =================== LEMBUR ===================
 const KOMPONEN = ['Persentase Gaji Pokok', 'Nominal Pengali Upah']
 const HARI = ['Hari Kerja', 'Hari Libur', 'Libur Nasional & Cuti Bersama']
-const OV_BLANK = { id: null, name: '', maks: '', komponen: KOMPONEN[0], nominal: '', shift: ['Shift 1'], hari: HARI[0], pengali: [{ dari: 1, sampai: 1, x: 1.5 }] }
+// Pengali lembur dalam persen upah per jam (150% = 1,5× upah/jam). Data lama ber-`x` (kelipatan) dibaca sebagai x × 100.
+export const pctOf = (r) => r.pct ?? (r.x != null && r.x !== '' ? Math.round(Number(r.x) * 100) : '')
+const OV_BLANK = { id: null, name: '', maks: '', komponen: KOMPONEN[0], nominal: '', shift: ['Shift 1'], hari: HARI[0], pengali: [{ dari: 1, sampai: 1, pct: 150 }] }
 const overlap = (rows) => rows.some((a, i) => Number(a.dari) > Number(a.sampai) || rows.some((b, j) => j > i && Number(a.dari) <= Number(b.sampai) && Number(b.dari) <= Number(a.sampai)))
+// Dropdown berisi ceklis (pilih banyak). Tertutup saat klik di luar atau Esc.
+function CheckDrop({ label, options, value, onChange, placeholder = 'Pilih' }) {
+  const [open, setOpen] = useState(false); const ref = React.useRef(null)
+  React.useEffect(() => { if (!open) return; const out = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false) }; const esc = (e) => { if (e.key === 'Escape') setOpen(false) }
+    document.addEventListener('mousedown', out); document.addEventListener('keydown', esc); return () => { document.removeEventListener('mousedown', out); document.removeEventListener('keydown', esc) } }, [open])
+  const pilih = options.filter((o) => value.includes(o))
+  return (
+    <div className="cdrop" ref={ref}>
+      <button type="button" className={`cdrop-btn ${open ? 'on' : ''}`} aria-haspopup="listbox" aria-expanded={open} aria-label={label} onClick={() => setOpen(!open)}>
+        <span className={pilih.length ? '' : 'muted'}>{pilih.length ? pilih.join(', ') : placeholder}</span>
+      </button>
+      {open && <div className="cdrop-menu" role="listbox" aria-multiselectable="true">
+        {options.length ? options.map((o) => <label key={o} className="cdrop-it"><input type="checkbox" className="chk" checked={value.includes(o)} onChange={(e) => onChange(e.target.checked ? [...value, o] : value.filter((x) => x !== o))} />{o}</label>)
+          : <p className="muted sm" style={{ margin: 8 }}>Belum ada shift. Atur di Setup Aktivitas › Absensi.</p>}
+      </div>}
+    </div>
+  )
+}
+
 export function PengaturanLembur({ go, embedded }) {
+  const shiftNames = [...new Set(Object.values(useStore().absenSetup || {}).flatMap((a) => (a.shifts || []).map((z) => z.nama)))] // satu sumber: Setup Aktivitas › Absensi
   const s = useStore(); const [t, toast] = useToast(); const [f, setF] = useState(null); const [del, setDel] = useState(null)
   const [cut, setCut] = useState(s.overtimeSetup)
   const set = (k, v) => setF({ ...f, [k]: v })
   const setP = (i, k, v) => set('pengali', f.pengali.map((r, j) => (j === i ? { ...r, [k]: v } : r)))
   const bentrok = f && overlap(f.pengali)
-  const valid = f && f.name.trim() && Number(f.maks) > 0 && f.shift.length && f.pengali.length && f.pengali.every((r) => Number(r.dari) > 0 && Number(r.sampai) > 0 && Number(r.x) > 0) && !bentrok && (f.komponen !== KOMPONEN[1] || Number(f.nominal) > 0)
+  const valid = f && f.name.trim() && Number(f.maks) > 0 && f.shift.length && f.pengali.length && f.pengali.every((r) => Number(r.dari) > 0 && Number(r.sampai) > 0 && Number(pctOf(r)) > 0) && !bentrok && (f.komponen !== KOMPONEN[1] || Number(f.nominal) > 0)
   return (
     <>
       {!embedded && <Crumb items={[['Lembur', () => go('lembur')], ['Pengaturan Lembur']]} />}
@@ -158,7 +177,7 @@ export function PengaturanLembur({ go, embedded }) {
       <Card title="Kategori Lembur" action={<span className="review-pill">Total Jam Lembur: <b>{s.overtimeTypes.reduce((a, b) => a + Number(b.maks), 0)} jam/bulan</b></span>}>
         <div className="type-list">{s.overtimeTypes.map((o) => (
           <div key={o.id} className="type-row"><div className="grow"><strong>{o.name}</strong><div className="muted sm">{o.hari} · {o.shift.join(', ')} · {o.komponen}{o.komponen === KOMPONEN[1] ? ' ' + rupiah(o.nominal) : ''}</div>
-            <div className="chips">{o.pengali.map((p, i) => <Badge key={i} t="neutral">Jam ke-{p.dari}{p.sampai !== p.dari ? '–' + p.sampai : ''}: {p.x}×</Badge>)}</div></div>
+            <div className="chips">{o.pengali.map((p, i) => <Badge key={i} t="neutral">Jam ke-{p.dari}{p.sampai !== p.dari ? '–' + p.sampai : ''}: {pctOf(p)}%</Badge>)}</div></div>
             <span className="kpill">{o.maks} jam/bulan</span>
             <div className="row-act"><button className="icon-btn" title="Edit" aria-label={'Edit ' + o.name} onClick={() => setF(structuredClone({ ...OV_BLANK, ...o, maks: String(o.maks), nominal: String(o.nominal || '') }))}><Icon name="edit" size={18} /></button>
               <button className="icon-btn" title="Hapus" aria-label={'Hapus ' + o.name} onClick={() => setDel(o)}><Icon name="trash" size={18} /></button>
@@ -171,7 +190,7 @@ export function PengaturanLembur({ go, embedded }) {
       <Aturan title="Aturan dan Kebijakan Lembur" file={cut.aturan} onChange={(v) => setCut({ ...cut, aturan: v })} />
       <div className="row-end"><Btn kind="ghost" onClick={() => setCut(s.overtimeSetup)}>Reset</Btn><Btn onClick={() => { api.setKey('overtimeSetup', cut); toast('Pengaturan lembur tersimpan') }}>Save</Btn></div>
 
-      <Modal wide open={!!f} title={f?.id ? 'Edit Kategori Lembur' : 'Tambahkan Kategori Lembur'} onClose={() => setF(null)} footer={<><Btn kind="ghost" onClick={() => setF(null)}>Batal</Btn><Btn icon="send" disabled={!valid} onClick={() => { api.saveType('overtimeTypes', f.id, { name: f.name.trim(), maks: Number(f.maks), komponen: f.komponen, nominal: Number(f.nominal) || 0, shift: f.shift, hari: f.hari, pengali: f.pengali.map((r) => ({ dari: Number(r.dari), sampai: Number(r.sampai), x: Number(r.x) })) }); setF(null); toast('Kategori lembur tersimpan') }}>Kirim</Btn></>}>
+      <Modal wide open={!!f} title={f?.id ? 'Edit Kategori Lembur' : 'Tambahkan Kategori Lembur'} onClose={() => setF(null)} footer={<><Btn kind="ghost" onClick={() => setF(null)}>Batal</Btn><Btn icon="send" disabled={!valid} onClick={() => { api.saveType('overtimeTypes', f.id, { name: f.name.trim(), maks: Number(f.maks), komponen: f.komponen, nominal: Number(f.nominal) || 0, shift: f.shift, hari: f.hari, pengali: f.pengali.map((r) => ({ dari: Number(r.dari), sampai: Number(r.sampai), pct: Number(pctOf(r)) })) }); setF(null); toast('Kategori lembur tersimpan') }}>Kirim</Btn></>}>
         {f && <>
           <div className="form two">
             <Field label="Nama Kategori"><input value={f.name} onChange={(e) => set('name', e.target.value)} placeholder="Contoh: Lembur Hari Libur" /></Field>
@@ -179,15 +198,15 @@ export function PengaturanLembur({ go, embedded }) {
             <Field label="Tipe Komponen Pengali Upah"><select value={f.komponen} onChange={(e) => set('komponen', e.target.value)}>{KOMPONEN.map((k) => <option key={k}>{k}</option>)}</select></Field>
             {f.komponen === KOMPONEN[1] ? <Field label="Nominal Pengali Upah"><Num value={f.nominal} onChange={(v) => set('nominal', v)} suffix="Rp/jam" aria-label="Nominal pengali upah" /></Field> : <Field label="Dasar upah"><input disabled value="Upah per jam dari Gaji Pokok" /></Field>}
             <Field label="Aktif Pada Hari" hint="Jenis hari mengikuti Master Calendar."><select value={f.hari} onChange={(e) => set('hari', e.target.value)}>{HARI.map((h) => <option key={h}>{h}</option>)}</select></Field>
-            <div className="field"><span className="field-l">Jadwal Shift</span><div className="mod-row">{s.shifts.map((z) => z.name).map((x) => <label key={x} className={`mod ${f.shift.includes(x) ? 'on' : ''}`}><input type="checkbox" checked={f.shift.includes(x)} onChange={(e) => set('shift', e.target.checked ? [...f.shift, x] : f.shift.filter((y) => y !== x))} />{x}</label>)}</div></div>
+            <div className="field"><span className="field-l">Jadwal Shift</span><CheckDrop label="Jadwal Shift" options={shiftNames} value={f.shift} onChange={(v) => set('shift', v)} placeholder="Pilih shift" /></div>
           </div>
           <hr /><strong>Pengali upah tiap jam</strong>
           {f.pengali.map((r, i) => (
             <div key={i} className="pengali-row"><Field label="Jam ke-"><Num value={r.dari} onChange={(v) => setP(i, 'dari', v)} aria-label={`Baris ${i + 1} jam mulai`} /></Field><Field label="sampai jam ke-"><Num value={r.sampai} onChange={(v) => setP(i, 'sampai', v)} aria-label={`Baris ${i + 1} jam akhir`} /></Field>
-              <Field label="Pengali"><span className="num"><input inputMode="decimal" value={r.x} onChange={(e) => setP(i, 'x', e.target.value.replace(/[^\d.]/g, ''))} aria-label={`Baris ${i + 1} pengali`} /><em>× upah/jam</em></span></Field>
+              <Field label="Pengali"><span className="num"><input inputMode="decimal" value={pctOf(r)} onChange={(e) => setP(i, 'pct', e.target.value.replace(/[^\d.]/g, ''))} aria-label={`Baris ${i + 1} pengali`} /><em>% upah/jam</em></span></Field>
               <button type="button" className="icon-btn" title="Hapus baris" aria-label={`Hapus baris ${i + 1}`} disabled={f.pengali.length === 1} onClick={() => set('pengali', f.pengali.filter((_, j) => j !== i))}><Icon name="trash" size={18} /></button></div>))}
           {bentrok && <div className="err"><p>Rentang jam tumpang tindih atau terbalik. Tiap jam hanya boleh masuk satu baris.</p></div>}
-          <Btn kind="ghost" icon="plus" onClick={() => { const last = Math.max(...f.pengali.map((r) => Number(r.sampai) || 0)); set('pengali', [...f.pengali, { dari: last + 1, sampai: last + 1, x: 2 }]) }}>Tambah rentang jam</Btn>
+          <Btn kind="ghost" icon="plus" onClick={() => { const last = Math.max(...f.pengali.map((r) => Number(r.sampai) || 0)); set('pengali', [...f.pengali, { dari: last + 1, sampai: last + 1, pct: 200 }]) }}>Tambah rentang jam</Btn>
         </>}
       </Modal>
       <Confirm open={del} yes="Hapus" text={<>Hapus kategori <b>{del?.name}</b>?</>} onNo={() => setDel(null)} onYes={() => { api.deleteType('overtimeTypes', del.id); setDel(null); toast('Kategori lembur dihapus') }} />{t}
