@@ -22,7 +22,7 @@ export const fmtDate = (d) => {
 }
 
 export const ApprovalLine = ({ line }) => (
-  <ol className="aline">{(line || []).map((l, i) => <li key={i} className={l.status.toLowerCase()}><span className="aline-dot">{l.status === 'Approved' ? <Icon name="check" size={12} /> : i + 1}</span>{l.by}<Badge>{l.status}</Badge></li>)}</ol>
+  <ol className="aline">{(line || []).map((l, i) => <li key={i} className={l.status.toLowerCase()}><span className="aline-dot">{l.status === 'Approved' ? <Icon name="check" size={12} /> : i + 1}</span>{l.by}{l.via ? <small className="muted"> (dilewati, disetujui HR)</small> : null}<Badge>{l.status}</Badge></li>)}</ol>
 )
 
 // Data pembentuk Excel remunerasi (template HCMS blok AFTER): Per Bulan & Sisa Kontrak.

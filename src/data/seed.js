@@ -269,6 +269,8 @@ const baseSeed = () => ({
   leavePolicy: 'aturan-kebijakan-penggunaan-cuti-012.pdf',
   leaveAdjust: [], // log Talent Setting: { emp, kategori, kuota, terpakai, at, by }
   leaves: [
+    // contoh approval atasan: anggota tim Annisa (Head of Product) menunggu persetujuannya
+    { id: 'l-apv1', emp: 'e5', jenis: 'Cuti Tahunan', dari: '2026-12-28', sampai: '2026-12-30', hari: 3, alasan: 'Liburan akhir tahun bersama keluarga', status: 'Waiting', diajukanAt: '2026-12-14 09:12', line: [{ by: 'Atasan langsung', status: 'Waiting' }, { by: 'HR', status: 'Waiting' }] },
     { id: 'l1', emp: 'e0', jenis: 'Cuti Tahunan', dari: '2026-11-20', sampai: '2026-11-21', hari: 2, alasan: 'Acara keluarga', status: 'Waiting', line: [{ by: 'Atasan', status: 'Approved' }, { by: 'HR', status: 'Waiting' }] },
     { id: 'l3', emp: 'e0', jenis: 'Cuti Tidak Dibayar', dari: '2026-11-16', sampai: '2026-11-17', hari: 2, alasan: 'Urusan keluarga di luar kota', status: 'Approved', line: [{ by: 'Atasan', status: 'Approved' }, { by: 'HR', status: 'Approved' }] },
     { id: 'l2', emp: 'e5', jenis: 'Cuti Sakit', dari: '2026-10-14', sampai: '2026-10-14', hari: 1, alasan: 'Demam', status: 'Approved', line: [{ by: 'Atasan', status: 'Approved' }, { by: 'HR', status: 'Approved' }] },
@@ -283,6 +285,7 @@ const baseSeed = () => ({
   remunAdj: { 'b1|November 2026': { e0: { additions: [{ tipe: 'Bonus', notes: 'Bonus kinerja Q3', nominal: 1500000 }], deductions: [] } } },
   overtimeSetup: { cutDari: 21, cutSampai: 20, aturan: 'aturan-lembur-2026.pdf' },
   overtimes: [
+    { id: 'ot-apv1', emp: 'e3', judul: 'Rekap data dashboard akhir tahun', tanggal: '2026-12-12', sampai: '2026-12-12', hari: 1, jam: '18:00–21:00', istirahat: 0, durasi: 3, tipe: 'Lembur Hari Kerja', status: 'Waiting', diajukanAt: '2026-12-13 08:40', line: [{ by: 'Atasan langsung', status: 'Waiting' }, { by: 'HR', status: 'Waiting' }] },
     { id: 'ot1', emp: 'e5', judul: 'Rilis aplikasi v2', tanggal: '2026-11-08', jam: '19:00–22:00', durasi: 3, tipe: 'Lembur Hari Kerja', status: 'Approved' },
     { id: 'ot2', emp: 'e1', judul: 'Migrasi server', tanggal: '2026-11-09', jam: '20:00–23:00', durasi: 3, tipe: 'Lembur Hari Libur', status: 'Waiting' },
   ],
@@ -293,6 +296,7 @@ const baseSeed = () => ({
   ],
   reimburseSetup: { tahun: 2026, aturan: '' },
   reimbursements: [
+    { id: 'rb-apv1', emp: 'e5', jenis: 'Kesehatan', judul: 'Periksa dokter umum', tanggal: '2026-12-10', sampai: '2026-12-10', nominal: 350000, status: 'Waiting', diajukanAt: '2026-12-11 10:05', line: [{ by: 'Atasan langsung', status: 'Waiting' }, { by: 'Manager', status: 'Waiting' }, { by: 'HR', status: 'Waiting' }] },
     { id: 'rb1', emp: 'e5', jenis: 'Kesehatan', judul: 'Periksa dokter', tanggal: '2026-11-03', nominal: 350000, status: 'Approved' },
     { id: 'rb2', emp: 'e0', jenis: 'Kacamata', judul: 'Lensa baru', tanggal: '2026-11-05', nominal: 1200000, status: 'Waiting' },
   ],

@@ -60,3 +60,17 @@
 
 /* v1.3.12 tahap talent: tidak lolos */
 .ta .tahap li.fail .tp-dot{background:#fbe3df;color:#b3261e;border-color:#f0b9b2}.ta .tahap li.fail .tp-t small{color:#b3261e;font-weight:700}
+/* Approval atasan */
+.ta .apv-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media (min-width:900px){.ta .apv-grid{grid-template-columns:repeat(4,1fr)}}
+.ta .apv-tile{position:relative;display:grid;justify-items:center;gap:6px;padding:18px 10px;min-height:112px;border:0;border-radius:var(--r);background:#fff;box-shadow:var(--sh);color:var(--g);text-align:center}
+.ta .apv-tile strong{color:var(--k)}
+.ta .apv-tile:hover{box-shadow:0 0 0 2px var(--l),var(--sh)}
+.ta .apv-badge{min-width:26px;height:26px;padding:0 8px;border-radius:999px;background:var(--bad);color:#fff;font-weight:800;font-size:.85rem;display:grid;place-items:center}
+.ta .apv-list{list-style:none;margin:0;padding:0;display:grid;gap:10pt}
+.ta .apv-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:#fff;border-radius:var(--r);box-shadow:var(--sh);padding:12px 14px;min-height:64px}
+.ta .apv-row .grow{display:grid;gap:2px}
+.ta .apv-row:hover{box-shadow:0 0 0 2px var(--l),var(--sh)}
+.ta .apv-det{display:grid;gap:16px;max-width:860px}
+.ta .apv-act{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ta .apv-tile{align-content:start}.ta .apv-tile small{min-height:26px;display:grid;place-items:center}

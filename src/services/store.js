@@ -1,6 +1,7 @@
 // Data layer terpusat. Mode 'mock' = state di memori (hilang saat reload, TIDAK pakai localStorage).
 // Mode 'firestore' (VITE_DATA_SOURCE=firestore + VITE_FIREBASE_*): tiap koleksi disinkron ke Cloud Firestore lewat services/cloud.js,
 // jadi Admin, Public, dan App melihat data yang sama. Panduan: docs/FIREBASE.md
+import { curStep } from './approval.js'
 import { useSyncExternalStore, createContext, useContext } from 'react'
 import { seed } from '../data/seed.js'
 import { DEFAULT_SETUP, calcRemunRow } from './payroll.js'
@@ -95,6 +96,14 @@ function closeJit(s, j, status, text) {
 }
 const addMonths = (iso, n) => { const d = new Date(iso); d.setMonth(d.getMonth() + n); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}` }
 
+// Notifikasi approval: ke atasan yang gilirannya menyetujui, dan ke pengaju saat keputusan akhir
+const APV_LBL = { leaves: ['Cuti', 'cuti'], overtimes: ['Lembur', 'lembur'], reimbursements: ['Reimbursement', 'reimbursement'], resigns: ['Resign', 'resign'] }
+function apvNotify(s, col, it) {
+  const [lbl, menu] = APV_LBL[col] || []; if (!lbl) return
+  const nama = s.employees.find((e) => e.id === it.emp)?.name || 'Karyawan'; const waktu = today() + ' ' + nowTime()
+  if (it.status === 'Waiting') { const c = curStep(s, it); if (c && !c.hr && c.emp && !(it.line || []).some((l) => l.notif === c.i)) { it.line[c.i].notif = c.i; s.inbox.unshift({ id: uid('n'), to: 'talent', emp: c.emp, judul: `Perlu persetujuanmu: ${lbl}`, isi: `${nama} mengajukan ${lbl.toLowerCase()}. Tinjau di menu Approval.`, waktu, menu: 'approval' }) } }
+  else s.inbox.unshift({ id: uid('n'), to: 'talent', emp: it.emp, judul: `${lbl} ${it.status === 'Approved' ? 'disetujui' : 'ditolak'}`, isi: `Pengajuan ${lbl.toLowerCase()}mu ${it.status === 'Approved' ? 'sudah disetujui' : 'ditolak'}.`, waktu, menu })
+}
 export const api = {
   // Pendaftaran kandidat dari halaman lowongan publik
   registerCandidate: (d) => { const pid = uid('p'); update((s) => {
@@ -294,23 +303,41 @@ export const api = {
   clock: (kind, foto = '') => update((s) => { s.clock[kind] = nowTime(); s.clock[kind + 'Foto'] = foto; if (kind === 'out') s.attendance.unshift({ emp: ME, tanggal: today(), masuk: s.clock.in, pulang: s.clock.out, status: s.clock.in > '09:00' ? 'Terlambat' : 'Hadir', lokasi: 'Kantor Jakarta', fotoMasuk: s.clock.inFoto, fotoPulang: s.clock.outFoto }) }),
   request: (col, item, modul) => update((s) => {
     const line = s.approvalLine.find((a) => a.modul === modul)
-    s[col].unshift({ id: uid(col), status: 'Waiting', diajukanAt: today() + ' ' + nowTime(), line: line?.aktif ? line.level.map((by) => ({ by, status: 'Waiting' })) : [{ by: 'HR', status: 'Waiting' }], ...item })
+    const it = { id: uid(col), status: 'Waiting', diajukanAt: today() + ' ' + nowTime(), line: line?.aktif ? line.level.map((by) => ({ by, status: 'Waiting' })) : [{ by: 'HR', status: 'Waiting' }], ...item }
+    s[col].unshift(it); apvNotify(s, col, it)
   }),
-  decide: (col, id, ok, by = 'HR') => update((s) => {
-    const it = s[col].find((x) => x.id === id)
-    if (it.line) { const step = it.line.find((l) => l.status === 'Waiting'); if (step) { step.status = ok ? 'Approved' : 'Rejected'; step.at = today() + ' ' + nowTime() } }
-    const done = !it.line || it.line.every((l) => l.status === 'Approved')
+  // Keputusan satu langkah approval. oleh = id karyawan atasan (kosong = admin/HR). Langkah atasan yang jabatannya kosong ditandai Skip.
+  decide: (col, id, ok, by = 'HR', oleh = '', catatan = '') => update((s) => {
+    const it = s[col].find((x) => x.id === id); if (!it) return
+    if (!it.line?.length) it.line = [{ by: 'HR', status: 'Waiting' }]
+    const c = curStep(s, it); const at = today() + ' ' + nowTime()
+    if (c) { it.line.forEach((l, i) => { if (i < c.i && l.status === 'Waiting') l.status = 'Skip' }); Object.assign(it.line[c.i], { status: ok ? 'Approved' : 'Rejected', at, ...(oleh ? { oleh } : {}), ...(catatan ? { catatan } : {}) }) }
+    const done = it.line.every((l) => l.status === 'Approved' || l.status === 'Skip')
     it.status = !ok ? 'Rejected' : done ? 'Approved' : 'Waiting'
+    apvNotify(s, col, it)
+  }),
+  // HR (web Admin) memutuskan saat langkah atasan/manager masih berjalan (melewati mereka).
+  // Setuju: semua langkah yang masih menunggu ikut tercentang (ditandai via HR). Tolak: langkah atasan yang belum diproses = Skip, HR = Rejected.
+  decideHR: (col, id, ok) => update((s) => {
+    const it = s[col].find((x) => x.id === id); if (!it) return
+    if (!it.line?.length) it.line = [{ by: 'HR', status: 'Waiting' }]
+    const at = today() + ' ' + nowTime()
+    it.line.forEach((l) => { if (l.status !== 'Waiting') return; const hr = /^hr\b/i.test(l.by); if (ok) Object.assign(l, { status: 'Approved', at, ...(hr ? {} : { via: 'HR' }) }); else Object.assign(l, hr ? { status: 'Rejected', at } : { status: 'Skip' }) })
+    if (!ok && !it.line.some((l) => l.status === 'Rejected')) it.line.push({ by: 'HR', status: 'Rejected', at })
+    it.status = ok ? 'Approved' : 'Rejected'
+    apvNotify(s, col, it)
   }),
   acceptInventory: (id, d = {}) => update((s) => { Object.assign(s.inventories.find((x) => x.id === id), { status: 'Accepted', diterima: today(), ...d }) }),
   reportInventory: (id, catatan) => update((s) => { const it = s.inventories.find((x) => x.id === id); Object.assign(it, { status: 'Dilaporkan', laporan: catatan }); s.inbox.unshift({ id: uid('n'), to: 'admin', judul: 'Inventaris dilaporkan tidak sesuai', isi: `${it.item} (${it.nomor}): ${catatan}`, waktu: today() + ' ' + nowTime() }) }),
   // Resign dari talent: daftar pengembalian barang + notifikasi ke admin operasional & Branch
   submitResign: (d) => { const id = uid('rs'); update((s) => {
     const e = s.employees.find((x) => x.id === d.emp)
-    s.resigns.push({ id, emp: d.emp, alasan: d.alasan, catatan: d.catatan, lastDay: d.lastDay, diajukan: today(), lampiran: d.lampiran, status: 'Waiting', inventaris: d.returns.length ? 'Belum lengkap' : 'Tidak ada', returns: d.returns.map((r) => ({ ...r, cek: 'Menunggu pemeriksaan' })) })
+    const rl = s.approvalLine.find((a) => a.modul === 'Resign')
+    s.resigns.push({ id, emp: d.emp, alasan: d.alasan, catatan: d.catatan, lastDay: d.lastDay, diajukan: today(), diajukanAt: today() + ' ' + nowTime(), lampiran: d.lampiran, status: 'Waiting', line: rl?.aktif ? rl.level.map((by) => ({ by, status: 'Waiting' })) : [{ by: 'HR', status: 'Waiting' }], inventaris: d.returns.length ? 'Belum lengkap' : 'Tidak ada', returns: d.returns.map((r) => ({ ...r, cek: 'Menunggu pemeriksaan' })) })
     d.returns.forEach((r) => { const it = s.inventories.find((x) => x.id === r.inv); if (it) it.status = 'Proses pengembalian' })
     const isi = `${e.name} mengajukan resign (hari terakhir ${d.lastDay}). ${d.returns.length} barang perlu diperiksa saat pengembalian.`
     s.inbox.unshift({ id: uid('n'), to: 'admin', judul: 'Resign: cek pengembalian barang', isi, waktu: today() + ' ' + nowTime(), link: 'resign/' + id })
+    apvNotify(s, 'resigns', s.resigns[s.resigns.length - 1])
     s.inbox.unshift({ id: uid('n'), to: 'branch', branch: e.branch, judul: 'Resign: cek pengembalian barang', isi, waktu: today() + ' ' + nowTime(), link: 'data-karyawan' })
   }); return id },
   checkReturn: (rid, inv, d) => update((s) => {

@@ -2,7 +2,7 @@
 // Fase: 'kandidat' (pelamar/proses hiring, belum pernah punya kontrak) · 'aktif' (kontrak berjalan) · 'resign' (resign disetujui, kontrak belum berakhir) · 'selesai' (kontrak berakhir, belum ada kontrak baru)
 export const KARIER = [['lowongan', 'Lowongan & Tawaran'], ['jadwal', 'Jadwal Wawancara'], ['pretest', 'Pre-test']]
 // Disembunyikan & tidak bisa diakses saat kontrak berakhir, sampai talent punya kontrak baru
-export const KERJA_TUTUP = ['absensi', 'rekap', 'cuti', 'lembur', 'reimbursement', 'inventaris', 'resign', 'event', 'karyawan', 'feedback', 'review']
+export const KERJA_TUTUP = ['approval', 'absensi', 'rekap', 'cuti', 'lembur', 'reimbursement', 'inventaris', 'resign', 'event', 'karyawan', 'feedback', 'review']
 // Default (21 Nov): saat kontrak aktif ketiga menu karier DISEMBUNYIKAN; terbuka saat notice period (resign disetujui), kontrak berakhir, atau belum punya kontrak.
 export const DEFAULT_ACCESS = { lowongan: { aktif: 'sembunyi', resign: true }, jadwal: { aktif: 'sembunyi', resign: true }, pretest: { aktif: 'sembunyi', resign: true } }
 export const PHASES = [['aktif', 'Kontrak aktif'], ['resign', 'Resign disetujui'], ['selesai', 'Kontrak berakhir']]

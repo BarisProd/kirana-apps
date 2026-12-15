@@ -18,6 +18,8 @@ import { leaveDates } from '../../services/attendance.js'
 import { aktifCuti, useLookup, fmtDate, ApprovalLine, TalentBio, bioOf } from './shared.jsx'
 import { copyText } from '../lib/clipboard.js'
 import { DISCLAIMER } from '../data/disclaimer.js'
+import { ApprovalPanel } from './approval.jsx'
+import { hasTeam, myQueue } from '../../services/approval.js'
 import { DocView } from './docEditor.jsx'
 import { RichText, htmlText } from '../components/RichText.jsx'
 import { Sticker, ArtHead } from '../components/Sticker.jsx'
@@ -89,6 +91,8 @@ function RequestPage({ page, sub, go, title, desc, col, modul, cols, form, valid
 }
 // Aplikasi karyawan: daftar ringkas (judul, tanggal, status) menggantikan tabel; status berbahasa Indonesia
 const APP_UI = typeof window !== 'undefined' && !!window.KIRANA_APP
+// Isian nominal: tiap 3 angka diberi koma (1,250,000). Yang disimpan tetap angka polos.
+export const MoneyInput = ({ value, onChange, ...p }) => <input type="text" inputMode="numeric" autoComplete="off" placeholder="0" {...p} value={String(value ?? '').replace(/\D/g, '').replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',')} onChange={(e) => onChange(e.target.value.replace(/\D/g, ''))} />
 export const STATUS_ID = { Approved: ['Disetujui', 'ok'], Waiting: ['Menunggu', 'warn'], Rejected: ['Ditolak', 'bad'] }
 function ReqList({ rows, cols, onOpen, empty }) {
   if (!rows.length) return <Empty {...empty} />
@@ -184,8 +188,8 @@ export function ReimburseT({ sub, go }) {
         <Field label="Jenis klaim"><select value={f.jenis} onChange={(e) => setF({ ...f, jenis: e.target.value })}>{st.reimburseTypes.map((o) => <option key={o.name}>{o.name}</option>)}</select></Field>
         <Field label="Judul"><input value={f.judul} onChange={(e) => setF({ ...f, judul: e.target.value })} placeholder="Contoh: Rawat jalan klinik" /></Field>
         {APP_UI ? <><Field label="Tanggal pengeluaran" hint="Ketuk tanggal mulai, lalu tanggal selesai. Satu hari: ketuk sekali."><LeaveCal plain s={st} bid={st.employees.find((e) => e.id === ME)?.branch || 'b1'} dari={f.tanggal} sampai={f.sampai} onChange={(r) => setF({ ...f, tanggal: r.dari, sampai: r.sampai })} /></Field>
-          <Field label="Nominal (Rp)"><input type="number" inputMode="numeric" value={f.nominal} onChange={(e) => setF({ ...f, nominal: e.target.value })} /></Field></>
-        : <div className="form two"><Field label="Dari tanggal"><input type="date" value={f.tanggal} onChange={(e) => setF({ ...f, tanggal: e.target.value, sampai: (f.sampai || '') < e.target.value ? e.target.value : f.sampai })} /></Field><Field label="Sampai tanggal"><input type="date" min={f.tanggal} value={f.sampai} onChange={(e) => setF({ ...f, sampai: e.target.value })} /></Field><Field label="Nominal (Rp)"><input type="number" inputMode="numeric" value={f.nominal} onChange={(e) => setF({ ...f, nominal: e.target.value })} /></Field></div>}
+          <Field label="Nominal (Rp)"><MoneyInput value={f.nominal} onChange={(v) => setF({ ...f, nominal: v })} /></Field></>
+        : <div className="form two"><Field label="Dari tanggal"><input type="date" value={f.tanggal} onChange={(e) => setF({ ...f, tanggal: e.target.value, sampai: (f.sampai || '') < e.target.value ? e.target.value : f.sampai })} /></Field><Field label="Sampai tanggal"><input type="date" min={f.tanggal} value={f.sampai} onChange={(e) => setF({ ...f, sampai: e.target.value })} /></Field><Field label="Nominal (Rp)"><MoneyInput value={f.nominal} onChange={(v) => setF({ ...f, nominal: v })} /></Field></div>}
         <Field label="Bukti (wajib)"><input type="file" multiple /></Field></>,
       aside: (f, st) => { const tp = st.reimburseTypes.find((r) => r.name === f.jenis); return tp ? <Card title="Sisa limit"><div className="big-num">{rupiah(tp.limit - used(tp.name))}</div><p className="muted sm" style={{ margin: 0 }}>dari limit {rupiah(tp.limit)} per tahun</p></Card> : null } }}
     validate={(f, st) => { const lim = st.reimburseTypes.find((r) => r.name === f.jenis)?.limit || 0; if (!f.tanggal) return 'Pilih tanggal pengeluaran dulu.'; if (!Number(f.nominal)) return 'Isi nominal klaim dulu.'; if (used(f.jenis) + Number(f.nominal) > lim) return 'Nominal melebihi sisa limit tahun ini.'; return '' }} />
@@ -475,20 +479,27 @@ export function InboxT({ sub, go }) {
   const s = useStore(); const [tab, setTab0] = useState(() => { try { return sessionStorage.getItem('kirana.inboxTab') || 'Notifikasi' } catch { return 'Notifikasi' } }); const [open, setOpen] = useState(null)
   // Tab terakhir diingat, supaya saat kembali dari percakapan tetap di tab yang sama
   const setTab = (t) => { setTab0(t); try { sessionStorage.setItem('kirana.inboxTab', t) } catch { /* abaikan */ } }
+  React.useEffect(() => { if (sub === 'apv') setTab('Approval') }, [sub])
   const nameOf = (id) => (id === 'hr' ? 'HR' : s.employees.find((e) => e.id === id)?.name || id)
   // Kontrak berakhir: pesan dengan pegawai di tempat kerja sebelumnya & notifikasi menu kerja disembunyikan sampai ada kontrak baru
   const phase = talentPhase(s, ME); const alumni = phase === 'selesai'; const kandidat = phase === 'kandidat'
   if ((alumni || kandidat) && sub) return <><Empty text={kandidat ? 'Pesan antar karyawan bisa dipakai setelah kamu bergabung sebagai karyawan.' : 'Percakapan dengan rekan kerja di tempat sebelumnya sudah tidak bisa dibuka karena kontrakmu berakhir.'} /><div className="row-end"><Btn kind="ghost" onClick={() => go('inbox')}>Kembali ke Inbox</Btn></div></>
   if (sub && sub.startsWith('c-')) return <ChatPage go={go} other={sub.slice(2)} />
+  // Aplikasi: Approval atasan ada di Inbox › tab Approval. inbox/apv = daftar jenis, inbox/apv-<col> = daftar, inbox/apv-<col>.<id> = detail
+  const goApv = (x) => go('inbox/apv' + (x ? '-' + x : ''))
+  if (sub && sub.startsWith('apv-') && !alumni && !kandidat) return <ApprovalPanel sub={sub.slice(4)} goSub={goApv} />
   if (sub && sub.startsWith('tulis')) { const q = new URLSearchParams(sub.split('?')[1] || ''); return <Compose go={go} to={q.get('to') || ''} judul={q.get('judul') || ''} /> }
   // Daftar inbox di komponen sendiri: hook-nya (useEffect tab) tidak boleh berada setelah return di atas (penyebab crash saat buka pesan / Tulis pesan)
-  return <InboxList go={go} s={s} tab={tab} setTab={setTab} open={open} setOpen={setOpen} nameOf={nameOf} alumni={alumni} kandidat={kandidat} />
+  return <InboxList go={go} s={s} tab={tab} setTab={setTab} open={open} setOpen={setOpen} nameOf={nameOf} alumni={alumni} kandidat={kandidat} goApv={goApv} />
 }
 // "2026-11-17 15:20" → "15:20" (hari ini), "Kemarin", atau "17 Nov"
 const fmtWaktu = (w) => { const [d, t] = String(w || '').split(' '); if (!d) return ''; const now = new Date(); const iso = (x) => x.toISOString().slice(0, 10); const today = iso(new Date(now.getTime() - now.getTimezoneOffset() * 6e4))
   if (d === today) return t || ''; const y = new Date(today); y.setDate(y.getDate() - 1); if (d === iso(y)) return 'Kemarin'
   const dt = new Date(d); return isNaN(dt) ? w : dt.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) }
-function InboxList({ go, s, tab, setTab, open, setOpen, nameOf, alumni, kandidat }) {
+function InboxList({ go, s, tab, setTab, open, setOpen, nameOf, alumni, kandidat, goApv }) {
+  // Tab Approval (khusus aplikasi, hanya untuk karyawan yang punya bawahan di Organisasi)
+  const apv = APP_UI && !alumni && !kandidat && hasTeam(s, ME); const nApv = apv ? myQueue(s, ME).length : 0
+  const TABS = ['Notifikasi', 'Pesan masuk', ...(apv ? ['Approval'] : []), 'Terkirim']
   const masuk = alumni || kandidat ? [] : s.messages.filter((m) => m.to === ME); const keluar = alumni || kandidat ? [] : s.messages.filter((m) => m.from === ME)
   // Notifikasi per akun: n.emp = penerima; notifikasi tanpa emp (blast, payslip, event) hanya untuk karyawan
   const notif = s.inbox.filter((n) => n.to === 'talent' && (n.emp ? n.emp === ME : !kandidat) && !(alumni && n.menu && KERJA_TUTUP.includes(n.menu.split('/')[0])))
@@ -499,13 +510,14 @@ function InboxList({ go, s, tab, setTab, open, setOpen, nameOf, alumni, kandidat
   const list = APP_UI && tab !== 'Notifikasi' ? grouped() : raw
   // Angka belum dibaca per tab, supaya jelas angka merah di tab Inbox berasal dari mana
   const nNotif = notif.filter((n) => !n.read).length; const nMasuk = masuk.filter((m) => !m.dibaca).length
-  const label = (t) => (t === 'Notifikasi' && nNotif ? `Notifikasi (${nNotif})` : t === 'Pesan masuk' && nMasuk ? `Pesan masuk (${nMasuk})` : t)
+  const label = (t) => (t === 'Notifikasi' && nNotif ? `Notifikasi (${nNotif})` : t === 'Pesan masuk' && nMasuk ? `Pesan masuk (${nMasuk})` : t === 'Approval' && nApv ? `Approval (${nApv})` : t)
   // Buka tab yang punya pesan belum dibaca (sekali saat halaman dibuka)
   React.useEffect(() => { let saved = null; try { saved = sessionStorage.getItem('kirana.inboxTab') } catch { /* abaikan */ } if (!saved && !nNotif && nMasuk) setTab('Pesan masuk') }, [])
   return (
     <><ArtHead art="surat" title="Inbox" sub={kandidat ? 'Kabar lamaran, tawaran, dan jadwal wawancara dari Branch.' : 'Notifikasi dari HR & sistem, dan pesan dari rekan kerja.'}>{!alumni && !kandidat && <Btn icon="send" onClick={() => go('inbox/tulis')}>Tulis pesan</Btn>}</ArtHead>
       {alumni && <Note><div>Kontrakmu sudah berakhir, jadi pesan dengan pegawai di tempat kerja sebelumnya disembunyikan. Pesan akan muncul lagi bersama rekan kerja baru saat kamu punya kontrak baru di perusahaan pengguna Kirana.</div></Note>}
-      <Tabs tabs={['Notifikasi', 'Pesan masuk', 'Terkirim'].map(label)} value={label(tab)} onChange={(v) => setTab(['Notifikasi', 'Pesan masuk', 'Terkirim'].find((t) => v.startsWith(t)))} />
+      <Tabs tabs={TABS.map(label)} value={label(tab)} onChange={(v) => setTab(TABS.find((t) => v.startsWith(t)))} />
+      {tab === 'Approval' && apv ? <ApprovalPanel sub="" goSub={goApv} /> : <>
       {tab === 'Notifikasi' && notif.some((n) => !n.read) && <div className="row-end"><button type="button" className="lnk" onClick={() => { const ids = new Set(notif.map((x) => x.id)); api.readAllNotif((n) => ids.has(n.id)) }}>Tandai semua dibaca</button></div>}
       <Card pad={false}>{list.length === 0 ? <Empty text={tab === 'Terkirim' ? 'Belum ada pesan terkirim.' : 'Belum ada pesan.'} /> : <ul className="msg-list">{list.map((m) => (
         <li key={m.id}>{APP_UI && tab !== 'Notifikasi' ? <button className={`msg msg-person ${m._n ? 'unread' : ''}`} onClick={() => go('inbox/c-' + who(m))} aria-label={`Buka percakapan dengan ${nameOf(who(m))}${m._n ? `, ${m._n} pesan belum dibaca` : ''}`}>
@@ -513,7 +525,7 @@ function InboxList({ go, s, tab, setTab, open, setOpen, nameOf, alumni, kandidat
           <span className="grow"><span className="msg-top"><strong>{nameOf(who(m))}</strong><small>{fmtWaktu(m.waktu)}</small></span><span className="msg-top"><span className="msg-sub">{tab === 'Terkirim' ? 'Kamu: ' : ''}{htmlText(m.html)}</span>{m._n > 0 && <b className="msg-count">{m._n}</b>}</span></span><Icon name="chevron" size={18} /></button>
         : <button className={`msg ${(tab === 'Pesan masuk' && !m.dibaca) || (tab === 'Notifikasi' && !m.read) ? 'unread' : ''}`} onClick={() => { if (tab !== 'Notifikasi') go('inbox/c-' + (tab === 'Terkirim' ? m.to : m.from)); else { if (!m.read) api.readNotif(m.id); if (m.menu) go(m.menu) } }}>
           <Avatar name={tab === 'Notifikasi' ? 'Kirana' : nameOf(tab === 'Terkirim' ? m.to : m.from)} size={36} />
-          <span className="grow"><span className="msg-top"><strong>{tab === 'Notifikasi' ? m.judul : nameOf(tab === 'Terkirim' ? m.to : m.from)}</strong><small>{m.waktu}</small></span><span className="msg-sub">{tab === 'Notifikasi' ? m.isi : <>{m.judul ? <><b>{m.judul}</b> · </> : null}{htmlText(m.html)}</>}</span></span></button>}</li>))}</ul>}</Card>
+          <span className="grow"><span className="msg-top"><strong>{tab === 'Notifikasi' ? m.judul : nameOf(tab === 'Terkirim' ? m.to : m.from)}</strong><small>{m.waktu}</small></span><span className="msg-sub">{tab === 'Notifikasi' ? m.isi : <>{m.judul ? <><b>{m.judul}</b> · </> : null}{htmlText(m.html)}</>}</span></span></button>}</li>))}</ul>}</Card></>}
       <Modal open={!!open} title={open?.judul || ''} onClose={() => setOpen(null)} footer={<>{open && open.from !== ME && <Btn kind="ghost" icon="send" onClick={() => go(`inbox/tulis?to=${open.from}&judul=${encodeURIComponent('Re: ' + open.judul)}`)}>Balas</Btn>}<Btn kind="ghost" onClick={() => setOpen(null)}>Tutup</Btn></>}>
         {open && <><p className="muted sm" style={{ margin: 0 }}>{open.from === ME ? 'Kepada ' + nameOf(open.to) : 'Dari ' + nameOf(open.from)} · {open.waktu}</p><div className="msg-body" dangerouslySetInnerHTML={{ __html: open.html }} /></>}
       </Modal></>

@@ -10,13 +10,15 @@ import { Logo } from '../components/Logo.jsx'
 import * as Talent from './talent.jsx'
 import * as T2 from './talent2.jsx'
 import { RekapT } from './rekap.jsx'
+import { ApprovalT } from './approvalPage.jsx'
+import { hasTeam } from '../../services/approval.js'
 import { NetBanner } from '../components/OfflineAbsen.jsx'
 import { absenSync } from '../../services/absenSync.js'
 import { useOutbox } from '../../services/outbox.js'
 import { Modal, Btn } from '../components/ui.jsx'
 
 export const PAGES = {
-  beranda: Talent.Beranda, absensi: Talent.AbsensiT, rekap: RekapT, cuti: T2.CutiT, lembur: T2.LemburT, reimbursement: T2.ReimburseT, payslip: T2.PayslipT, lowongan: T2.LowonganT, jadwal: T2.JadwalT, pretest: T2.PretestT, kontrak: T2.KontrakT, biodata: T2.BiodataT, inventaris: T2.InventarisT, resign: T2.ResignT, inbox: T2.InboxT,
+  beranda: Talent.Beranda, absensi: Talent.AbsensiT, rekap: RekapT, approval: ApprovalT, cuti: T2.CutiT, lembur: T2.LemburT, reimbursement: T2.ReimburseT, payslip: T2.PayslipT, lowongan: T2.LowonganT, jadwal: T2.JadwalT, pretest: T2.PretestT, kontrak: T2.KontrakT, biodata: T2.BiodataT, inventaris: T2.InventarisT, resign: T2.ResignT, inbox: T2.InboxT,
   event: T2.EventT, karyawan: T2.KaryawanT, feedback: T2.FeedbackT, review: T2.ReviewT, akun: T2.AkunT,
 }
 
@@ -30,7 +32,7 @@ export default function Shell({ page, sub }) {
   // Nama di sidebar mengikuti akun talent yang login (karyawan atau kandidat)
   const R = { ...R0, who: (st.employees.find((e) => e.id === ME) || st.pool.find((p) => p.id === ME))?.name || R0.who }
   // Menu mengikuti fase kontrak & pengaturan akses talent (menu tersembunyi juga tidak bisa dibuka lewat URL)
-  const menu = R.menu.map((g) => ({ ...g, items: g.items.filter(([k]) => menuState(st, ME, k) !== 'sembunyi') })).filter((g) => g.items.length)
+  const menu = R.menu.map((g) => ({ ...g, items: g.items.filter(([k]) => menuState(st, ME, k) !== 'sembunyi' && (k !== 'approval' || hasTeam(st, ME))) })).filter((g) => g.items.length)
   const flat = menu.flatMap((g) => g.items)
   // Menu karier yang disembunyikan tetap bisa dibuka lewat tautan langsung, tapi isinya halaman penjelas (Kamu sedang bekerja)
   const current = page && (flat.some(([k]) => k === page) || KARIER.some(([k]) => k === page)) ? page : flat[0]?.[0]

@@ -1,4 +1,5 @@
 // Revisi 16 Nov 2026: detail approval sebagai halaman, Inventaris, Organisasi, Kategori karyawan, draft form.
+import { curStep, empName, approverEmp, isHR } from '../services/approval.js'
 import React, { useEffect, useState } from 'react'
 import { useStore, api } from '../services/store.js'
 import { drafts } from '../services/drafts.js'
@@ -40,11 +41,34 @@ function EmpHead({ e, status }) {
   const { branch } = useLookup()
   return <Card><div className="who"><Avatar name={e.name} size={56} /><div className="grow"><strong className="lg">{e.name}</strong><div className="muted">{e.role} · {e.divisi || 'Tanpa divisi'} · {branch(e.branch)}</div></div><Badge>{status}</Badge></div></Card>
 }
-function Decide({ waiting, onDecide, label = 'pengajuan ini' }) {
-  const [ask, setAsk] = useState(null)
+// Admin (HR) adalah muara akhir. Bila atasan/manager belum memutuskan, HR boleh melewati mereka (dengan konfirmasi):
+// setuju = semua langkah yang menunggu ikut tercentang. Ada tombol kirim pesan pengingat ke atasan/manager di jalur approval.
+const escHtml = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>')
+const MODUL_OF = { leaves: 'cuti', overtimes: 'lembur', reimbursements: 'reimbursement', resigns: 'resign' }
+function Decide({ waiting, onDecide, label = 'pengajuan ini', it, col }) {
+  const s = useStore(); const [ask, setAsk] = useState(null); const [msg, setMsg] = useState(null); const [t, toast] = useToast()
   if (!waiting) return null
-  return <><div className="row-end sticky-act"><Btn kind="ghost" icon="x" onClick={() => setAsk('no')}>Tolak</Btn><Btn icon="check" onClick={() => setAsk('yes')}>Setujui</Btn></div>
+  const c = it ? curStep(s, it) : null
+  if (!c || c.hr) return <><div className="row-end sticky-act"><Btn kind="ghost" icon="x" onClick={() => setAsk('no')}>Tolak</Btn><Btn icon="check" onClick={() => setAsk('yes')}>Setujui</Btn></div>
     <Confirm open={ask} text={<>Anda akan {ask === 'yes' ? 'menyetujui' : 'menolak'} {label}. Anda yakin?</>} onNo={() => setAsk(null)} onYes={() => { onDecide(ask === 'yes'); setAsk(null) }} /></>
+  // Atasan/manager yang masih menunggu (jabatan kosong dilewati otomatis)
+  const pend = (it.line || []).filter((l) => l.status === 'Waiting' && !isHR(l.by)).map((l) => ({ by: l.by, emp: approverEmp(s, it.emp, l.by) })).filter((x) => x.emp && x.emp !== it.emp)
+  const nama = [...new Set(pend.map((x) => empName(s, x.emp)))]
+  const pemohon = empName(s, it.emp); const modul = MODUL_OF[col] || 'pengajuan'
+  const draft = (n) => `Halo ${n}, mohon tinjau pengajuan ${modul} ${pemohon} yang menunggu persetujuan Anda di menu Approval. Terima kasih.`
+  const kirim = () => { pend.forEach((x) => api.sendMessage({ from: 'hr', to: x.emp, judul: `Pengingat approval ${modul} ${pemohon}`, html: escHtml(msg.text.replace('{nama}', empName(s, x.emp))) })); setMsg(null); toast(`Pesan terkirim ke ${nama.join(' & ')}`) }
+  return <>
+    <Note>Menunggu persetujuan <b>{nama.join(' / ') || c.by}</b> ({pend.map((x) => x.by).join(', ') || c.by}). HR tetap bisa memutuskan sekarang dengan melewati mereka.</Note>
+    <div className="row-end sticky-act">
+      {pend.length > 0 && <Btn kind="ghost" icon="send" onClick={() => setMsg({ text: draft('{nama}') })}>Kirim pesan ke {pend.length > 1 ? 'atasan & manager' : 'atasan'}</Btn>}
+      <Btn kind="ghost" icon="x" onClick={() => setAsk('no')}>Tolak</Btn><Btn icon="check" onClick={() => setAsk('yes')}>Setujui</Btn></div>
+    <Confirm open={ask} yes={ask === 'yes' ? 'Ya, setujui' : 'Ya, tolak'} text={ask === 'yes' ? <>Apakah anda yakin akan melewati <b>{nama.join(' & ')}</b> untuk menyetujui pengajuan ini?</> : <>Apakah anda yakin akan melewati <b>{nama.join(' & ')}</b> untuk menolak pengajuan ini?</>}
+      onNo={() => setAsk(null)} onYes={() => { api.decideHR(col, it.id, ask === 'yes'); toast(ask === 'yes' ? 'Pengajuan disetujui' : 'Pengajuan ditolak'); setAsk(null) }} />
+    <Modal open={!!msg} title={`Kirim pesan ke ${nama.join(' & ')}`} onClose={() => setMsg(null)} footer={<><Btn kind="ghost" onClick={() => setMsg(null)}>Batal</Btn><Btn icon="send" disabled={!msg?.text.trim()} onClick={kirim}>Kirim</Btn></>}>
+      {msg && <div className="form"><p className="muted sm" style={{ margin: 0 }}>Pesan masuk ke Inbox akun {nama.join(' dan ')} (aplikasi &amp; web). <code>{'{nama}'}</code> diganti nama penerima.</p>
+        <Field label="Isi pesan"><textarea rows={4} value={msg.text} onChange={(e) => setMsg({ text: e.target.value })} /></Field></div>}
+    </Modal>{t}
+  </>
 }
 function Komentar({ col, it }) {
   const [txt, setTxt] = useState(''); const [notif, setNotif] = useState(true); const [t, toast] = useToast()
@@ -75,7 +99,7 @@ function RequestAdmin({ page, title, sub, col, cols, dateKey, hint, role, go, ex
             <p className="muted sm mt">Atasan langsung menurut organisasi: <b>{boss ? `${boss.name || 'belum diisi'} (${boss.jabatan})` : 'belum diatur'}</b>. Muara akhir selalu HR. Lewat batas waktu = otomatis tidak disetujui.</p></Card>
         </div>
         <Komentar col={col} it={it} />
-        <Decide waiting={it.status === 'Waiting'} onDecide={(ok) => { api.decide(col, it.id, ok); toast(ok ? 'Disetujui pada level ini' : 'Pengajuan ditolak') }} />{t}
+        <Decide it={it} col={col} waiting={it.status === 'Waiting'} onDecide={(ok) => { api.decide(col, it.id, ok); toast(ok ? 'Disetujui pada level ini' : 'Pengajuan ditolak') }} />{t}
       </>
     )
   }
@@ -230,7 +254,7 @@ export function ResignAdmin({ sub, go, role }) {
         </div>
         <Komentar col="resigns" it={r} />
         <Note>Setelah disetujui, akun nonaktif otomatis H+14 dari tanggal resign. Sisa cuti: {s.setup.sisaCutiResign}.</Note>
-        <Decide label="pengajuan resign ini" waiting={r.status === 'Waiting'} onDecide={(ok) => { api.decide('resigns', r.id, ok); toast(ok ? 'Resign disetujui. Akun nonaktif H+14' : 'Pengajuan resign ditolak') }} />{t}
+        <Decide it={r} col="resigns" label="pengajuan resign ini" waiting={r.status === 'Waiting'} onDecide={(ok) => { api.decide('resigns', r.id, ok); toast(ok ? 'Resign disetujui. Akun nonaktif H+14' : 'Pengajuan resign ditolak') }} />{t}
       </>
     )
   }
@@ -254,6 +278,11 @@ export function ResignAdmin({ sub, go, role }) {
 const EmpSearch = ({ value, onPick, branchId }) => {
   const s = useStore(); const cur = s.employees.find((e) => e.id === value)
   const [q, setQ] = useState(''); const [open, setOpen] = useState(false); const [hi, setHi] = useState(0)
+  // Daftar pilihan selalu muat di layar: buka ke bawah bila cukup ruang, kalau tidak buka ke atas; tinggi dibatasi ruang yang tersedia
+  const box = React.useRef(null); const [place, setPlace] = useState({ up: false, max: 264 })
+  React.useLayoutEffect(() => { if (!open || !box.current) return; const r = box.current.getBoundingClientRect(); const bawah = window.innerHeight - r.bottom - 12, atas = r.top - 12
+    const up = bawah < 220 && atas > bawah; setPlace({ up, max: Math.max(120, Math.min(264, up ? atas : bawah)) }) }, [open])
+  const bname = (id) => s.branches.find((b) => b.id === id)?.name || '—'
   const list = s.employees.filter((e) => (!branchId || e.branch === branchId) && e.name.toLowerCase().includes(q.toLowerCase()))
   const pick = (e) => { onPick(e.id); setQ(''); setOpen(false) }
   const key = (ev) => {
@@ -263,12 +292,12 @@ const EmpSearch = ({ value, onPick, branchId }) => {
     else if (ev.key === 'Escape') setOpen(false)
   }
   return (
-    <div className="combo" onBlur={(ev) => { if (!ev.currentTarget.contains(ev.relatedTarget)) { setOpen(false); setQ('') } }}>
+    <div className="combo" ref={box} onBlur={(ev) => { if (!ev.currentTarget.contains(ev.relatedTarget)) { setOpen(false); setQ('') } }}>
       <input role="combobox" aria-expanded={open} aria-autocomplete="list" aria-label="Nama karyawan" placeholder="Pilih atau ketik nama karyawan"
         value={open ? q : (cur ? cur.name : '')} onFocus={() => { setOpen(true); setHi(0) }} onClick={() => setOpen(true)} onChange={(ev) => { setQ(ev.target.value); setOpen(true); setHi(0) }} onKeyDown={key} />
       {cur && !open ? <button type="button" className="combo-x" aria-label="Kosongkan pilihan" title="Kosongkan" onClick={() => onPick('')}><Icon name="x" size={16} /></button> : <span className="combo-caret" aria-hidden="true">▾</span>}
-      {open && <ul className="combo-list" role="listbox">{list.length ? list.map((e, i) => (
-        <li key={e.id} role="option" aria-selected={e.id === value}><button type="button" tabIndex={-1} className={i === hi ? 'hi' : ''} onMouseEnter={() => setHi(i)} onClick={() => pick(e)}><strong>{e.name}</strong><small>{e.role} · {e.divisi || 'Tanpa divisi'}</small></button></li>)) : <li className="combo-empty">Tidak ada karyawan dengan nama itu.</li>}</ul>}
+      {open && <ul className={`combo-list ${place.up ? 'up' : ''}`} style={{ maxHeight: place.max }} role="listbox">{list.length ? list.map((e, i) => (
+        <li key={e.id} role="option" aria-selected={e.id === value}><button type="button" tabIndex={-1} className={i === hi ? 'hi' : ''} onMouseEnter={() => setHi(i)} onClick={() => pick(e)}><strong>{e.name}</strong><small>{e.role} · {e.divisi || 'Tanpa divisi'} · {bname(e.branch)}</small></button></li>)) : <li className="combo-empty">Tidak ada karyawan dengan nama itu.</li>}</ul>}
     </div>
   )
 }
@@ -422,6 +451,12 @@ function KatModal({ kat, setKat, onSaved }) {
 export function Organisasi({ go }) {
   const s = useStore(); const [t, toast] = useToast(); const { nodes, divisi } = s.org
   const [ed, setEd] = useState(null); const [del, setDel] = useState(null); const [dv, setDv] = useState(null); const [delDv, setDelDv] = useState(null)
+  // Saring tampilan pohon per cabang: jabatan berisi karyawan cabang itu + semua atasannya (struktur tetap satu pohon)
+  const [fb, setFb] = useState('')
+  const empBr = (id) => s.employees.find((e) => e.id === id)?.branch
+  const cocok = (n) => !fb || (n.emp && empBr(n.emp) === fb)
+  const tampil = (() => { if (!fb) return null; const v = new Set(); for (const n of nodes) if (cocok(n)) { let x = n; while (x && !v.has(x.id)) { v.add(x.id); x = nodes.find((y) => y.id === x.parent) } } return v })()
+  const lihat = (n) => !tampil || tampil.has(n.id)
   const empName = (id) => s.employees.find((e) => e.id === id)?.name
   const dvName = (id) => divisi.find((d) => d.id === id)?.name
   const kids = (id) => nodes.filter((n) => n.parent === id)
@@ -429,16 +464,16 @@ export function Organisasi({ go }) {
   const taken = (empId, selfId) => nodes.some((n) => n.emp === empId && n.id !== selfId)
   const Node = ({ n }) => (
     <li>
-      <div className={`org-card ${n.emp ? '' : 'kosong'}`}>
+      <div className={`org-card ${n.emp ? '' : 'kosong'} ${fb && !cocok(n) ? 'luar' : ''}`}>
         {n.emp ? <Avatar name={empName(n.emp)} size={40} /> : <span className="org-empty"><Icon name="user" size={20} /></span>}
         <div className="grow"><strong>{n.jabatan}</strong><div className="muted sm">{n.emp ? empName(n.emp) : 'Belum ada orangnya'}</div>{n.divisi && <Badge t="neutral">{dvName(n.divisi)}</Badge>}</div>
         <div className="row-act">
           <button className="icon-btn" title="Tambah bawahan" aria-label={'Tambah bawahan untuk ' + n.jabatan} onClick={() => setEd({ id: null, jabatan: '', divisi: n.divisi, emp: '', parent: n.id })}><Icon name="plus" size={18} /></button>
-          <button className="icon-btn" title="Edit" aria-label={'Edit ' + n.jabatan} onClick={() => setEd({ ...n })}><Icon name="edit" size={18} /></button>
+          <button className="icon-btn" title="Edit" aria-label={'Edit ' + n.jabatan} onClick={() => setEd({ ...n, branchF: s.employees.find((e) => e.id === n.emp)?.branch || '' })}><Icon name="edit" size={18} /></button>
           <button className="icon-btn" title="Hapus" aria-label={'Hapus ' + n.jabatan} onClick={() => setDel(n)}><Icon name="trash" size={18} /></button>
         </div>
       </div>
-      {kids(n.id).length > 0 && <ul>{kids(n.id).map((k) => <Node key={k.id} n={k} />)}</ul>}
+      {kids(n.id).filter(lihat).length > 0 && <ul>{kids(n.id).filter(lihat).map((k) => <Node key={k.id} n={k} />)}</ul>}
     </li>
   )
   const roots = nodes.filter((n) => !n.parent || !nodes.some((x) => x.id === n.parent))
@@ -454,15 +489,16 @@ export function Organisasi({ go }) {
           <button className="icon-btn sm" title="Ubah nama" aria-label={'Ubah nama divisi ' + d.name} onClick={() => setDv({ ...d })}><Icon name="edit" size={16} /></button>
           <button className="icon-btn sm" title="Hapus divisi" aria-label={'Hapus divisi ' + d.name} onClick={() => setDelDv(d)}><Icon name="x" size={16} /></button></span>) : <span className="muted">Belum ada divisi.</span>}</div>
       </Card>
-      <Card title="Pohon organisasi">{roots.length ? <ul className="org">{roots.map((n) => <Node key={n.id} n={n} />)}</ul> : <Empty text="Belum ada jabatan. Mulai dengan Tambah jabatan." />}</Card>
+      <Card title="Pohon organisasi" action={<label className="fsel"><span>Branch</span><select value={fb} onChange={(e) => setFb(e.target.value)}><option value="">Semua Branch</option>{s.branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label>}>{fb && <p className="muted sm" style={{ marginTop: 0 }}>Menampilkan jabatan yang diisi karyawan {s.branches.find((b) => b.id === fb)?.name} beserta atasannya. Kartu pudar = atasan dari cabang lain atau jabatan kosong.</p>}{roots.filter(lihat).length ? <ul className="org">{roots.filter(lihat).map((n) => <Node key={n.id} n={n} />)}</ul> : <Empty text={fb ? 'Belum ada karyawan cabang ini di pohon organisasi.' : 'Belum ada jabatan. Mulai dengan Tambah jabatan.'} />}</Card>
       <Note>HR selalu menjadi muara akhir approval. Jabatan yang belum ada orangnya dilewati saat approval berjalan.</Note>
 
       <Modal open={!!ed} title={ed?.id ? 'Edit jabatan' : 'Tambah jabatan'} onClose={() => setEd(null)} footer={<><Btn kind="ghost" onClick={() => setEd(null)}>Batal</Btn><Btn disabled={!ed?.jabatan.trim()} onClick={() => { api.saveOrgNode(ed.id, { jabatan: ed.jabatan.trim(), divisi: ed.divisi, emp: ed.emp, parent: ed.parent || null }); setEd(null); toast('Organisasi diperbarui') }}>Save</Btn></>}>
         {ed && <div className="form">
           <Field label="Nama jabatan"><input autoFocus value={ed.jabatan} onChange={(e) => setEd({ ...ed, jabatan: e.target.value })} placeholder="Mis. Product Manager" /></Field>
           <Field label="Divisi"><select value={ed.divisi || ''} onChange={(e) => setEd({ ...ed, divisi: e.target.value })}><option value="">Tanpa divisi</option>{divisi.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select></Field>
+          <Field label="Branch" hint="Saring nama karyawan berdasarkan cabang."><select value={ed.branchF || ''} onChange={(e) => { const b = e.target.value; const cur = s.employees.find((x) => x.id === ed.emp); setEd({ ...ed, branchF: b, emp: b && cur && cur.branch !== b ? '' : ed.emp }) }}><option value="">Semua Branch</option>{s.branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></Field>
+          <FieldBox label="Orang yang menjabat" hint={ed.emp && taken(ed.emp, ed.id) ? 'Orang ini sudah punya jabatan lain di pohon. Menyimpan akan membuatnya merangkap.' : 'Cari nama lalu pilih. Boleh dikosongkan dulu.'}><EmpSearch value={ed.emp} branchId={ed.branchF} onPick={(v) => setEd({ ...ed, emp: v })} /></FieldBox>
           <Field label="Atasan langsung" hint="Kosongkan untuk jabatan paling atas."><select value={ed.parent || ''} onChange={(e) => setEd({ ...ed, parent: e.target.value || null })}><option value="">Tidak punya atasan (paling atas)</option>{nodes.filter((n) => !blocked.includes(n.id)).map((n) => <option key={n.id} value={n.id}>{n.jabatan}{n.emp ? ' · ' + empName(n.emp) : ''}</option>)}</select></Field>
-          <FieldBox label="Orang yang menjabat" hint={ed.emp && taken(ed.emp, ed.id) ? 'Orang ini sudah punya jabatan lain di pohon. Menyimpan akan membuatnya merangkap.' : 'Cari nama lalu pilih. Boleh dikosongkan dulu.'}><EmpSearch value={ed.emp} onPick={(v) => setEd({ ...ed, emp: v })} /></FieldBox>
         </div>}
       </Modal>
       <Modal open={!!dv} title={dv?.id ? 'Ubah nama divisi' : 'Tambah divisi'} onClose={() => setDv(null)} footer={<><Btn kind="ghost" onClick={() => setDv(null)}>Batal</Btn><Btn disabled={!dv?.name.trim()} onClick={() => { api.saveDivisi(dv.id, dv.name.trim()); setDv(null); toast('Divisi tersimpan') }}>Save</Btn></>}>

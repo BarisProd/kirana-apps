@@ -1,5 +1,6 @@
 // Kerangka aplikasi karyawan (APK & PWA): top bar (kembali · judul · status sinyal · notifikasi) + bottom nav 5 tab.
 // Halaman lama Talent dipakai ulang (form, validasi, aturan sama dengan web); judulnya otomatis pindah ke top bar.
+import { hasTeam, myQueue } from '../services/approval.js'
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useNavigate } from '../lib/router.jsx'
 import { useStore } from '../services/store.js'
@@ -60,6 +61,7 @@ export default function AppShell({ page, sub }) {
   const title = useAppTitle()
   const unread = st.inbox.filter((n) => n.to === 'talent' && (!n.emp || n.emp === ME) && !n.read).length
   const unreadMsg = st.messages.filter((m) => m.to === ME && !m.dibaca).length
+  const nApv = hasTeam(st, ME) ? myQueue(st, ME).length : 0 // pengajuan tim yang menunggu persetujuan (tab Inbox › Approval)
   const main = useRef(null); const update = useUpdate()
 
   // judul default per halaman; PageHead/ArtHead di halaman menimpa lewat window.__kiranaSetTitle
@@ -105,7 +107,7 @@ export default function AppShell({ page, sub }) {
       </main>
       <nav className="app-tabs" aria-label="Navigasi utama">
         {TABS.map(([k, l, ic]) => {
-          const badge = k === 'inbox' ? unread + unreadMsg : 0
+          const badge = k === 'inbox' ? unread + unreadMsg + nApv : 0
           return <button key={k} type="button" className={tab === k ? 'on' : ''} aria-current={tab === k ? 'page' : undefined} onClick={() => { haptic.tap(); go(k) }}>
             <span className="app-tab-ic"><Icon name={ic} size={22} />{badge > 0 && <span className="app-tab-badge" aria-label={`${badge} belum dibaca`}>{badge > 9 ? '9+' : badge}</span>}</span><span>{l}</span></button>
         })}

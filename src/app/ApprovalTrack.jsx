@@ -20,7 +20,7 @@ export function ApprovalTrack({ s, me, modul, d, line }) {
   const ditolak = steps.findIndex((l) => l.status === 'Rejected')
   const cur = steps.findIndex((l) => l.status === 'Waiting')
   const rows = [{ key: 'req', judul: `${modul} diajukan`, oleh: me?.name, at: d.diajukanAt || d.diajukan || d.tanggal || d.dari, tone: 'req' },
-    ...steps.map((l, i) => { const st = ditolak >= 0 && i > ditolak ? 'Skip' : l.status; const [lb, tone] = LBL[st] || [st, 'wait']; return { key: i, judul: `${modul} ${lb.toLowerCase()}`, oleh: approverName(s, me, l.by), peran: l.by, at: l.at, tone, now: i === cur && ditolak < 0 } })]
+    ...steps.map((l, i) => { const st = ditolak >= 0 && i > ditolak ? 'Skip' : l.status; const [lb, tone] = LBL[st] || [st, 'wait']; return { key: i, judul: `${modul} ${lb.toLowerCase()}`, oleh: approverName(s, me, l.by), peran: l.via ? l.by + ' · dilewati, disetujui HR' : l.by, at: l.at, tone, now: i === cur && ditolak < 0 } })]
   const selesai = d.status === 'Approved' || d.status === 'Rejected'
   return (
     <ol className="atrack" aria-label="Jalur persetujuan">

@@ -1,6 +1,7 @@
 // Aplikasi Android Kirana — khusus karyawan (absensi & aktivitas kerja).
 // Memakai halaman Talent yang sama dengan web, tanpa landing page, pilihan peran, maupun menu admin/Branch/Mitra.
 import React, { useEffect } from 'react'
+import { App as CapApp } from '@capacitor/app'
 import { HashRouter, useLocation, useNavigate } from '../lib/router.jsx'
 import { TalentLogin } from '../talent/TalentApp.jsx'
 import AppShell from './AppShell.jsx'
@@ -23,13 +24,19 @@ function Routes() {
 }
 
 export default function AppKaryawan() {
-  // Tombol kembali Android: kembali ke halaman sebelumnya (WebView), bukan menutup aplikasi
+  // Tombol kembali Android = kembali ke halaman sebelumnya (seperti tombol ← di aplikasi), bukan keluar.
+  // Urutan: tutup dialog/pop-up yang terbuka → halaman sebelumnya → Beranda. Di Beranda/halaman Masuk aplikasi diperkecil (tetap jalan).
   useEffect(() => {
-    const cap = window.Capacitor
-    const App = cap?.Plugins?.App
+    const App = (CapApp && CapApp.addListener ? CapApp : null) || window.Capacitor?.Plugins?.App
     if (!App?.addListener) return
-    const h = App.addListener('backButton', ({ canGoBack }) => { if (canGoBack && location.hash.split('/').length > 4) history.back(); else App.minimizeApp?.() })
-    return () => { h?.remove?.() }
+    const akar = () => { const h = location.hash.replace(/^#/, ''); return h === '' || h === '/' || /^\/app\/talent\/beranda\/?$/.test(h) || !hasSession() }
+    const p = App.addListener('backButton', ({ canGoBack }) => {
+      const dlg = document.querySelector('.modal-bg, .pop-bg') // klik latar = tutup dialog/pop-up
+      if (dlg) { dlg.click(); return }
+      if (akar()) { App.minimizeApp?.(); return }
+      if (canGoBack && history.length > 1) history.back(); else location.hash = '#/app/talent/beranda'
+    })
+    return () => { Promise.resolve(p).then((h) => h?.remove?.()) }
   }, [])
   return <HashRouter><Routes /></HashRouter>
 }

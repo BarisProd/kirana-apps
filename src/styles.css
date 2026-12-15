@@ -1891,3 +1891,5 @@ main .card{min-width:0;max-width:100%}
 .pw-wrap{position:relative;display:block}
 .pw-wrap input{padding-right:48px !important}
 .pw-wrap .icon-btn{position:absolute;right:4px;top:50%;transform:translateY(-50%)}
+.combo-list.up{top:auto;bottom:calc(100% + 4px)}
+.org-card.luar{opacity:.55}

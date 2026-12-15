@@ -11,6 +11,7 @@ import { PengaturanCuti, TalentSettingCuti, PengaturanLembur, PengaturanReimburs
 import { drafts } from '../services/drafts.js'
 import { ADMIN_MENU, SUPER_ONLY } from './menus.js'
 import { KalenderKerja } from './absensi2.jsx'
+import { curStep } from '../services/approval.js'
 import { SetupAbsen } from './setupAbsen.jsx'
 import { exportExcel } from '../services/export.js'
 
@@ -402,7 +403,7 @@ function RequestAdmin({ title, sub, col, cols, dateKey }) {
       <Tabs tabs={['Waiting', 'Approved', 'Rejected', 'Semua']} value={tab} onChange={setTab} />
       <Card pad={false}><Table rows={rows} empty="Tidak ada pengajuan untuk filter ini." onRow={(r) => setOpen(r.id)} cols={[{ h: 'Karyawan', r: (r) => <div className="who"><Avatar name={emp(r.emp).name} size={30} />{emp(r.emp).name}</div> }, ...cols, { h: 'Status', r: (r) => <Badge>{r.status}</Badge> }]} /></Card>
       <Note>Download mengikuti filter Branch, Tahun, dan Bulan (semua status), bukan tab yang sedang dibuka.</Note>
-      <Modal open={!!it} title={it ? `${title} · ${emp(it.emp).name}` : ''} onClose={() => setOpen(null)} footer={it?.status === 'Waiting' && <><Btn kind="ghost" onClick={() => { api.decide(col, it.id, false); toast('Pengajuan ditolak'); setOpen(null) }}>Tolak</Btn><Btn onClick={() => { api.decide(col, it.id, true); toast('Disetujui pada level ini') }}>Setujui</Btn></>}>
+      <Modal open={!!it} title={it ? `${title} · ${emp(it.emp).name}` : ''} onClose={() => setOpen(null)} footer={it?.status === 'Waiting' && curStep(s, it)?.hr && <><Btn kind="ghost" onClick={() => { api.decide(col, it.id, false); toast('Pengajuan ditolak'); setOpen(null) }}>Tolak</Btn><Btn onClick={() => { api.decide(col, it.id, true); toast('Disetujui pada level ini') }}>Setujui</Btn></>}>
         {it && <><dl className="dl">{cols.map((c) => <React.Fragment key={c.h}><dt>{c.h}</dt><dd>{c.r ? c.r(it) : it[c.k]}</dd></React.Fragment>)}</dl>
           <h4 className="mt">Approval line</h4><ApprovalLine line={it.line || [{ by: 'HR', status: it.status }]} />
           <Note>Muara akhir selalu HR. Melewati batas waktu = otomatis tidak disetujui + notifikasi.</Note></>}
