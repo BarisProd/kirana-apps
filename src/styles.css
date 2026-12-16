@@ -1898,3 +1898,21 @@ main .card{min-width:0;max-width:100%}
 .lv-list li{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:12px;padding:6px 8px 6px 12px;background:#fff}
 .lv-list li.locked{background:#f4f5ef}
 .lv-no{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--g3,#e6efed);color:var(--g,#0a5950);font-weight:800;flex:none}
+/* Guidebook & Survey (Setup Aktivitas) + Feedback admin — 16 Des */
+.info-ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--g3);color:var(--g)}
+.type-row .info-ic{margin-right:4px}
+.info-meta{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:4px}
+.info-link{word-break:break-all}
+.ico-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}
+.ico-pick button{height:44px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--mut);display:grid;place-items:center;cursor:pointer}
+.ico-pick button.on{border-color:var(--g);background:var(--g3);color:var(--g)}
+.info-up{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.fb-filters{margin:12px 0}
+.fb-when{display:grid;gap:2px;min-width:150px}
+.fb-who>div{display:grid;gap:1px}.fb-who small{font-size:.78rem}
+.fb-isi{margin:0;min-width:280px;max-width:560px;white-space:pre-wrap;line-height:1.5}
+/* Dokumen Markdown (Tentang aplikasi) */
+.md h2{font-size:1.15rem;margin:0 0 6px}.md h3{font-size:1rem;margin:18px 0 6px}.md p{margin:0 0 10px;line-height:1.6}.md ul{margin:0 0 10px;padding-left:20px}.md li{margin:3px 0;line-height:1.55}
+.gb-file{font-weight:700;letter-spacing:.02em}
+.gb-doc{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:12px}
+.gb-doc .grow{display:grid;gap:2px;min-width:0;word-break:break-word}

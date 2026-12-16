@@ -19,7 +19,7 @@ import { Modal, Btn } from '../components/ui.jsx'
 
 export const PAGES = {
   beranda: Talent.Beranda, absensi: Talent.AbsensiT, rekap: RekapT, approval: ApprovalT, cuti: T2.CutiT, lembur: T2.LemburT, reimbursement: T2.ReimburseT, payslip: T2.PayslipT, lowongan: T2.LowonganT, jadwal: T2.JadwalT, pretest: T2.PretestT, kontrak: T2.KontrakT, biodata: T2.BiodataT, inventaris: T2.InventarisT, resign: T2.ResignT, inbox: T2.InboxT,
-  event: T2.EventT, karyawan: T2.KaryawanT, feedback: T2.FeedbackT, review: T2.ReviewT, akun: T2.AkunT,
+  event: T2.EventT, karyawan: T2.KaryawanT, feedback: T2.FeedbackT, guidebook: T2.GuidebookT, survey: T2.SurveyT, akun: T2.AkunT,
 }
 
 // Kerangka aplikasi Talent: sidebar (desktop) / drawer + bottom nav (HP). Rute: #/app/talent/<menu>/<sub>

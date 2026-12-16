@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { InfoSetup } from './infoHR.jsx'
 import { useStore, api } from '../services/store.js'
 import { rupiah, calcRow, calcRemunRow, DEFAULT_SETUP } from '../services/payroll.js'
 import { Btn, Card, Badge, Stat, Table, Tabs, Modal, Field, Toggle, useToast, Avatar, PageHead, Note, Icon, Empty } from '../components/ui.jsx'
@@ -684,7 +685,7 @@ function HRNameCard({ toast }) {
   )
 }
 export function SetupAktivitas({ sub, go }) {
-  const s = useStore(); const TAB = { approval: 'Approval', kategori: 'Kategori', kalender: 'Kalender', absensi: 'Absensi', cuti: 'Cuti', lembur: 'Lembur', reimbursement: 'Reimbursement' }
+  const s = useStore(); const TAB = { approval: 'Approval', kategori: 'Kategori', kalender: 'Kalender', absensi: 'Absensi', cuti: 'Cuti', lembur: 'Lembur', reimbursement: 'Reimbursement', guidebook: 'Guidebook', survey: 'Survey' }
   const [tab, setTab] = useState(TAB[sub] || 'Approval')
   React.useEffect(() => { if (TAB[sub]) setTab(TAB[sub]) }, [sub]) // eslint-disable-line react-hooks/exhaustive-deps
   const [t, toast] = useToast()
@@ -692,8 +693,8 @@ export function SetupAktivitas({ sub, go }) {
   if (sub === 'organisasi') return <Organisasi go={go} />
   return (
     <>
-      <PageHead title="Setup Aktivitas" sub="Aturan absensi, kalender, cuti, lembur, reimbursement, dan approval line." />
-      <Tabs tabs={['Approval', 'Kategori', 'Kalender', 'Absensi', 'Cuti', 'Lembur', 'Reimbursement']} value={tab} onChange={setTab} />
+      <PageHead title="Setup Aktivitas" sub="Aturan absensi, kalender, cuti, lembur, reimbursement, approval line, Guidebook, dan Survey." />
+      <Tabs tabs={['Approval', 'Kategori', 'Kalender', 'Absensi', 'Cuti', 'Lembur', 'Reimbursement', 'Guidebook', 'Survey']} value={tab} onChange={setTab} />
       {tab === 'Approval' && <Card title="Approval line per modul" action={<Btn kind="ghost" icon="users" onClick={() => go('setup-aktivitas/organisasi')}>Atur organisasi</Btn>}>
         {s.approvalLine.map((l) => <div key={l.modul} className="line-row"><div className="grow"><strong>{l.modul}</strong><div className="chips">{l.level.map((x, i) => <Badge key={i} t="neutral">{i + 1}. {x}</Badge>)}</div></div><Btn kind="ghost" icon="edit" onClick={() => setLv({ modul: l.modul, level: l.level.filter((x) => !/^hr\b/i.test(x)) })}>Edit</Btn><Toggle on={l.aktif} onChange={() => { if (l.aktif) { api.setLine(l.modul, false); toast(`Approval ${l.modul} dinonaktifkan`) } else { api.setLine(l.modul, true); go('setup-aktivitas/organisasi') } }} label={l.aktif ? 'Approval aktif' : 'Nonaktif'} /></div>)}
         <Note>Saat approval diaktifkan, kamu dibawa ke menu Organisasi untuk mengatur siapa atasan siapa. HR selalu level terakhir. Nonaktif = langsung ke HR. Klik Edit untuk mengatur level per modul (mis. hanya HR).</Note>
@@ -716,6 +717,8 @@ export function SetupAktivitas({ sub, go }) {
       {tab === 'Cuti' && <><PengaturanCuti go={go} embedded /><TalentSettingCuti go={go} embedded /></>}
       {tab === 'Lembur' && <PengaturanLembur go={go} embedded />}
       {tab === 'Reimbursement' && <PengaturanReimburse go={go} embedded />}
+      {tab === 'Guidebook' && <InfoSetup kind="guidebooks" />}
+      {tab === 'Survey' && <InfoSetup kind="surveys" />}
       {t}
     </>
   )

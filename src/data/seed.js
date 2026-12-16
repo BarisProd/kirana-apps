@@ -447,6 +447,17 @@ const baseSeed = () => ({
     shifts: [{ id: b + 's1', nama: 'Shift 1', aktif: true, masukDari: '08:30', masukSampai: '09:00', pulangDari: '17:00', pulangSampai: '17:59' }, { id: b + 's2', nama: 'Shift 2', aktif: b === 'b1', masukDari: '10:00', masukSampai: '10:30', pulangDari: '18:30', pulangSampai: '18:59' }],
     kesehatan: [{ id: b + 'h1', nama: 'Sehat', aktif: true }, { id: b + 'h2', nama: 'Sakit', aktif: true }, { id: b + 'h3', nama: 'Kurang Fit', aktif: true }],
   }])),
+  // Guidebook (dulu "Reviews") & Survey (dulu "More"): diatur admin di Setup Aktivitas › Guidebook / Survey (16 Des)
+  // Berkas guidebook di prototipe hanya dicatat nama & ukurannya (menunggu Firebase Storage)
+  guidebooks: [
+    { id: 'gb1', judul: 'Panduan karyawan baru', deskripsi: 'Kebiasaan kerja, jam kantor, dan siapa yang dihubungi', ikon: 'doc', file: { nama: 'panduan-karyawan-baru.pdf', tipe: 'pdf', ukuran: 845000 }, dibuat: '2026-11-03' },
+    { id: 'gb2', judul: 'Kebijakan cuti & lembur', deskripsi: 'Ringkasan aturan yang berlaku tahun ini', ikon: 'calendar', file: { nama: 'kebijakan-cuti-lembur-2026.docx', tipe: 'docx', ukuran: 126000 }, dibuat: '2026-11-10' },
+    { id: 'gb3', judul: 'Klinik & asuransi rekanan', deskripsi: 'Daftar fasilitas kesehatan yang bisa dipakai', ikon: 'checkCircle', file: { nama: 'klinik-asuransi-rekanan.pdf', tipe: 'pdf', ukuran: 412000 }, dibuat: '2026-11-21' },
+  ],
+  surveys: [
+    { id: 'sv1', judul: 'Survei kepuasan karyawan 2026', deskripsi: 'Isi 5 menit, hasilnya dipakai untuk perbaikan', ikon: 'star', link: 'https://docs.google.com/forms', dibuat: '2026-12-01' },
+    { id: 'sv2', judul: 'Voting tema gathering akhir tahun', deskripsi: 'Pilih tema favoritmu sebelum 20 Desember', ikon: 'megaphone', link: 'https://docs.google.com/forms', dibuat: '2026-12-08' },
+  ],
   approvalHR: { nama: '' }, // nama HR di approval line (kosong = pemegang jabatan Human Capital di Organisasi)
   approvalLine: [
     { modul: 'Cuti', aktif: true, level: ['Atasan langsung', 'HR'] },

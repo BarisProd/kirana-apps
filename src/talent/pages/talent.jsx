@@ -136,7 +136,7 @@ function BerandaAlumni({ go, me }) {
       <p className="hello-sub">Kontrakmu di <b>{br}</b> sudah berakhir. Terima kasih untuk kerja kerasnya! Sekarang kamu bisa melamar lowongan baru, mengerjakan pre-test, dan tetap membuka payslip lama kapan saja.</p></div>
       <div className="hello-art"><Sticker name="rayakan" size={150} className="hello-img" /></div></section>
     <div className="quick">{quick.map(([k, l, ic]) => <button key={k} onClick={() => go(k)}><span><Icon name={ic} /></span>{l}</button>)}</div>
-    <Note><div>Absensi, cuti, lembur, reimbursement, inventaris, resign, event, karyawan, feedback, dan Reviews & More disembunyikan sampai kamu punya kontrak baru di perusahaan pengguna Kirana.</div></Note>
+    <Note><div>Absensi, cuti, lembur, reimbursement, inventaris, resign, event, karyawan, feedback, Guidebook, dan Survey disembunyikan sampai kamu punya kontrak baru di perusahaan pengguna Kirana.</div></Note>
   </>
 }
 

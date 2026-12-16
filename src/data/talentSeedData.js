@@ -248,7 +248,15 @@ export const talentSeedRaw = () => ({
     { id: 'm0d', from: 'e5', to: 'e9', judul: 'Desain dashboard Bandung', html: '<p>Boleh banget, sudah aku share ke e-mail kamu ya.</p><ul><li>Dashboard v2</li><li>Komponen tabel</li></ul>', waktu: '2026-11-16 13:30', dibaca: true },
     { id: 'm1', from: 'e2', to: 'e5', judul: 'Bahan rapat Kamis', html: '<p>Hai Putri, bahan rapat Kamis sudah aku taruh di folder tim ya. Tolong cek <b>bagian 3</b> sebelum rapat.</p>', waktu: '2026-11-17 15:20', dibaca: false },
   ],
-  feedbacks: [],
+  // Contoh feedback (emp null = dikirim tanpa nama)
+  feedbacks: [
+    { id: 'f1', emp: 'e5', kategori: 'Aplikasi', isi: 'Kalau sinyal di gudang jelek, absen kadang lama terkirim. Mungkin bisa ada tanda yang lebih jelas kalau absen sudah masuk server.', waktu: '2026-12-15 16:42' },
+    { id: 'f2', emp: null, kategori: 'Lingkungan kerja', isi: 'AC di ruang rapat lantai 3 sering mati sejak awal bulan. Mohon dicek ya.', waktu: '2026-12-14 09:05' },
+    { id: 'f3', emp: 'e1', kategori: 'Kebijakan HR', isi: 'Usul batas pengajuan reimbursement kesehatan diperpanjang jadi 30 hari setelah tanggal nota.', waktu: '2026-12-10 13:18' },
+    { id: 'f4', emp: null, kategori: 'Kebijakan HR', isi: 'Info cuti bersama akhir tahun sebaiknya diumumkan lebih awal supaya bisa atur rencana pulang kampung.', waktu: '2026-12-03 19:27' },
+    { id: 'f5', emp: 'e7', kategori: 'Lainnya', isi: 'Terima kasih untuk acara gathering kemarin, seru banget!', waktu: '2026-11-28 08:11' },
+    { id: 'f6', emp: 'e6', kategori: 'Aplikasi', isi: 'Fitur Yearbook-nya lucu. Boleh ditambah pilihan karakter lain?', waktu: '2026-11-25 21:54' },
+  ],
   talentAccess: { lowongan: { aktif: 'kunci', resign: true }, jadwal: { aktif: 'kunci', resign: true }, pretest: { aktif: 'kunci', resign: true } },
   talentDemo: {}, // simulasi fase talent di prototipe: { e5: 'resign' | 'selesai' }
   holidays: [

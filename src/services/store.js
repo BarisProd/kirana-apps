@@ -348,7 +348,11 @@ export const api = {
   sendMessage: (d) => update((s) => { s.messages.unshift({ id: uid('m'), ...d, waktu: today() + ' ' + nowTime(), dibaca: false }) }),
   readMessage: (id) => update((s) => { const m = s.messages.find((x) => x.id === id); if (m) m.dibaca = true }),
   saveBio: (id, d) => update((s) => { s.bioEdits = s.bioEdits || {}; s.bioEdits[id] = { ...(s.bioEdits[id] || {}), ...d } }),
-  sendFeedback: (d) => update((s) => { s.feedbacks.unshift({ id: uid('f'), ...d, waktu: today() + ' ' + nowTime() }) }),
+  // waktu memakai tanggal lokal perangkat (bukan UTC) supaya tanggal & jam selalu cocok
+  sendFeedback: (d) => { const id = uid('f'); update((s) => { s.feedbacks.unshift({ id, ...d, waktu: todayISO() + ' ' + nowTime() }) }); return id },
+  // Guidebook & Survey (Setup Aktivitas): item = { id?, judul, deskripsi, ikon, file | link }
+  saveInfo: (key, item) => update((s) => { const l = s[key] || (s[key] = []); const i = l.findIndex((x) => x.id === item.id); if (i >= 0) l[i] = { ...l[i], ...item }; else l.push({ ...item, id: uid(key === 'guidebooks' ? 'gb' : 'sv'), dibuat: todayISO() }) }),
+  delInfo: (key, id) => update((s) => { s[key] = (s[key] || []).filter((x) => x.id !== id) }),
   saveHoliday: (id, d) => update((s) => { if (id) Object.assign(s.holidays.find((h) => h.id === id), d); else s.holidays.push({ id: uid('h'), ...d }) }),
   deleteHoliday: (id) => update((s) => { s.holidays = s.holidays.filter((h) => h.id !== id) }),
   saveWorkCal: (bid, d) => update((s) => { s.workCal[bid] = d }),

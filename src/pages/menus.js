@@ -3,7 +3,7 @@ export const ADMIN_MENU = [
   { group: 'Umum', items: [['dashboard', 'Dashboard', 'home'], ['blast', 'Blast Notifikasi', 'megaphone'], ['event', 'Event', 'calendar']] },
   { group: 'Rekrutmen', items: [['approval-lowongan', 'Approval Lowongan', 'approval'], ['talent-pool', 'Talent Pool', 'users'], ['pretest', 'Pre-test', 'test'], ['penilaian', 'Penilaian', 'star'], ['mitra', 'Mitra', 'handshake']] },
   { group: 'Payroll', items: [['approval-remunerasi', 'Approval Remunerasi', 'wallet'], ['send-document', 'Send Document', 'send'], ['disbursement', 'Disbursement', 'layers'], ['payslip-admin', 'Payslip', 'receipt']] },
-  { group: 'Aktivitas Karyawan', items: [['data-karyawan', 'Data Karyawan', 'users'], ['absensi', 'Absensi', 'clock'], ['dashboard-absensi', 'Dashboard Absensi', 'chart'], ['potongan-absensi', 'Potongan Absensi', 'wallet'], ['cuti', 'Cuti', 'calendar'], ['lembur', 'Lembur', 'star'], ['reimbursement', 'Reimbursement', 'receipt'], ['inventaris', 'Inventaris', 'box'], ['audit-aset', 'Audit Aset', 'approval'], ['resign', 'Resign', 'door']] },
+  { group: 'Aktivitas Karyawan', items: [['data-karyawan', 'Data Karyawan', 'users'], ['absensi', 'Absensi', 'clock'], ['dashboard-absensi', 'Dashboard Absensi', 'chart'], ['potongan-absensi', 'Potongan Absensi', 'wallet'], ['cuti', 'Cuti', 'calendar'], ['lembur', 'Lembur', 'star'], ['reimbursement', 'Reimbursement', 'receipt'], ['inventaris', 'Inventaris', 'box'], ['audit-aset', 'Audit Aset', 'approval'], ['resign', 'Resign', 'door'], ['feedback', 'Feedback', 'mail']] },
   { group: 'Pengaturan', items: [['admin-izin', 'Admin & Izin', 'lock'], ['review-akses', 'Review Akses', 'approval'], ['akun-branch', 'Akun Branch', 'building'], ['setup-lowongan', 'Setup Lowongan', 'briefcase'], ['setup-remunerasi', 'Setup Remunerasi', 'settings'], ['setup-aktivitas', 'Setup Aktivitas', 'calendar'], ['akses-talent', 'Akses Talent', 'user'], ['setup-dokumen', 'Setup Dokumen', 'doc']] },
 ]
 export const SUPER_ONLY = ['admin-izin', 'akun-branch', 'review-akses'] // review akses = keputusan manajer (Superadmin), tidak didelegasikan
@@ -15,7 +15,7 @@ export const FEATURE_CAPS = {
   dashboard: [], blast: ['c', 'd'], event: ['c', 'u', 'd'],
   'approval-lowongan': ['u'], 'talent-pool': ['c'], pretest: ['c', 'u', 'd'], penilaian: ['u'], mitra: ['c', 'u'],
   'approval-remunerasi': ['u'], 'send-document': ['c', 'u', 'd'], disbursement: ['c', 'u'], 'payslip-admin': ['c', 'u'],
-  'data-karyawan': ['u'], absensi: ['c', 'u'], 'dashboard-absensi': [], 'potongan-absensi': ['u'], cuti: ['c', 'u', 'd'], lembur: ['c', 'u', 'd'], reimbursement: ['c', 'u', 'd'], inventaris: ['c', 'u', 'd'], 'audit-aset': ['c', 'u'], resign: ['u'],
+  'data-karyawan': ['u'], absensi: ['c', 'u'], 'dashboard-absensi': [], 'potongan-absensi': ['u'], cuti: ['c', 'u', 'd'], lembur: ['c', 'u', 'd'], reimbursement: ['c', 'u', 'd'], inventaris: ['c', 'u', 'd'], 'audit-aset': ['c', 'u'], resign: ['u'], feedback: [],
   'setup-lowongan': ['c', 'u', 'd'], 'setup-remunerasi': ['u'], 'setup-aktivitas': ['c', 'u', 'd'], 'akses-talent': ['u'], 'setup-dokumen': ['c', 'u', 'd'],
 }
 export const capsOf = (k) => FEATURE_CAPS[k] ?? ['c', 'u', 'd']
@@ -32,7 +32,8 @@ export const FEATURE_NOTE = {
   blast: 'Lihat: rekap kategori × Branch & riwayat blast · Tambah: kirim blast (app, e-mail, atau keduanya) · Hapus: hapus riwayat blast',
   event: 'Lihat: kalender & daftar event per bulan · Tambah: buat event (Branch, peserta, gambar) · Ubah: edit event · Hapus: hapus event',
   'audit-aset': 'Lihat: dashboard, register aset, pergerakan, unduh · Tambah: catat barang masuk · Ubah: lapor rusak/hilang, catat & selesaikan servis',
-  'setup-aktivitas': 'Tambah/Ubah/Hapus: kalender kerja, hari libur, jam shift',
+  'setup-aktivitas': 'Tambah/Ubah/Hapus: kalender kerja, hari libur, jam shift, Guidebook, Survey',
+  feedback: 'Hanya lihat: feedback karyawan per kategori',
   'akses-talent': 'Lihat: fase & status menu karier tiap talent · Ubah: aturan umum menu karier, buka/cabut akses manual per talent',
 }
 // Boleh melakukan aksi a pada fitur k? Aksi yang tidak dikenal fitur itu mengikuti izin kelola apa pun yang dimiliki.
@@ -58,7 +59,7 @@ export const TALENT_MENU = [
   { group: 'Kerja', items: [['beranda', 'Beranda', 'home'], ['absensi', 'Absensi', 'clock'], ['cuti', 'Cuti', 'calendar'], ['lembur', 'Lembur', 'star'], ['reimbursement', 'Reimbursement', 'receipt'], ['payslip', 'Payslip', 'wallet']] },
   { group: 'Karier', items: [['lowongan', 'Lowongan & Tawaran', 'briefcase'], ['jadwal', 'Jadwal Wawancara', 'calendar'], ['pretest', 'Pre-test', 'test'], ['kontrak', 'Kontrak', 'doc']] },
   { group: 'Profil', items: [['biodata', 'Biodata & Berkas', 'user'], ['inventaris', 'Inventaris', 'box'], ['resign', 'Resign', 'door'], ['inbox', 'Inbox', 'inbox']] },
-  { group: 'Lainnya', items: [['event', 'Event', 'megaphone'], ['karyawan', 'Karyawan', 'users'], ['feedback', 'Feedback', 'mail'], ['review', 'Reviews & More', 'layers'], ['akun', 'Akun & Keamanan', 'settings']] },
+  { group: 'Lainnya', items: [['event', 'Event', 'megaphone'], ['karyawan', 'Karyawan', 'users'], ['feedback', 'Feedback', 'mail'], ['guidebook', 'Guidebook', 'doc'], ['survey', 'Survey', 'star'], ['akun', 'Akun & Keamanan', 'settings']] },
 ]
 
 export const MITRA_MENU = [

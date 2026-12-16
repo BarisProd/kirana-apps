@@ -18,7 +18,7 @@ import { ybForced, setYbForced } from '../yearbook/yearbookData.js'
 import { AbsenHasil } from './AppClock.jsx'
 import { kerjaInfo } from '../../talent/pages/talent.jsx'
 
-const VERSION = '1.3.33'
+import { VERSION } from '../../version.js'
 const plus = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
 const demoData = (k) => k === 'cuti' ? { jenis: 'Cuti Tahunan', dari: plus(0), sampai: plus(2), hari: 3 } : k === 'cutiOk' ? { jenis: 'Cuti Tahunan', dari: plus(7), sampai: plus(9), hari: 3 } : undefined
 const Row = ({ ic, label, value, onClick, danger, badge }) => (
@@ -93,7 +93,8 @@ export function AppProfil({ go }) {
       <h3 className="pf-h">Bantuan</h3>
       <div className="pf-list">
         {show('feedback') && <Row ic="mail" label="Kirim masukan" onClick={() => go('feedback')} />}
-        {show('review') && <Row ic="layers" label="Reviews & More" onClick={() => go('review')} />}
+        {show('guidebook') && <Row ic="doc" label="Guidebook" onClick={() => go('guidebook')} />}
+        {show('survey') && <Row ic="star" label="Survey" onClick={() => go('survey')} />}
         {show('resign') && <Row ic="door" label="Resign" onClick={() => go('resign')} />}
       </div>
 

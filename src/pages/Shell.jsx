@@ -1,4 +1,5 @@
 import { setPeran } from '../services/auth.js'
+import * as InfoHR from './infoHR.jsx'
 import React, { useState } from 'react'
 import { Icon, Avatar, Empty, PermCtx } from '../components/ui.jsx'
 import { useNavigate } from '../lib/router.jsx'
@@ -34,7 +35,7 @@ const PAGES = {
     'review-akses': Au.ReviewAkses, 'audit-aset': AuditAsetPage, 'dashboard-absensi': Ab.AbsensiDashboard, 'potongan-absensi': Ab.PotonganAbsensi,
     dashboard: Admin.Dashboard, blast: A2.Blast, event: EventAdmin, 'approval-lowongan': Jobs.ApprovalJob, 'talent-pool': Admin.TalentPool, pretest: PretestAdmin, penilaian: Penilaian, mitra: A2.MitraAdmin,
     'approval-remunerasi': Admin.ApprovalRemun, 'send-document': A5.SendDocument, disbursement: Admin.Disbursement, 'payslip-admin': A2.PayslipAdmin,
-    'data-karyawan': A2.DataKaryawan, absensi: A3.Absensi, cuti: A3.CutiAdmin, lembur: A3.LemburAdmin, reimbursement: A3.ReimburseAdmin, inventaris: A3.Inventaris, resign: A3.ResignAdmin,
+    'data-karyawan': A2.DataKaryawan, absensi: A3.Absensi, cuti: A3.CutiAdmin, lembur: A3.LemburAdmin, reimbursement: A3.ReimburseAdmin, inventaris: A3.Inventaris, resign: A3.ResignAdmin, feedback: InfoHR.FeedbackAdmin,
     'admin-izin': A2.AdminIzin, 'setup-lowongan': A2.SetupLowongan, 'akun-branch': Admin.AkunBranch, 'setup-remunerasi': Admin.SetupRemun, 'setup-aktivitas': Admin.SetupAktivitas, 'akses-talent': AksesTalent, 'setup-dokumen': A5.SetupDokumen,
   },
   branch: { dashboard: Branch.Dashboard, event: EventBranch, lowongan: Branch.Lowongan, seleksi: Sx.Seleksi, 'talent-pool': Branch.TalentPoolBranch, 'data-karyawan': Branch.DataKaryawanBranch, remunerasi: Branch.Remunerasi, payslip: Branch.PayslipBranch,

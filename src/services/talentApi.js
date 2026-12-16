@@ -65,7 +65,6 @@ Object.assign(api, {
     s.inbox.unshift({ id: uid('n'), to: 'branch', branch: j?.branch, judul: 'Permintaan jadwal wawancara', isi: `${p?.name || 'Talent'} memilih ${slot} untuk ${j?.posisi || ''}.`, waktu: today() + ' ' + nowTime(), link: 'seleksi' })
   }),
   saveBio: (id, d) => update((s) => { s.bioEdits = s.bioEdits || {}; s.bioEdits[id] = { ...(s.bioEdits[id] || {}), ...d } }),
-  sendFeedback: (d) => update((s) => { s.feedbacks.unshift({ id: uid('f'), ...d, waktu: today() + ' ' + nowTime() }) }),
   sendMessage: (d) => update((s) => { s.messages.unshift({ id: uid('m'), ...d, waktu: today() + ' ' + nowTime(), dibaca: false }) }),
   setPref: (id, k, v) => update((s) => { const e = s.employees.find((x) => x.id === id); if (e) e[k] = v }),
   submitResign: (d) => { const id = uid('rs'); update((s) => {

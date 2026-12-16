@@ -20,7 +20,7 @@ import { useInstall, promptInstall } from '../../services/pwa.js'
 import { usePrefs, setPrefs } from '../appState.js'
 import { Sticker } from '../../talent/components/Sticker.jsx'
 import { menuState } from '../../talent/services/talentAccess.js'
-import { GRID, MORE, ICON3D } from '../menu.js'
+import { GRID, ICON3D } from '../menu.js'
 
 const pad = (n) => String(n).padStart(2, '0')
 const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
@@ -38,7 +38,7 @@ export function AppBeranda({ go }) {
 
 function Absen({ go, s0, phase }) {
   const s = s0.clock?.emp === ME ? s0 : { ...s0, clock: { in: null, out: null } }
-  const now = useNow(); const ob = useOutbox(); const [cam, setCam] = useState(null); const [done, setDone] = useState(null); const [early, setEarly] = useState(false); const [more, setMore] = useState(false)
+  const now = useNow(); const ob = useOutbox(); const [cam, setCam] = useState(null); const [done, setDone] = useState(null); const [early, setEarly] = useState(false)
   const me = s.employees.find((e) => e.id === ME) || {}; const { lok, sh } = kerjaInfo(s, me)
   const first = (me.name || 'Kamu').split(' ')[0]
   const today = iso(now); const holiday = !isWorkday(s, me.branch || 'b1', today)
@@ -113,7 +113,7 @@ function Absen({ go, s0, phase }) {
         <img src={CHAR.journey} alt="" />
       </button>}
 
-      <MenuGrid s={s} go={go} onMore={() => setMore(true)} />
+      <MenuGrid s={s} go={go} />
 
       {s.blasts.length > 0 && <section className="ab-ann">
         <div className="ab-sec-h"><h3>Pengumuman</h3><button type="button" className="lnk" onClick={() => go('inbox')}>Lihat semua</button></div>
@@ -131,15 +131,12 @@ function Absen({ go, s0, phase }) {
         <p style={{ margin: 0 }}>Jam pulang {sh.nama} mulai <b>{dot(sh.pulangDari)}</b>. Absen pulang sekarang akan tercatat pulang lebih awal. Absen pulang hanya bisa sekali per hari.</p>
       </Modal>
       {done && <AbsenHasil rec={done} sh={sh} onClose={() => setDone(null)} />}
-      <Modal open={more} title="Menu lainnya" onClose={() => setMore(false)}>
-        <div className="ab-more">{MORE.filter(([k]) => k.includes('/') || menuState(s, ME, k) !== 'sembunyi').map(([k, l, ic]) => <button key={k} type="button" onClick={() => { setMore(false); go(k) }}><span className="ab-att-ic"><Icon name={ic} size={18} /></span><span className="grow">{l}</span><Icon name="chevron" size={18} /></button>)}</div>
-      </Modal>
     </div>
   )
 }
 
 // Grid menu 4 kolom × 2 baris, halaman kedua digeser (Inventory, Resign) — seperti Talent STA App
-function MenuGrid({ s, go, onMore }) {
+function MenuGrid({ s, go }) {
   const items = GRID.filter(([, , , acc]) => !acc || menuState(s, ME, acc) !== 'sembunyi')
   const pages = []; for (let i = 0; i < items.length; i += 8) pages.push(items.slice(i, i + 8))
   const [pg, setPg] = useState(0)
@@ -148,7 +145,7 @@ function MenuGrid({ s, go, onMore }) {
     <section className="ab-menu" aria-label="Menu">
       <div className="ab-menu-pages" onScroll={onScroll}>
         {pages.map((p, i) => <div key={i} className="ab-menu-page">
-          {p.map(([k, l, ic]) => <button key={k} type="button" className="ab-mi" onClick={() => { haptic.tap(); k === 'more' ? onMore() : go(k) }}>
+          {p.map(([k, l, ic]) => <button key={k} type="button" className="ab-mi" onClick={() => { haptic.tap(); go(k) }}>
             <span className="ab-mi-ic"><img src={ICON3D[ic]} alt="" draggable="false" /></span><span className="ab-mi-l">{l}</span></button>)}
         </div>)}
       </div>

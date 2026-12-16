@@ -1,6 +1,6 @@
 // Role Talent (revisi 18 Nov): pengajuan di halaman sendiri, payslip berpassword + PDF, menu karier dikunci saat masih
 // terikat kontrak, Kontrak sesuai Figma, Inventaris dengan pemeriksaan penerimaan, Resign + pengembalian barang,
-// Inbox dengan kirim pesan antar karyawan, dan menu dari app STA (Event, Karyawan, Feedback, Reviews & More, Akun).
+// Inbox dengan kirim pesan antar karyawan, dan menu dari app STA (Event, Karyawan, Feedback, Guidebook, Survey, Akun).
 import { UjiOffline } from '../components/OfflineAbsen.jsx'
 import React, { useMemo, useState } from 'react'
 import { useStore, api } from '../services/store.js'
@@ -21,6 +21,14 @@ import { DISCLAIMER } from '../data/disclaimer.js'
 import { ApprovalPanel } from './approval.jsx'
 import { hasTeam, myQueue } from '../../services/approval.js'
 import { DocView } from './docEditor.jsx'
+import { Markdown } from '../../components/Markdown.jsx'
+import { VERSION } from '../../version.js'
+import { FB_KATEGORI, fmtWaktu as fbWaktu, fmtSize, fileType, blobOf, myFeedbackIds, rememberFeedback } from '../../services/infoHR.js'
+import SK from '../../content/syarat-ketentuan.md?raw'
+import PRIV from '../../content/kebijakan-privasi.md?raw'
+import ABOUT from '../../content/tentang-kirana.md?raw'
+// Dokumen "Tentang aplikasi" (sumber: src/content/*.md — ubah teksnya di file .md)
+const LEGAL = [['Syarat & ketentuan', SK], ['Kebijakan privasi', PRIV], ['Tentang Kirana', ABOUT]]
 import { RichText, htmlText } from '../components/RichText.jsx'
 import { Sticker, ArtHead } from '../components/Sticker.jsx'
 import { exportPdf, save } from '../services/export.js'
@@ -732,26 +740,45 @@ function KaryawanDetail({ id, go }) {
   )
 }
 export function FeedbackT() {
-  const s = useStore(); const [t, toast] = useToast(); const [f, setF] = useState({ kategori: 'Aplikasi', isi: '', anonim: false })
+  const s = useStore(); const [t, toast] = useToast(); const [f, setF] = useState({ kategori: FB_KATEGORI[0], isi: '', anonim: false })
+  const mine = myFeedbackIds(); const list = s.feedbacks.filter((x) => (x.emp && x.emp === ME) || mine.includes(x.id))
   return (
     <><ArtHead art="notes" title="Feedback" sub="Masukanmu dibaca langsung oleh tim HR. Boleh tanpa nama." />
       <div className="grid2 rs-grid"><Card><div className="form">
-        <Field label="Tentang"><select value={f.kategori} onChange={(e) => setF({ ...f, kategori: e.target.value })}>{['Aplikasi', 'Lingkungan kerja', 'Kebijakan HR', 'Lainnya'].map((k) => <option key={k}>{k}</option>)}</select></Field>
+        <Field label="Tentang"><select value={f.kategori} onChange={(e) => setF({ ...f, kategori: e.target.value })}>{FB_KATEGORI.map((k) => <option key={k}>{k}</option>)}</select></Field>
         <Field label="Masukanmu" hint={`${f.isi.length}/1000`}><textarea rows={6} maxLength={1000} value={f.isi} onChange={(e) => setF({ ...f, isi: e.target.value })} placeholder="Ceritakan apa yang bisa kami perbaiki" /></Field>
         <Toggle on={f.anonim} onChange={() => setF({ ...f, anonim: !f.anonim })} label="Kirim tanpa nama" />
-      </div><div className="row-end"><Btn disabled={!f.isi.trim()} onClick={() => { api.sendFeedback({ emp: f.anonim ? null : ME, kategori: f.kategori, isi: f.isi.trim() }); setF({ ...f, isi: '' }); toast('Terima kasih! Masukanmu sudah terkirim') }}>Submit</Btn></div></Card>
-        <Card title="Masukan terkirim">{s.feedbacks.filter((x) => x.emp === ME || x.emp === null).length ? <ul className="hol-list">{s.feedbacks.map((x) => <li key={x.id}><Badge t="neutral">{x.kategori}</Badge><span><b>{x.waktu}{x.emp === null ? ' · tanpa nama' : ''}</b>{x.isi}</span></li>)}</ul> : <p className="muted" style={{ margin: 0 }}>Belum ada masukan.</p>}</Card></div>{t}</>
+      </div><div className="row-end"><Btn disabled={!f.isi.trim()} onClick={() => { const id = api.sendFeedback({ emp: f.anonim ? null : ME, kategori: f.kategori, isi: f.isi.trim() }); rememberFeedback(id); setF({ ...f, isi: '' }); toast('Terima kasih! Masukanmu sudah terkirim') }}>Submit</Btn></div></Card>
+        <Card title="Masukan terkirim">{list.length ? <ul className="hol-list">{list.map((x) => { const w = fbWaktu(x.waktu); return <li key={x.id}><Badge t="neutral">{x.kategori}</Badge><span><b>{w.tgl}{w.jam ? ' · ' + w.jam : ''}{x.emp === null ? ' · tanpa nama' : ''}</b>{x.isi}</span></li> })}</ul> : <p className="muted" style={{ margin: 0 }}>Belum ada masukan.</p>}</Card></div>{t}</>
   )
 }
-export function ReviewT() {
-  const links = [['Panduan karyawan baru', 'Kebiasaan kerja, jam kantor, dan siapa yang dihubungi', 'doc'], ['Kebijakan cuti & lembur', 'Ringkasan aturan yang berlaku tahun ini', 'calendar'], ['Klinik & asuransi rekanan', 'Daftar fasilitas kesehatan yang bisa dipakai', 'checkCircle'], ['Survei kepuasan karyawan', 'Isi 5 menit, hasilnya dipakai untuk perbaikan', 'star'], ['Kanal pengaduan', 'Laporkan pelanggaran secara rahasia', 'lock']]
+// Guidebook (dulu "Reviews"): dokumen panduan dari HR. Diatur admin di Setup Aktivitas › Guidebook.
+export function GuidebookT() {
+  const s = useStore(); const [open, setOpen] = useState(null); const list = s.guidebooks || []
+  const cur = open && list.find((x) => x.id === open); const url = cur ? blobOf(cur.id) : ''
   return (
-    <><PageHead title="Reviews & More" sub="Tautan penting dari HR. Isinya diatur admin di Setup Aktivitas." />
-      <div className="dir-grid">{links.map(([n, d, ic]) => <a key={n} className="dir" href="#/" onClick={(e) => e.preventDefault()}><span className="pf-ic"><Icon name={ic} size={18} /></span><span className="grow"><strong>{n}</strong><small>{d}</small></span><Icon name="arrowRight" size={18} /></a>)}</div></>
+    <><PageHead title="Guidebook" sub="Panduan dan dokumen penting dari HR." />
+      {list.length ? <div className="dir-grid">{list.map((g) => <button key={g.id} type="button" className="dir" onClick={() => setOpen(g.id)}><span className="pf-ic"><Icon name={g.ikon || 'doc'} size={18} /></span><span className="grow"><strong>{g.judul}</strong>{g.deskripsi && <small>{g.deskripsi}</small>}{g.file && <small className="gb-file">{(g.file.tipe || fileType(g.file.nama)).toUpperCase()} · {fmtSize(g.file.ukuran)}</small>}</span><Icon name="arrowRight" size={18} /></button>)}</div>
+        : <Empty text="Belum ada guidebook dari HR." />}
+      <Modal open={!!cur} title={cur?.judul || ''} onClose={() => setOpen(null)} footer={cur?.file ? <Btn icon="download" disabled={!url} onClick={() => window.open(url, '_blank', 'noopener')}>Buka dokumen</Btn> : null}>
+        {cur && <div className="gb-detail">{cur.deskripsi && <p style={{ marginTop: 0 }}>{cur.deskripsi}</p>}
+          {cur.file ? <div className="gb-doc"><span className="pf-ic"><Icon name="doc" size={18} /></span><span className="grow"><b>{cur.file.nama}</b><small className="muted">{(cur.file.tipe || fileType(cur.file.nama)).toUpperCase()} · {fmtSize(cur.file.ukuran)}</small></span></div> : <p className="muted">Dokumen belum diunggah HR.</p>}
+          {cur.file && !url && <p className="muted sm">Prototipe: berkas asli bisa dibuka setelah penyimpanan file (Firebase Storage) aktif.</p>}</div>}
+      </Modal></>
+  )
+}
+// Survey (dulu "More"): tautan survei/voting dari HR (mis. Google Form). Diatur admin di Setup Aktivitas › Survey.
+export function SurveyT() {
+  const s = useStore(); const list = s.surveys || []
+  const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, '') } catch { return '' } }
+  return (
+    <><PageHead title="Survey" sub="Survei dan voting dari HR. Tautan dibuka di browser." />
+      {list.length ? <div className="dir-grid">{list.map((v) => <a key={v.id} className="dir" href={v.link} target="_blank" rel="noopener noreferrer"><span className="pf-ic"><Icon name={v.ikon || 'star'} size={18} /></span><span className="grow"><strong>{v.judul}</strong>{v.deskripsi && <small>{v.deskripsi}</small>}<small className="gb-file">{host(v.link)}</small></span><Icon name="arrowRight" size={18} /></a>)}</div>
+        : <Empty text="Belum ada survey dari HR." />}</>
   )
 }
 export function AkunT() {
-  const me = useMe(); const [t, toast] = useToast(); const [p, setP] = useState({ lama: '', baru: '', ulang: '' }); const [tried, setTried] = useState(false)
+  const me = useMe(); const [t, toast] = useToast(); const [doc, setDoc] = useState(null); const [p, setP] = useState({ lama: '', baru: '', ulang: '' }); const [tried, setTried] = useState(false)
   const kuat = p.baru.length >= 8 && /\d/.test(p.baru) && /[a-zA-Z]/.test(p.baru)
   const err = !p.lama ? 'Isi password lama' : !kuat ? 'Password baru minimal 8 karakter, berisi huruf dan angka' : p.baru !== p.ulang ? 'Konfirmasi password belum sama' : ''
   return (
@@ -764,7 +791,8 @@ export function AkunT() {
           <Field label="Ulangi password baru"><input type="password" autoComplete="new-password" value={p.ulang} onChange={(e) => setP({ ...p, ulang: e.target.value })} /></Field>
           {tried && err && <span className="err-t" style={{ margin: 0 }}>{err}</span>}
         </div><div className="row-end"><Btn onClick={() => { setTried(true); if (err) return; setP({ lama: '', baru: '', ulang: '' }); setTried(false); toast('Password diperbarui') }}>Simpan</Btn></div></Card>
-        <Card title="Tentang aplikasi"><ul className="link-list">{['Syarat & ketentuan', 'Kebijakan privasi', 'Tentang Kirana'].map((x) => <li key={x}><button type="button" onClick={() => toast(x + ' akan ditampilkan di sini')}><span className="grow">{x}</span><Icon name="arrowRight" size={16} /></button></li>)}<li><span className="grow muted">Versi aplikasi</span><b>1.0.0</b></li></ul></Card>
-      </div>{t}</>
+        <Card title="Tentang aplikasi"><ul className="link-list">{LEGAL.map(([x]) => <li key={x}><button type="button" onClick={() => setDoc(x)}><span className="grow">{x}</span><Icon name="arrowRight" size={16} /></button></li>)}<li><span className="grow muted">Versi aplikasi</span><b>{VERSION}</b></li></ul></Card>
+      </div>
+      <Modal open={!!doc} title={doc || ''} wide onClose={() => setDoc(null)}>{doc && <Markdown text={LEGAL.find(([x]) => x === doc)[1]} className="legal" />}</Modal>{t}</>
   )
 }

@@ -31,7 +31,7 @@ import { LangToggle } from '../components/LangToggle.jsx'
 
 // Halaman yang dibuka dari grid Beranda menyorot tab Beranda; urusan pribadi menyorot tab Profil
 const TAB_OF = { kontrak: 'profil', biodata: 'profil', akun: 'profil', rekap: 'profil', lowongan: 'profil', jadwal: 'profil', pretest: 'profil' }
-const LABEL = { yearbook: 'Kirana Yearbook', beranda: 'Beranda', riwayat: 'Riwayat absen', pengajuan: 'Pengajuan', payslip: 'Payslip', profil: 'Profil', absensi: 'Absensi', rekap: 'Rekap Saya', kontrak: 'Kontrak', biodata: 'Biodata & Berkas', inventaris: 'Inventaris', resign: 'Resign', inbox: 'Inbox', event: 'Event', karyawan: 'Rekan kerja', feedback: 'Feedback', review: 'Reviews & More', akun: 'Akun & keamanan', lowongan: 'Lowongan & Tawaran', jadwal: 'Jadwal Wawancara', pretest: 'Pre-test' }
+const LABEL = { yearbook: 'Kirana Yearbook', beranda: 'Beranda', riwayat: 'Riwayat absen', pengajuan: 'Pengajuan', payslip: 'Payslip', profil: 'Profil', absensi: 'Absensi', rekap: 'Rekap Saya', kontrak: 'Kontrak', biodata: 'Biodata & Berkas', inventaris: 'Inventaris', resign: 'Resign', inbox: 'Inbox', event: 'Event', karyawan: 'Rekan kerja', feedback: 'Feedback', guidebook: 'Guidebook', survey: 'Survey', akun: 'Akun & keamanan', lowongan: 'Lowongan & Tawaran', jadwal: 'Jadwal Wawancara', pretest: 'Pre-test' }
 const OWN = { yearbook: AppYearbook, beranda: AppBeranda, riwayat: AppRiwayat, pengajuan: AppPengajuan, profil: AppProfil, payslip: AppPayslip }
 const IS_TAB = (k) => TABS.some(([t]) => t === k)
 

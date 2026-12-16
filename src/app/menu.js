@@ -18,25 +18,18 @@ export const GRID = [
   ['riwayat', 'Attendance Log', 'attendance', 'absensi'],
   ['lembur', 'Overtime', 'overtime', 'lembur'],
   ['cuti', 'Time Off', 'timeoff', 'cuti'],
-  ['review', 'Review', 'review', 'review'],
+  ['guidebook', 'Guidebook', 'review', 'guidebook'],
   ['payslip', 'Payslip', 'payslip', 'payslip'],
   ['feedback', 'Feedback', 'feedback', 'feedback'],
-  ['more', 'More', 'more', null],
+  ['survey', 'Survey', 'more', 'survey'],
   ['inventaris', 'Inventory', 'inventory', 'inventaris'],
   ['resign', 'Resign', 'resign', 'resign'],
 ]
 
-// Isi lembar "More": menu yang tidak ada di grid maupun tab bawah
-export const MORE = [
-  ['rekap', 'Rekap Saya', 'chart'],
-  ['kontrak', 'Kontrak', 'doc'],
-  ['biodata', 'Biodata & Berkas', 'user'],
-  ['absensi/antrean', 'Antrean kirim absen', 'refresh'],
-  ['akun', 'Akun & keamanan', 'settings'],
-]
+// 16 Des: tile "More" (lembar Menu lainnya) diganti Survey. Isinya tetap bisa dibuka dari Profil (Rekap Saya, Kontrak, Biodata, Akun) dan Attendance Log (Antrean kirim absen).
 
 export const TABS = [['beranda', 'Beranda', 'home'], ['karyawan', 'Karyawan', 'users'], ['event', 'Event', 'calendar'], ['inbox', 'Inbox', 'inbox'], ['profil', 'Profil', 'user']]
 
 // Judul halaman di bilah atas = label menu (supaya sama dengan yang diketuk)
-export const PAGE_TITLE = { riwayat: 'Attendance Log', cuti: 'Time Off', lembur: 'Overtime', reimbursement: 'Reimbursement', payslip: 'Payslip', review: 'Review', feedback: 'Feedback', inventaris: 'Inventory', resign: 'Resign',
+export const PAGE_TITLE = { riwayat: 'Attendance Log', cuti: 'Time Off', lembur: 'Overtime', reimbursement: 'Reimbursement', payslip: 'Payslip', guidebook: 'Guidebook', survey: 'Survey', feedback: 'Feedback', inventaris: 'Inventory', resign: 'Resign',
   karyawan: 'Karyawan', event: 'Event', inbox: 'Inbox', profil: 'Profil', rekap: 'Rekap Saya', kontrak: 'Kontrak', biodata: 'Biodata & Berkas', akun: 'Akun & keamanan' }
