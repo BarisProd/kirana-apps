@@ -146,7 +146,7 @@ function MapPick({ loc, onClose, onSave }) {
 
 // ---------- Blackout dates (bisa diubah) ----------
 export function BlackoutEditor({ canU = true }) {
-  const s = useStore(); const [t, toast] = useToast(); const [ed, setEd] = useState(null)
+  const s = useStore(); const [t, toast] = useToast(); const [ed, setEd] = useState(null); const [del, setDel] = useState(null)
   const list = (s.blackout || []).map((b, i) => ({ ...b, i })).sort((a, b) => a.dari.localeCompare(b.dari))
   const brName = (id) => s.branches.find((b) => b.id === id)?.name
   const ok = ed && ed.dari && ed.sampai && ed.sampai >= ed.dari && ed.nama.trim() && (ed.semua || ed.branches.length)

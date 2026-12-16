@@ -1,3 +1,4 @@
+import { DICT2, makePatterns2, makePre2 } from './en2.js'
 // Kamus Indonesia → English (tahap 1): menu, top bar, login, Beranda, absen, pop-up, Pengajuan, Profil, Inbox, tombol & pesan umum.
 // Kunci = teks Indonesia PERSIS seperti tampil (tanpa spasi depan/belakang). Tambah entri di sini untuk menerjemahkan teks lain.
 export const MONTHS = { Jan: 'Jan', Feb: 'Feb', Mar: 'Mar', Apr: 'Apr', Mei: 'May', Jun: 'Jun', Jul: 'Jul', Agu: 'Aug', Agt: 'Aug', Sep: 'Sep', Okt: 'Oct', Nov: 'Nov', Des: 'Dec',
@@ -16,7 +17,7 @@ export const PATTERNS = [
   [/^Lembur (\d+) jam$/, 'Overtime $1 hours'],
   [/^Notifikasi, (\d+) belum dibaca$/, 'Notifications, $1 unread'], [/^(\d+) belum dibaca$/, '$1 unread'], [/^Notifikasi \((\d+)\)$/, 'Notifications ($1)'],
   [/^Payslip (.+) sudah terbit$/, (m, b) => `Payslip ${mon(b)} is out`], [/^sisa dari (Rp .+)$/, 'left of $1'],
-  [/^Kalender absen (.+)$/, 'Attendance calendar $1'], [/^(\d+ \w+): Hadir$/, '$1: Present'], [/^(\d+ \w+): Belum absen$/, '$1: Not clocked in'], [/^(\d+ \w+): Terlambat$/, '$1: Late'], [/^(\d+ \w+): Tidak absen$/, '$1: Absent'], [/^(\d+ \w+), libur: (.+)$/, (m, d, n) => `${mon(d)}, holiday: ${n}`],
+  [/^Kalender absen (.+)$/, 'Attendance calendar $1'], [/^(\d+ \w+): Hadir$/, '$1: Present'], [/^(\d+ \w+): Belum absen$/, '$1: Not clocked in'], [/^(\d+ \w+): Terlambat$/, '$1: Late'], [/^(\d+ \w+): Tidak absen$/, '$1: Absent'], [/^(\d+ \w+), libur: (.+)$/, (m, d, n) => `${mon(d)}, holiday: ${DAYS[n] || n}`],
   [/^hari · kehadiran (\d+)%$/, 'days · attendance $1%'], [/^Rekap (.+)$/, (m, r) => /\d{4}/.test(r) ? `Recap ${mon(r)}` : m], [/^Lihat detail (.+)$/, 'View details $1'],
   [/^(\d+) hari kerja di (.+)$/, '$1 working days in $2'],
   [/^Selamat pagi, (.+)$/, 'Good morning, $1'], [/^Selamat siang, (.+)$/, 'Good afternoon, $1'], [/^Selamat sore, (.+)$/, 'Good afternoon, $1'], [/^Selamat malam, (.+)$/, 'Good evening, $1'],
@@ -236,3 +237,9 @@ export const DICT = {
   'Semua absen sudah terkirim': 'All attendance has been sent', 'Absen yang tersimpan di HP saat sinyal lemah akan muncul di sini sampai berhasil dikirim.': 'Attendance saved on the phone during a weak signal appears here until it is sent.', 'Uji coba offline (khusus prototipe)': 'Offline test (prototype only)',
   'Putus sinyal': 'Cut signal', 'Geser jam HP': 'Shift phone clock', 'atau': 'or', 'dengan': 'with', 'Kalender kerja': 'Work calendar', 'Jam shift': 'Shift hours',
 }
+
+// merge phase 2 without overriding phase 1
+for (const [k, v] of Object.entries(DICT2)) if (!(k in DICT)) DICT[k] = v
+const tr2 = (x) => (typeof DICT[x] === 'string' ? DICT[x] : x)
+PATTERNS.unshift(...makePre2(tr2))
+PATTERNS.push(...makePatterns2(tr2))

@@ -9,6 +9,8 @@ import c_navigator from './assets/c-navigator.webp'
 import c_rhythm from './assets/c-rhythm.webp'
 import c_rising from './assets/c-rising.webp'
 import c_steady from './assets/c-steady.webp'
+import c_hijab from './assets/c-hijab.webp'
+import c_hijab2 from './assets/c-hijab2.webp'
 import c_strategist from './assets/c-strategist.webp'
 import o_camera from './assets/o-camera.webp'
 import o_cassette from './assets/o-cassette.webp'
@@ -40,7 +42,7 @@ import p8 from './assets/p8.webp'
 import p9 from './assets/p9.webp'
 export const BG = { p1: p1, p10: p10, p11: p11, p12: p12, p13: p13, p2: p2, p3: p3, p4: p4, p5: p5, p6: p6, p7: p7, p8: p8, p9: p9 }
 export const OBJ = { 'camera': o_camera, 'cassette': o_cassette, 'cd': o_cd, 'clip': o_clip, 'clock': o_clock, 'floppy': o_floppy, 'orbit': o_orbit, 'pin': o_pin, 'rings': o_rings, 'star': o_star, 'sticky': o_sticky, 'torn': o_torn, 'trophy': o_trophy, 'washi': o_washi, 'window': o_window }
-export const CHAR = { 'balance': c_balance, 'early': c_early, 'journey': c_journey, 'milestone': c_milestone, 'navigator': c_navigator, 'rhythm': c_rhythm, 'rising': c_rising, 'steady': c_steady, 'strategist': c_strategist }
+export const CHAR = { 'balance': c_balance, 'early': c_early, 'journey': c_journey, 'milestone': c_milestone, 'navigator': c_navigator, 'rhythm': c_rhythm, 'rising': c_rising, 'steady': c_steady, 'strategist': c_strategist, 'hijab': c_hijab, 'hijab2': c_hijab2 } // hijab & hijab2: karakter perempuan berhijab (hanya pilihan di kartu Story)
 // Area ungu per latar: [pusatX, pusatY, lebar, tinggi, sudut°] — X & lebar dalam % lebar template, Y & tinggi dalam % tinggi template.
 // Diukur dari guide 1800×3200 (minAreaRect). Sudut ≠ 0 berarti area ungu miring → isi zona ikut diputar dengan sudut yang sama.
 // Area berbentuk tangga/L (p12) dipecah jadi beberapa persegi panjang yang tidak saling tumpang.

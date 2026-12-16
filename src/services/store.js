@@ -450,6 +450,9 @@ export const api = {
   saveDivisi: (id, name) => update((s) => { if (id) s.org.divisi.find((x) => x.id === id).name = name; else s.org.divisi.push({ id: uid('dv'), name }) }),
   deleteDivisi: (id) => update((s) => { s.org.divisi = s.org.divisi.filter((x) => x.id !== id); s.org.nodes.forEach((n) => { if (n.divisi === id) n.divisi = '' }) }),
   setLine: (modul, aktif) => update((s) => { s.approvalLine.find((x) => x.modul === modul).aktif = aktif }),
+  // Ubah urutan level approval per modul. HR selalu level terakhir (muara akhir).
+  setHRName: (nama) => update((s) => { s.approvalHR = { ...(s.approvalHR || {}), nama: String(nama || '').trim() } }),
+  setLevels: (modul, level) => update((s) => { const l = s.approvalLine.find((x) => x.modul === modul); l.level = [...level.filter((x) => !/^hr\b/i.test(x)), 'HR'] }),
   // --- pengaturan Cuti / Lembur / Reimbursement (Figma admin STA) ---
   saveType: (col, id, d) => update((s) => { if (id) Object.assign(s[col].find((x) => x.id === id), d); else s[col].push({ id: uid('ty'), ...d }) }),
   deleteType: (col, id) => update((s) => { s[col] = s[col].filter((x) => x.id !== id) }),

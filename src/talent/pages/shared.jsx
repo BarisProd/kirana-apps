@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { useStore, api } from '../services/store.js'
+import { hrName } from '../../services/approval.js'
 import { calcRow, rupiah, totals, parsePeriod } from '../services/payroll.js'
 import { Badge, Table, Icon, Btn, Modal, Avatar, useToast, Field } from '../components/ui.jsx'
 import { exportExcel, exportPdf } from '../services/export.js'
@@ -20,9 +21,9 @@ export const fmtDate = (d) => {
   return `${Number(dd)} ${b[Number(m) - 1]} ${y}`
 }
 
-export const ApprovalLine = ({ line }) => (
-  <ol className="aline">{(line || []).map((l, i) => <li key={i} className={l.status.toLowerCase()}><span className="aline-dot">{l.status === 'Approved' ? <Icon name="check" size={12} /> : i + 1}</span>{l.by}<Badge>{l.status}</Badge></li>)}</ol>
-)
+export const ApprovalLine = ({ line }) => { const s = useStore(); return (
+  <ol className="aline">{(line || []).map((l, i) => <li key={i} className={l.status.toLowerCase()}><span className="aline-dot">{l.status === 'Approved' ? <Icon name="check" size={12} /> : i + 1}</span>{/^hr\b/i.test(l.by) ? `HR · ${hrName(s)}` : l.by}<Badge>{l.status}</Badge></li>)}</ol>
+) }
 
 export function RemunSummary({ remun }) {
   const s = useStore()

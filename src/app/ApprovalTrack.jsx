@@ -1,6 +1,7 @@
 // Jalur persetujuan bergaya pelacakan (aplikasi karyawan, v1.3.5): diajukan → tiap approver → selesai.
 // Nama approver dibaca dari struktur organisasi (atasan langsung, atasan berikutnya, Head of Human Capital).
 import React from 'react'
+import { hrName } from '../services/approval.js'
 import { Icon } from '../talent/components/ui.jsx'
 import { fmtDate } from '../talent/pages/shared.jsx'
 
@@ -12,7 +13,7 @@ function approverName(s, me, by) {
   const b = String(by).toLowerCase()
   if (b.startsWith('atasan')) return nameOf(up?.emp) || by
   if (b === 'manager') return nameOf(up2?.emp) || nameOf(up?.emp) || by
-  if (b === 'hr') return nameOf(nodes.find((n) => /human capital|hr/i.test(n.jabatan))?.emp) || 'Tim HR'
+  if (/^hr\b/.test(b)) return hrName(s)
   return by
 }
 export function ApprovalTrack({ s, me, modul, d, line }) {

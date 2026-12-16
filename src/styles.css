@@ -1893,3 +1893,8 @@ main .card{min-width:0;max-width:100%}
 .pw-wrap .icon-btn{position:absolute;right:4px;top:50%;transform:translateY(-50%)}
 .combo-list.up{top:auto;bottom:calc(100% + 4px)}
 .org-card.luar{opacity:.55}
+/* Edit approval line per modul */
+.lv-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.lv-list li{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:12px;padding:6px 8px 6px 12px;background:#fff}
+.lv-list li.locked{background:#f4f5ef}
+.lv-no{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--g3,#e6efed);color:var(--g,#0a5950);font-weight:800;flex:none}

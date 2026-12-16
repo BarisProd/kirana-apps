@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { useStore, api } from '../services/store.js'
+import { hrName } from '../services/approval.js'
 import { calcRow, calcRemunRow, remunWorkbook, remunCols, catRows, REMUN_CATS, rupiah } from '../services/payroll.js'
 import { totals, parsePeriod } from '../services/payrollScala.js'
 import { Badge, Table, Icon, Btn, Modal, Avatar, useToast, Pager, Field } from '../components/ui.jsx'
@@ -21,9 +22,9 @@ export const fmtDate = (d) => {
   return `${Number(dd)} ${b[Number(m) - 1]} ${y}`
 }
 
-export const ApprovalLine = ({ line }) => (
-  <ol className="aline">{(line || []).map((l, i) => <li key={i} className={l.status.toLowerCase()}><span className="aline-dot">{l.status === 'Approved' ? <Icon name="check" size={12} /> : i + 1}</span>{l.by}{l.via ? <small className="muted"> (dilewati, disetujui HR)</small> : null}<Badge>{l.status}</Badge></li>)}</ol>
-)
+export const ApprovalLine = ({ line }) => { const s = useStore(); return (
+  <ol className="aline">{(line || []).map((l, i) => <li key={i} className={l.status.toLowerCase()}><span className="aline-dot">{l.status === 'Approved' ? <Icon name="check" size={12} /> : i + 1}</span>{/^hr\b/i.test(l.by) ? `HR · ${hrName(s)}` : l.by}{l.via ? <small className="muted"> (dilewati, disetujui HR)</small> : null}<Badge>{l.status}</Badge></li>)}</ol>
+) }
 
 // Data pembentuk Excel remunerasi (template HCMS blok AFTER): Per Bulan & Sisa Kontrak.
 export const remunRows = (remun, s) => remun.rows.map((r) => { const e = s.employees.find((x) => x.id === r.emp) || r.demo || {}; return { r, e, name: e.name || '—', type: r.type || e.type || '', c: calcRemunRow(r, s.setup, remun, e) } })

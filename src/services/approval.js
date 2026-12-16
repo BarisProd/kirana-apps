@@ -37,3 +37,5 @@ export const myHistory = (s, me) => APV_MODS.flatMap((m) => (s[m.col] || []).fil
 // Punya bawahan langsung atau tidak langsung di pohon Organisasi (menu/tab Approval hanya tampil untuk atasan)
 export const hasTeam = (s, me) => { const n = nodeOf(s, me); return !!n && (s.org?.nodes || []).some((x) => x.parent === n.id) }
 export const empName = (s, id) => s.employees.find((e) => e.id === id)?.name || ''
+// Nama yang tampil untuk langkah HR di approval line: pengaturan Setup Aktivitas › Approval, bila kosong = pemegang jabatan Human Capital/HR di Organisasi
+export const hrName = (s) => (s.approvalHR?.nama || '').trim() || empName(s, (s.org?.nodes || []).find((n) => /human capital|\bhr\b/i.test(n.jabatan))?.emp) || 'Tim HR'

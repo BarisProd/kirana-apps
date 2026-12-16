@@ -144,6 +144,9 @@ export function CutiT({ sub, go }) {
       if (!f.dari || !f.sampai) return 'Pilih tanggal mulai dan selesai.'
       if (f.sampai < f.dari) return 'Tanggal selesai tidak boleh sebelum tanggal mulai.'
       if (st.blackout.some((b) => !(f.sampai < b.dari || f.dari > b.sampai))) return 'Tanggal yang kamu pilih masuk periode blackout days perusahaan. Pilih tanggal lain ya.'
+      // Cuti tidak boleh bertumpuk dengan pengajuan cuti lain (kategori apa pun) yang masih menunggu atau sudah disetujui
+      const bentrok = st.leaves.find((l) => l.emp === ME && l.status !== 'Rejected' && !(f.sampai < l.dari || f.dari > (l.sampai || l.dari)))
+      if (bentrok) return `Tanggal ini bertabrakan dengan pengajuan ${bentrok.jenis} ${bentrok.dari === (bentrok.sampai || bentrok.dari) ? fmtDate(bentrok.dari) : fmtDate(bentrok.dari) + ' – ' + fmtDate(bentrok.sampai)} (${bentrok.status === 'Approved' ? 'sudah disetujui' : 'masih menunggu persetujuan'}). Pilih tanggal lain ya.`
       if (!days(f.dari, f.sampai, st)) return 'Semua tanggal yang kamu pilih jatuh di hari libur, jadi tidak perlu mengambil cuti.'
       const lt = aktifCuti(st, ME).find((l) => l.name === f.jenis); if (usedOf(f.jenis) + days(f.dari, f.sampai, st) > lt.kuota) return 'Kuota cutimu tidak cukup untuk rentang tanggal ini.'
       if (f.sampai > st.employees.find((e) => e.id === ME).end) return 'Cuti tidak boleh melewati tanggal akhir kontrak.'

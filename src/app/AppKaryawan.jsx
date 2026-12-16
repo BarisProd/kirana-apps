@@ -2,6 +2,7 @@
 // Memakai halaman Talent yang sama dengan web, tanpa landing page, pilihan peran, maupun menu admin/Branch/Mitra.
 import React, { useEffect } from 'react'
 import { App as CapApp } from '@capacitor/app'
+import { parentHash, HOME } from './backNav.js'
 import { HashRouter, useLocation, useNavigate } from '../lib/router.jsx'
 import { TalentLogin } from '../talent/TalentApp.jsx'
 import AppShell from './AppShell.jsx'
@@ -25,16 +26,18 @@ function Routes() {
 
 export default function AppKaryawan() {
   // Tombol kembali Android = kembali ke halaman sebelumnya (seperti tombol ← di aplikasi), bukan keluar.
-  // Urutan: tutup dialog/pop-up yang terbuka → halaman sebelumnya → Beranda. Di Beranda/halaman Masuk aplikasi diperkecil (tetap jalan).
+  // Urutan: tutup dialog/pop-up yang terbuka → halaman induknya (detail/form → menu → Beranda). Di Beranda/halaman Masuk aplikasi diperkecil (tetap jalan).
   useEffect(() => {
     const App = (CapApp && CapApp.addListener ? CapApp : null) || window.Capacitor?.Plugins?.App
     if (!App?.addListener) return
     const akar = () => { const h = location.hash.replace(/^#/, ''); return h === '' || h === '/' || /^\/app\/talent\/beranda\/?$/.test(h) || !hasSession() }
-    const p = App.addListener('backButton', ({ canGoBack }) => {
+    const p = App.addListener('backButton', () => {
+      // Layar absen (hasil / kamera / form) ditutup dulu → kembali ke Beranda
+      const absen = document.querySelector('.ac-done-f button, .ac .ac-x'); if (absen) { absen.click(); return }
       const dlg = document.querySelector('.modal-bg, .pop-bg') // klik latar = tutup dialog/pop-up
       if (dlg) { dlg.click(); return }
       if (akar()) { App.minimizeApp?.(); return }
-      if (canGoBack && history.length > 1) history.back(); else location.hash = '#/app/talent/beranda'
+      location.hash = parentHash() || HOME // detail/form → menu → Beranda (setelah selesai mengajukan/absen tidak kembali ke form)
     })
     return () => { Promise.resolve(p).then((h) => h?.remove?.()) }
   }, [])

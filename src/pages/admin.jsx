@@ -11,7 +11,7 @@ import { PengaturanCuti, TalentSettingCuti, PengaturanLembur, PengaturanReimburs
 import { drafts } from '../services/drafts.js'
 import { ADMIN_MENU, SUPER_ONLY } from './menus.js'
 import { KalenderKerja } from './absensi2.jsx'
-import { curStep } from '../services/approval.js'
+import { curStep, hrName } from '../services/approval.js'
 import { SetupAbsen } from './setupAbsen.jsx'
 import { exportExcel } from '../services/export.js'
 
@@ -666,20 +666,50 @@ function EmployeeSetup({ go }) {
 }
 
 // ---------- Setup Aktivitas ----------
+// Nama HR yang tampil di approval line (aplikasi, web Talent, web Admin). Pilih dari akun Admin & Izin atau ketik nama.
+function HRNameCard({ toast }) {
+  const s = useStore(); const cur = s.approvalHR?.nama || ''
+  const [v, setV] = useState(cur); const [lain, setLain] = useState(!!cur && !s.admins.some((a) => a.name === cur))
+  const opsi = s.admins.filter((a) => a.aktif !== false)
+  return (
+    <Card title="Nama HR di approval line">
+      <p className="muted" style={{ marginTop: 0 }}>Nama ini tampil di langkah HR pada jalur persetujuan karyawan (aplikasi & web) dan di detail pengajuan admin. Bila kosong, dipakai pemegang jabatan Human Capital di Organisasi: <b>{hrName({ ...s, approvalHR: { nama: '' } })}</b>.</p>
+      <div className="form two">
+        <Field label="Pilih admin HR"><select value={lain ? '__lain' : v} onChange={(e) => { if (e.target.value === '__lain') { setLain(true); setV('') } else { setLain(false); setV(e.target.value) } }}>
+          <option value="">Otomatis dari Organisasi</option>{opsi.map((a) => <option key={a.id} value={a.name}>{a.name}{a.jabatan ? ` · ${a.jabatan}` : ''}{a.divisi ? ` ${a.divisi}` : ''}</option>)}<option value="__lain">Ketik nama lain…</option></select></Field>
+        {lain && <Field label="Nama HR"><input value={v} onChange={(e) => setV(e.target.value)} placeholder="Mis. Tim HR Kirana" /></Field>}
+      </div>
+      <div className="row-end"><span className="muted sm grow">Tampil sekarang: <b>{hrName(s)}</b></span><Btn kind="ghost" onClick={() => { setV(cur); setLain(!!cur && !s.admins.some((a) => a.name === cur)) }}>Reset</Btn><Btn disabled={v === cur} onClick={() => { api.setHRName(v); toast('Nama HR disimpan') }}>Save</Btn></div>
+    </Card>
+  )
+}
 export function SetupAktivitas({ sub, go }) {
   const s = useStore(); const TAB = { approval: 'Approval', kategori: 'Kategori', kalender: 'Kalender', absensi: 'Absensi', cuti: 'Cuti', lembur: 'Lembur', reimbursement: 'Reimbursement' }
   const [tab, setTab] = useState(TAB[sub] || 'Approval')
   React.useEffect(() => { if (TAB[sub]) setTab(TAB[sub]) }, [sub]) // eslint-disable-line react-hooks/exhaustive-deps
   const [t, toast] = useToast()
+  const [lv, setLv] = useState(null) // edit level approval per modul
   if (sub === 'organisasi') return <Organisasi go={go} />
   return (
     <>
       <PageHead title="Setup Aktivitas" sub="Aturan absensi, kalender, cuti, lembur, reimbursement, dan approval line." />
       <Tabs tabs={['Approval', 'Kategori', 'Kalender', 'Absensi', 'Cuti', 'Lembur', 'Reimbursement']} value={tab} onChange={setTab} />
       {tab === 'Approval' && <Card title="Approval line per modul" action={<Btn kind="ghost" icon="users" onClick={() => go('setup-aktivitas/organisasi')}>Atur organisasi</Btn>}>
-        {s.approvalLine.map((l) => <div key={l.modul} className="line-row"><div className="grow"><strong>{l.modul}</strong><div className="chips">{l.level.map((x, i) => <Badge key={i} t="neutral">{i + 1}. {x}</Badge>)}</div></div><Toggle on={l.aktif} onChange={() => { if (l.aktif) { api.setLine(l.modul, false); toast(`Approval ${l.modul} dinonaktifkan`) } else { api.setLine(l.modul, true); go('setup-aktivitas/organisasi') } }} label={l.aktif ? 'Approval aktif' : 'Nonaktif'} /></div>)}
-        <Note>Saat approval diaktifkan, kamu dibawa ke menu Organisasi untuk mengatur siapa atasan siapa. HR selalu level terakhir. Nonaktif = langsung ke HR.</Note>
+        {s.approvalLine.map((l) => <div key={l.modul} className="line-row"><div className="grow"><strong>{l.modul}</strong><div className="chips">{l.level.map((x, i) => <Badge key={i} t="neutral">{i + 1}. {x}</Badge>)}</div></div><Btn kind="ghost" icon="edit" onClick={() => setLv({ modul: l.modul, level: l.level.filter((x) => !/^hr\b/i.test(x)) })}>Edit</Btn><Toggle on={l.aktif} onChange={() => { if (l.aktif) { api.setLine(l.modul, false); toast(`Approval ${l.modul} dinonaktifkan`) } else { api.setLine(l.modul, true); go('setup-aktivitas/organisasi') } }} label={l.aktif ? 'Approval aktif' : 'Nonaktif'} /></div>)}
+        <Note>Saat approval diaktifkan, kamu dibawa ke menu Organisasi untuk mengatur siapa atasan siapa. HR selalu level terakhir. Nonaktif = langsung ke HR. Klik Edit untuk mengatur level per modul (mis. hanya HR).</Note>
+        <Modal open={!!lv} title={lv ? `Edit approval line · ${lv.modul}` : ''} onClose={() => setLv(null)} footer={<><Btn kind="ghost" onClick={() => setLv(null)}>Batal</Btn><Btn onClick={() => { api.setLevels(lv.modul, lv.level); toast(`Approval line ${lv.modul} disimpan`); setLv(null) }}>Save</Btn></>}>
+          {lv && <div className="form">
+            <p className="muted sm" style={{ margin: 0 }}>Urutan persetujuan dari atas ke bawah. Atasan langsung & Manager dibaca dari pohon Organisasi. HR selalu terakhir dan tidak bisa dihapus. Hapus semua level di atas HR bila pengajuan langsung ke HR.</p>
+            <ol className="lv-list">{lv.level.map((x, i) => <li key={i}><span className="lv-no">{i + 1}</span><strong className="grow">{x}</strong>
+              <button className="icon-btn" aria-label={`Naikkan ${x}`} disabled={i === 0} onClick={() => { const a = [...lv.level]; [a[i - 1], a[i]] = [a[i], a[i - 1]]; setLv({ ...lv, level: a }) }}>▲</button>
+              <button className="icon-btn" aria-label={`Turunkan ${x}`} disabled={i === lv.level.length - 1} onClick={() => { const a = [...lv.level]; [a[i + 1], a[i]] = [a[i], a[i + 1]]; setLv({ ...lv, level: a }) }}>▼</button>
+              <button className="icon-btn" aria-label={`Hapus ${x}`} onClick={() => setLv({ ...lv, level: lv.level.filter((_, j) => j !== i) })}><Icon name="trash" size={18} /></button></li>)}
+              <li className="locked"><span className="lv-no">{lv.level.length + 1}</span><strong className="grow">HR</strong><span className="muted sm"><Icon name="lock" size={14} /> selalu terakhir</span></li></ol>
+            {['Atasan langsung', 'Manager'].filter((x) => !lv.level.includes(x)).length > 0 && <div className="row-act">{['Atasan langsung', 'Manager'].filter((x) => !lv.level.includes(x)).map((x) => <Btn key={x} kind="ghost" icon="plus" onClick={() => setLv({ ...lv, level: [...lv.level, x] })}>Tambah {x}</Btn>)}</div>}
+          </div>}
+        </Modal>
       </Card>}
+      {tab === 'Approval' && <HRNameCard toast={toast} />}
       {tab === 'Kategori' && <KategoriKaryawan />}
       {tab === 'Kalender' && <KalenderKerja />}
       {tab === 'Absensi' && <SetupAbsen />}

@@ -10,7 +10,7 @@ import { useLang } from '../../services/i18n.js'
 import { haptic } from '../../services/haptics.js'
 import { BG, OBJ, CHAR, ZONES } from './assets.js'
 import { computeYearbook, stories, PERSONAS, ybYear, quoteOf, fmtD, MON3, BLN_LIST, NOTE_OF } from './yearbookData.js'
-import { drawCard, downloadCard, shareCard, loadFonts, TARGETS, statItems } from './shareCard.js'
+import { drawCard, downloadCard, loadFonts, statItems } from './shareCard.js'
 
 const DUR = 7500
 const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -298,17 +298,15 @@ function ShareSheet({ st, en, year, onClose }) {
             <p className="yb-lbl">{L('Tampilkan di Story', 'Show on Story')}</p>
             <div className="yb-tgs">{TG.map(([k, l, dis]) => <label key={k} className={dis ? 'y-dis' : ''}><input type="checkbox" checked={!!tg[k] && !dis} disabled={dis} onChange={(e) => setTg((x) => ({ ...x, [k]: e.target.checked }))} /><span>{l}</span></label>)}</div>
             <p className="yb-lbl">{L('Karakter', 'Character')}</p>
-            <div className="yb-chars">{Object.keys(CHAR).map((c) => <button key={c} type="button" className={char === c ? 'y-on' : ''} aria-pressed={char === c} onClick={() => setChar(c)} aria-label={c}><img src={CHAR[c]} alt="" /></button>)}</div>
+            <div className="yb-chars">{Object.keys(CHAR).map((c) => <button key={c} type="button" className={char === c ? 'y-on' : ''} aria-pressed={char === c} onClick={() => setChar(c)} aria-label={c.startsWith('hijab') ? L('Karakter berhijab', 'Hijab character') : c}><img src={CHAR[c]} alt="" /></button>)}</div>
             <p className="yb-privacy"><Icon name="lock" size={14} />{L('Berbagi itu pilihanmu. ID karyawan, gaji, data kesehatan, lokasi persis, dan data keterlambatan tidak pernah dimasukkan.', 'Sharing is your choice. Employee ID, salary, health data, exact locations, and lateness are never included.')}</p>
           </div>
         </div>
         <footer>
-          <div className="yb-targets">{TARGETS.map(([k, l]) => <button key={k} type="button" className={`y-t-${k}`} disabled={!!busy} onClick={() => run(() => shareCard(cv.current, name, k, en), k)}>{busy === k ? <span className="yb-spin y-sm" /> : <span className="yb-tic" aria-hidden="true">{k === 'instagram' ? 'IG' : k === 'facebook' ? 'f' : k === 'whatsapp' ? 'WA' : '♪'}</span>}<small>{l}</small></button>)}</div>
           <div className="yb-foot-row">
-            <button type="button" className="yb-btn y-ghost" disabled={!!busy} onClick={() => run(() => downloadCard(cv.current, name), 'dl')}><Icon name="download" size={18} />{L('Unduh gambar', 'Download image')}</button>
-            <button type="button" className="yb-btn" disabled={!!busy} onClick={() => run(() => shareCard(cv.current, name, null, en), 'more')}><Icon name="share" size={18} />{L('Bagikan lainnya', 'More options')}</button>
+            <button type="button" className="yb-btn" disabled={!!busy} onClick={() => run(() => downloadCard(cv.current, name), 'dl')}>{busy === 'dl' ? <span className="yb-spin y-sm" /> : <Icon name="download" size={18} />}{L('Unduh gambar', 'Download image')}</button>
           </div>
-          <small className="yb-msg" role="status">{msg || L('PNG 1080 × 1920 · Pilih aplikasinya (Instagram › Story, WhatsApp › Status, dst.) di menu bagikan HP.', "PNG 1080 × 1920 · Pick the app (Instagram › Story, WhatsApp › Status, etc.) in your phone's share menu.")}</small>
+          <small className="yb-msg" role="status">{msg || 'PNG 1080 × 1920'}</small>
         </footer>
       </div>
     </div>

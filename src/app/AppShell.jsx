@@ -1,5 +1,6 @@
 // Kerangka aplikasi karyawan (APK & PWA): top bar (kembali · judul · status sinyal · notifikasi) + bottom nav 5 tab.
 // Halaman lama Talent dipakai ulang (form, validasi, aturan sama dengan web); judulnya otomatis pindah ke top bar.
+import { parentHash, HOME } from './backNav.js'
 import { hasTeam, myQueue } from '../services/approval.js'
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useNavigate } from '../lib/router.jsx'
@@ -85,7 +86,7 @@ export default function AppShell({ page, sub }) {
     if (pull >= 60) { setPull(60); haptic.tap(); await absenSync.syncTime(); await absenSync.retryNow(); toast('Data diperbarui') }
     setPull(0); startY.current = null
   }
-  const back = () => { if (window.history.length > 1) window.history.back(); else go(tab) }
+  const back = () => { location.hash = parentHash() || HOME } // ikut struktur menu: detail/form → menu → Beranda
 
   return (
     <div className={`app-shell phase-${phase} ${sub === 'ajukan' ? 'form-mode' : ''}`}>

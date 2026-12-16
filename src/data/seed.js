@@ -447,6 +447,7 @@ const baseSeed = () => ({
     shifts: [{ id: b + 's1', nama: 'Shift 1', aktif: true, masukDari: '08:30', masukSampai: '09:00', pulangDari: '17:00', pulangSampai: '17:59' }, { id: b + 's2', nama: 'Shift 2', aktif: b === 'b1', masukDari: '10:00', masukSampai: '10:30', pulangDari: '18:30', pulangSampai: '18:59' }],
     kesehatan: [{ id: b + 'h1', nama: 'Sehat', aktif: true }, { id: b + 'h2', nama: 'Sakit', aktif: true }, { id: b + 'h3', nama: 'Kurang Fit', aktif: true }],
   }])),
+  approvalHR: { nama: '' }, // nama HR di approval line (kosong = pemegang jabatan Human Capital di Organisasi)
   approvalLine: [
     { modul: 'Cuti', aktif: true, level: ['Atasan langsung', 'HR'] },
     { modul: 'Lembur', aktif: true, level: ['Atasan langsung', 'HR'] },

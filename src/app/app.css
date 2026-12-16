@@ -644,7 +644,7 @@
 .yb-targets { display:grid; grid-template-columns:repeat(4,1fr); gap:8px } .yb-targets button { display:grid; justify-items:center; gap:4px; padding:8px 2px; min-height:64px; border-radius:14px; border:0; background:#fff; cursor:pointer; box-shadow:0 1px 0 #e2e1d3 } .yb-targets small { font:600 11.5px/1.2 var(--hd); color:var(--forest); text-align:center }
 .yb-tic { width:34px; height:34px; border-radius:11px; display:grid; place-items:center; color:#fff; font:800 13px var(--hd) }
 .y-t-instagram .yb-tic { background:radial-gradient(circle at 30% 110%,#fdf497 0%,#fd5949 45%,#d6249f 60%,#285AEB 90%) } .y-t-facebook .yb-tic { background:#1877F2; font-size:20px } .y-t-whatsapp .yb-tic { background:#25D366 } .y-t-tiktok .yb-tic { background:#111; font-size:18px; box-shadow:-2px -2px 0 #25F4EE inset, 2px 2px 0 #FE2C55 inset }
-.yb-foot-row { display:grid; grid-template-columns:1fr 1fr; gap:8px }
+.yb-foot-row { display:grid; grid-template-columns:1fr; gap:8px }
 .yb-btn { display:inline-flex; justify-content:center; align-items:center; gap:8px; min-height:48px; border-radius:14px; border:0; background:var(--teal); color:#fff; font:700 15px var(--hd); cursor:pointer } .yb-btn.y-ghost { background:#fff; color:var(--teal); border:1.5px solid var(--teal) } .yb-btn:disabled, .yb-targets button:disabled { opacity:.55 }
 .yb-msg { font:500 12px/1.4 var(--hd); color:#5b6b67; text-align:center }
 @media (max-width:420px) { .yb-sheet-b { grid-template-columns:120px 1fr } }
