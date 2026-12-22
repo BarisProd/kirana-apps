@@ -1,6 +1,6 @@
 # Syarat & Ketentuan Penggunaan Kirana
 
-Versi 1.0 · berlaku mulai 16 Desember 2026
+Versi 1.1 · berlaku mulai 17 Desember 2026
 
 Syarat & Ketentuan ini mengatur penggunaan aplikasi dan situs web **Kirana** ("Kirana"), sistem informasi sumber daya manusia (HRIS) yang dikelola oleh **PT. Barisan Inti Sejahtera** ("kami"). Dengan masuk dan memakai Kirana, kamu menyetujui Syarat & Ketentuan ini.
 
@@ -22,6 +22,7 @@ Kirana membantu urusan kerja sehari-hari, antara lain absensi (clock in/out), cu
 
 ## 4. Absensi, kamera, dan lokasi
 - Saat clock in/out, Kirana meminta **foto selfie** dan **lokasi (GPS)** untuk mencatat kehadiran sesuai aturan Perusahaan.
+- Sebelum absen pertama, kamu wajib merekam **foto acuan wajah** yang disetujui HR. Setiap absen, selfie dicocokkan dengan foto acuan; bila tidak cocok, absen tidak dapat dilanjutkan.
 - Bila sinyal lemah, absen disimpan dulu di perangkatmu lalu dikirim otomatis. Waktu dan lokasi yang dicatat adalah waktu dan lokasi sebenarnya saat kamu absen.
 - Mengubah jam perangkat, memalsukan lokasi, atau memakai foto orang lain termasuk pelanggaran dan dapat ditindaklanjuti Perusahaan.
 

@@ -18,6 +18,8 @@ import { compressDataUrl } from '../../services/image.js'
 import { offlineSetting } from '../../services/mockServer.js'
 import { deviceClock, hhmm, isoDate } from '../../services/deviceClock.js'
 import { fmtDate } from '../pages/shared.jsx'
+import { faceOf, faceOK, matchFace, prepareFace, FACE_REAL } from '../../services/face.js'
+import { FaceEnroll } from './FaceEnroll.jsx'
 
 // Pratinjau web (kamera sering diblokir di bingkai pratinjau): foto contoh berinisial. Tidak muncul di aplikasi Android.
 export function sampleSelfie(name = 'K') {
@@ -68,7 +70,7 @@ export function useClockForm(kind, me, onDone) {
     getPosition({ demoFallback: office0 && !cloudOn() ? { lat: +(office0.lat + 0.00018).toFixed(6), lng: +(office0.lng + 0.00012).toFixed(6), acc: 18 } : null })
       .then((p) => { setGps(p); setBusy(false) }).catch((e) => { setGErr(e); setBusy(false) })
   }
-  useEffect(() => { if (kind) { setFoto(''); setKes(''); setErr(''); setNoGps(false); setGps(null); locate() } }, [kind])
+  useEffect(() => { if (kind) { setFoto(''); setKes(''); setErr(''); setNoGps(false); setGps(null); locate(); prepareFace() } }, [kind])
   const near = gps ? nearestOffice(gps, set.lokasi) : null
   const inRadius = near && near.jarak <= (near.radius || 200)
   const absenMode = mode.WFO && inRadius ? 'WFO' : mode.WFA ? 'WFA' : 'WFO'
@@ -82,8 +84,11 @@ export function useClockForm(kind, me, onDone) {
   const save = async () => {
     setSaving(true); setErr('')
     try {
+      // Verifikasi wajah (17 Des): selfie harus cocok dengan foto acuan yang disetujui HR. Dicocokkan di HP, jadi tetap jalan saat offline.
+      const m = await matchFace(faceOf(s, ME)?.foto, foto)
+      if (!m.cocok) { setErr(m.pesan || 'Wajah tidak cocok dengan foto acuan. Pastikan wajahmu terlihat jelas dengan cahaya cukup, lalu ulangi foto.'); return }
       const small = await compressDataUrl(foto, 480, 0.72)
-      const rec = await absenSync.capture({ emp: ME, branch: me.branch, jenis: kind, foto: small, gps: gps || null, kantor: near ? { nama: near.nama, jarak: near.jarak, radius: near.radius } : null, mode: absenMode, kesehatan: kes, shift: me.shift })
+      const rec = await absenSync.capture({ emp: ME, branch: me.branch, jenis: kind, foto: small, gps: gps || null, kantor: near ? { nama: near.nama, jarak: near.jarak, radius: near.radius, lat: near.lat, lng: near.lng } : null, mode: absenMode, kesehatan: kes, shift: me.shift, wajah: { cocok: true, skor: m.skor, engine: m.engine } })
       onDone(rec)
     } catch (e) { setErr(e.message || 'Absen belum bisa disimpan.') } finally { setSaving(false) }
   }
@@ -113,14 +118,15 @@ export function GpsBox({ f }) {
 }
 
 export function ClockModal({ kind, me, onClose, onDone }) {
-  const f = useClockForm(kind, me, onDone)
+  const f = useClockForm(kind, me, onDone); const st = useStore()
   if (!kind) return null
+  if (!faceOK(st, ME)) return <FaceEnroll me={me} onClose={onClose} />
   const { mode, sehat, off, online, foto, setFoto, gps, gErr, busy, kes, setKes, saving, err, noGps, setNoGps, locate, near, inRadius, absenMode, blockedRadius, needKes, can, save } = f
   return (
-    <Modal open title={window.KIRANA_APP ? (kind === 'in' ? 'Absen masuk' : 'Absen pulang') : kind === 'in' ? 'Clock in' : 'Clock out'} onClose={onClose} footer={<><Btn kind="ghost" onClick={onClose}>Batal</Btn><Btn disabled={!can} onClick={save}>{saving ? 'Menyimpan…' : `Konfirmasi ${kind === 'in' ? 'masuk' : 'pulang'}`}</Btn></>}>
+    <Modal open title={window.KIRANA_APP ? (kind === 'in' ? 'Absen masuk' : 'Absen pulang') : kind === 'in' ? 'Clock in' : 'Clock out'} onClose={onClose} footer={<><Btn kind="ghost" onClick={onClose}>Batal</Btn><Btn disabled={!can} onClick={save}>{saving ? 'Mencocokkan wajah…' : `Konfirmasi ${kind === 'in' ? 'masuk' : 'pulang'}`}</Btn></>}>
       {!online && <Note><div><b>Offline.</b> {off.aktif ? `Absenmu disimpan di HP dan dikirim otomatis saat sinyal kembali (batas ${off.batasJam} jam; lewat dari itu perlu persetujuan HR).` : 'Branch-mu belum mengizinkan absen offline. Cari sinyal dulu, ya.'}</div></Note>}
       <SelfieCamera value={foto} onChange={setFoto} label={kind === 'in' ? 'Selfie masuk' : 'Selfie pulang'} />
-      {!foto && !window.Capacitor?.isNativePlatform?.() && <button type="button" className="lnk" style={{ justifySelf: 'center' }} onClick={() => setFoto(sampleSelfie(me.name))}>Kamera tidak bisa dipakai di pratinjau? Pakai foto contoh</button>}
+      {!foto && !FACE_REAL && !window.Capacitor?.isNativePlatform?.() && <button type="button" className="lnk" style={{ justifySelf: 'center' }} onClick={() => setFoto(sampleSelfie(me.name))}>Kamera tidak bisa dipakai di pratinjau? Pakai foto contoh</button>}
       <GpsBox f={f} />
       {needKes && <fieldset className="kes-pick"><legend className="field-l">Kondisi kesehatan hari ini</legend><div className="chips">{sehat.map((x) => <button key={x.id} type="button" className={`chip ${kes === x.nama ? 'on' : ''}`} aria-pressed={kes === x.nama} onClick={() => setKes(x.nama)}>{x.nama}</button>)}</div></fieldset>}
       {err && <p className="err-t" role="alert" style={{ margin: 0 }}>{err}</p>}
@@ -176,8 +182,8 @@ export function UjiOffline() {
     absenSync.flush(); toast('Contoh absen tertunda ditambahkan ke antrean')
   }
   return (
-    <Card title="Uji coba offline (khusus prototipe)">
-      <p className="muted sm" style={{ marginTop: 0 }}>Untuk mencoba alur susah sinyal tanpa mematikan internet. Tidak ada di aplikasi rilis.</p>
+    <Card title="Uji coba (khusus prototipe)">
+      <p className="muted sm" style={{ marginTop: 0 }}>Untuk mencoba alur susah sinyal tanpa kondisi aslinya. Tidak ada di aplikasi rilis.</p>
       <div className="uji-row"><div className="grow"><b>Putus sinyal</b><small className="muted">Aplikasi menganggap tidak ada sinyal. Absen masuk antrean.</small></div><Toggle on={simulated} onChange={() => { net.setSimulated(!simulated); toast(!simulated ? 'Simulasi offline aktif' : 'Sinyal kembali, mengirim antrean…') }} label={simulated ? 'Offline' : 'Online'} /></div>
       <div className="uji-row"><div className="grow"><b>Geser jam HP</b><small className="muted">Meniru karyawan yang mengubah jam HP. Server tetap memakai jam sebenarnya & menandainya.</small></div>
         <select value={skew} aria-label="Geser jam HP" onChange={(e) => { setSkew(Number(e.target.value)); deviceClock.setSkew(e.target.value); toast(Number(e.target.value) ? `Jam HP digeser ${e.target.value} menit` : 'Jam HP normal') }}>

@@ -121,6 +121,18 @@ export function overflowByMonth(s, empId, y) {
 
 // ---------- Absensi ----------
 // Shift diambil dari Setup Aktivitas › Absensi per Branch (satu sumber; "Master shift admin" dihapus 15 Des)
+// Jarak absen dari titik kantor (Setup Absen per Branch): k = 'Masuk' | 'Pulang'. null bila GPS tidak tercatat.
+export function jarakAbsen(s, a, branchId, k) {
+  const g = a['gps' + k]; if (!g || g.lat == null) return null
+  // pakai titik kantor yang tersimpan saat absen (karyawan bisa pindah Branch); data lama: titik kantor Branch karyawan sekarang
+  const snap = a['kantor' + k]
+  const lok = snap?.lat != null ? [{ ...snap, aktif: true }] : (s.absenSetup?.[branchId]?.lokasi || []).filter((l) => l.aktif && l.lat != null)
+  if (!lok.length) return { gps: g, kantor: null }
+  const R = 6371000; const r = (x) => (x * Math.PI) / 180
+  const d = (l) => { const h = Math.sin(r(l.lat - g.lat) / 2) ** 2 + Math.cos(r(g.lat)) * Math.cos(r(l.lat)) * Math.sin(r(l.lng - g.lng) / 2) ** 2; return Math.round(2 * R * Math.asin(Math.sqrt(h))) }
+  const n = lok.map((l) => ({ ...l, jarak: d(l) })).sort((x, y) => x.jarak - y.jarak)[0]
+  return { gps: g, kantor: n.nama, jarak: n.jarak, radius: n.radius || 200, dalam: n.jarak <= (n.radius || 200) }
+}
 export const branchShifts = (s, bid) => (s.absenSetup?.[bid]?.shifts || []).filter((x) => x.aktif && x.nama)
 export const shiftNames = (s, bids) => [...new Set(bids.flatMap((b) => branchShifts(s, b).map((x) => x.nama)))]
 export const shiftOf = (s, e) => { const l = branchShifts(s, e.branch); const x = l.find((z) => z.nama === e.shift) || l[0]; return x ? { name: x.nama, masuk: x.masukDari, batas: x.masukSampai, pulang: x.pulangDari } : { name: 'Shift 1', masuk: '08:30', batas: '09:00', pulang: '17:00' } }

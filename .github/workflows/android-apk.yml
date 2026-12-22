@@ -1,6 +1,7 @@
-# Build APK aplikasi karyawan Kirana setiap ada perubahan di branch main.
-# Hasil: Actions › run terbaru › Artifacts › "Kirana-Karyawan-APK".
-# Push tag v* (mis. v1.0.1) → APK juga dilampirkan ke halaman Releases supaya mudah dibagikan.
+# Build APK + AAB aplikasi karyawan Kirana setiap ada perubahan di branch main.
+# Hasil: Actions › run terbaru › Artifacts › "Kirana-Karyawan-APK" (pasang langsung di HP)
+#        dan "Kirana-Karyawan-AAB" (upload ke Google Play Console). AAB hanya dibuat bila keystore ada di Secrets.
+# Push tag v* (mis. v1.0.1) → APK & AAB juga dilampirkan ke halaman Releases.
 name: Android APK
 
 on:
@@ -70,7 +71,7 @@ jobs:
           KIRANA_KEY_PASSWORD: ${{ secrets.KIRANA_KEY_PASSWORD }}
         run: npm run android:prepare
 
-      - name: Build APK
+      - name: Build APK & AAB
         working-directory: android
         env:
           KIRANA_KEYSTORE_PASSWORD: ${{ secrets.KIRANA_KEYSTORE_PASSWORD }}
@@ -78,7 +79,7 @@ jobs:
           KIRANA_KEY_PASSWORD: ${{ secrets.KIRANA_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          if [ -n "$KIRANA_KEYSTORE_PATH" ]; then ./gradlew assembleRelease --no-daemon; cp app/build/outputs/apk/release/app-release.apk ../Kirana-Karyawan-$APP_VERSION_NAME.apk;
+          if [ -n "$KIRANA_KEYSTORE_PATH" ]; then ./gradlew assembleRelease bundleRelease --no-daemon; cp app/build/outputs/apk/release/app-release.apk ../Kirana-Karyawan-$APP_VERSION_NAME.apk; cp app/build/outputs/bundle/release/app-release.aab ../Kirana-Karyawan-$APP_VERSION_NAME.aab;
           else ./gradlew assembleDebug --no-daemon; cp app/build/outputs/apk/debug/app-debug.apk ../Kirana-Karyawan-$APP_VERSION_NAME.apk; fi
 
       - uses: actions/upload-artifact@v4
@@ -87,8 +88,17 @@ jobs:
           path: Kirana-Karyawan-*.apk
           retention-days: 30
 
+      - uses: actions/upload-artifact@v4
+        if: env.HAS_KEYSTORE == 'true'
+        with:
+          name: Kirana-Karyawan-AAB
+          path: Kirana-Karyawan-*.aab
+          retention-days: 30
+
       - name: Lampirkan ke Releases (khusus tag v*)
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: Kirana-Karyawan-*.apk
+          files: |
+            Kirana-Karyawan-*.apk
+            Kirana-Karyawan-*.aab

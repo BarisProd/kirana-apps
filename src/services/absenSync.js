@@ -39,14 +39,14 @@ export const absenSync = {
     absenSync.flush()
   },
   // Simpan absen. Mengembalikan record yang langsung tampil di layar.
-  async capture({ emp, branch, jenis, foto, gps, kantor, mode, kesehatan, shift }) {
+  async capture({ emp, branch, jenis, foto, gps, kantor, mode, kesehatan, shift, wajah }) {
     const s = getState()
     const off = offlineSetting(s, branch)
     const offline = !net.online()
     if (offline && !off.aktif) { const e = new Error('Branch-mu belum mengizinkan absen offline. Cari sinyal dulu, ya.'); e.blocked = true; throw e }
     const at = deviceClock.deviceNow()
     const rec = {
-      id: rid(), kind: 'attendance', emp, branch, jenis, foto, gps, kantor, mode, kesehatan, shift,
+      id: rid(), kind: 'attendance', emp, branch, jenis, foto, gps, kantor, mode, kesehatan, shift, wajah: wajah || null,
       tanggal: isoDate(at), jam: hhmm(at), offline,
       clock: { deviceAt: at, mono: deviceClock.mono(), session: deviceClock.session, anchor: deviceClock.anchor() },
       status: 'pending', tries: 0, createdAt: Date.now(),

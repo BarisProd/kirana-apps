@@ -1,6 +1,6 @@
 # Kebijakan Privasi Kirana
 
-Versi 1.0 · berlaku mulai 16 Desember 2026
+Versi 1.1 · berlaku mulai 17 Desember 2026
 
 Kebijakan Privasi ini menjelaskan bagaimana data pribadimu diproses di **Kirana**, aplikasi dan situs web HRIS yang dikelola oleh **PT. Barisan Inti Sejahtera** ("kami"). Kebijakan ini disusun dengan mengacu pada Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP).
 
@@ -14,12 +14,14 @@ Kebijakan Privasi ini menjelaskan bagaimana data pribadimu diproses di **Kirana*
 - **Dokumen:** CV, pas foto, KTP, Kartu Keluarga, NPWP, kartu BPJS, kontrak, dan surat resign yang kamu atau Perusahaan unggah.
 - **Data keuangan:** nomor rekening, gaji, tunjangan, potongan, reimbursement, dan payslip.
 - **Data absensi:** foto selfie saat clock in/out, lokasi GPS, waktu absen, mode kerja (WFO/WFA), dan pilihan kondisi kesehatan.
+- **Data biometrik wajah:** foto acuan wajah yang kamu rekam sebelum absen pertama, dan hasil pencocokan wajah setiap kali absen.
 - **Data pengajuan:** cuti, lembur, reimbursement, resign, beserta lampiran dan riwayat persetujuannya.
 - **Data penggunaan:** waktu masuk akun, jenis perangkat, dan catatan aktivitas (audit log) untuk keamanan.
 - **Feedback:** isi masukan dan kategorinya. Bila kamu memilih kirim tanpa nama, identitasmu tidak disimpan bersama feedback tersebut.
 
 ## 3. Tujuan pemrosesan
 - mencatat kehadiran dan menghitung jam kerja sesuai aturan Perusahaan;
+- memastikan yang absen adalah pemilik akun, dengan mencocokkan selfie absen dengan foto acuan wajah;
 - memproses pengajuan cuti, lembur, reimbursement, dan resign melalui jalur persetujuan;
 - menghitung dan membayar gaji serta menerbitkan payslip;
 - mengelola kontrak, dokumen, dan inventaris kantor;
@@ -28,13 +30,19 @@ Kebijakan Privasi ini menjelaskan bagaimana data pribadimu diproses di **Kirana*
 - memenuhi kewajiban hukum Perusahaan, misalnya terkait pajak dan BPJS.
 
 ## 4. Izin perangkat
-- **Kamera:** untuk foto selfie absensi dan foto barang inventaris.
+- **Kamera:** untuk foto acuan wajah, foto selfie absensi, dan foto barang inventaris.
 - **Lokasi:** hanya saat kamu melakukan absensi, untuk mencocokkan dengan lokasi kantor.
 - **Notifikasi:** untuk pengingat absen dan kabar pengajuan.
 
 Kamu dapat mengatur izin ini di pengaturan perangkat. Tanpa izin kamera dan lokasi, fitur absensi tidak dapat dipakai.
 
-## 5. Siapa yang dapat melihat datamu
+## 5. Data biometrik wajah
+- Data biometrik termasuk data pribadi yang bersifat spesifik menurut UU PDP, sehingga hanya diproses dengan **persetujuan tegasmu**, yang kamu berikan saat merekam foto acuan wajah.
+- Foto acuan diperiksa dan disetujui HR Perusahaan sebelum dipakai.
+- Pencocokan wajah dilakukan di perangkatmu saat absen. Absen tidak dapat dilanjutkan bila wajah tidak cocok dengan foto acuan.
+- HR dapat meminta kamu merekam ulang foto acuan, misalnya bila penampilanmu berubah.
+
+## 6. Siapa yang dapat melihat datamu
 - Admin dan HR Perusahaan sesuai hak akses yang diberikan Perusahaan.
 - Atasan langsung dan manager untuk pengajuan yang perlu persetujuan mereka.
 - Rekan kerja satu Branch dapat melihat data direktori: nama, jabatan, divisi, Branch, e-mail, dan nomor HP.
@@ -43,12 +51,12 @@ Kamu dapat mengatur izin ini di pengaturan perangkat. Tanpa izin kamera dan loka
 
 Kami tidak menjual data pribadimu.
 
-## 6. Penyimpanan dan keamanan
+## 7. Penyimpanan dan keamanan
 - Data disimpan pada layanan cloud yang dipakai Kirana (saat ini Google Firebase).
 - Akses dibatasi sesuai peran, dan akun dengan hak akses tinggi diawasi melalui audit log.
 - Data disimpan selama hubungan kerja berlangsung dan selama diperlukan untuk memenuhi kewajiban hukum Perusahaan, setelah itu dihapus atau dianonimkan sesuai kebijakan Perusahaan.
 
-## 7. Hak kamu
+## 8. Hak kamu
 Sesuai UU PDP, kamu berhak antara lain untuk:
 - mendapatkan informasi tentang pemrosesan data pribadimu;
 - mengakses dan memperoleh salinan data pribadimu;
@@ -58,9 +66,9 @@ Sesuai UU PDP, kamu berhak antara lain untuk:
 
 Permintaan dapat diajukan kepada HR Perusahaan, atau kepada kami melalui kontak di bawah.
 
-## 8. Perubahan kebijakan
+## 9. Perubahan kebijakan
 Kebijakan Privasi ini dapat diperbarui sewaktu-waktu. Versi terbaru selalu tersedia di menu **Akun & keamanan › Tentang aplikasi**.
 
-## 9. Kontak
+## 10. Kontak
 PT. Barisan Inti Sejahtera
 E-mail: productbaris@gmail.com

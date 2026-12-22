@@ -351,6 +351,22 @@ export const api = {
   // waktu memakai tanggal lokal perangkat (bukan UTC) supaya tanggal & jam selalu cocok
   sendFeedback: (d) => { const id = uid('f'); update((s) => { s.feedbacks.unshift({ id, ...d, waktu: todayISO() + ' ' + nowTime() }) }); return id },
   // Guidebook & Survey (Setup Aktivitas): item = { id?, judul, deskripsi, ikon, file | link }
+  // Verifikasi wajah absen (17 Des): foto acuan per karyawan, disetujui HR
+  faceRegister: (emp, foto) => update((s) => {
+    s.faceRef = s.faceRef || {}; s.faceRef[emp] = { foto, status: 'Menunggu', diajukan: todayISO() + ' ' + nowTime(), diputuskan: '', oleh: '', catatan: '' }
+    const e = s.employees.find((x) => x.id === emp)
+    s.inbox.unshift({ id: uid('n'), to: 'admin', judul: 'Foto acuan wajah menunggu persetujuan', isi: `${e?.name || 'Karyawan'} merekam wajah untuk absen. Tinjau di Absensi › Verifikasi Wajah.`, waktu: todayISO() + ' ' + nowTime(), link: 'absensi/wajah' })
+  }),
+  faceDecide: (emp, ok, oleh, catatan = '') => update((s) => {
+    const f = s.faceRef?.[emp]; if (!f) return
+    f.status = ok ? 'Disetujui' : 'Ditolak'; f.diputuskan = todayISO() + ' ' + nowTime(); f.oleh = oleh || 'HR'; f.catatan = catatan
+    s.inbox.unshift({ id: uid('n'), to: 'talent', emp, judul: ok ? 'Foto wajahmu disetujui' : 'Foto wajahmu ditolak', isi: ok ? 'Sekarang kamu sudah bisa absen. Setiap absen, selfie-mu dicocokkan dengan foto ini.' : `Rekam ulang wajahmu dari menu absen.${catatan ? ' Catatan HR: ' + catatan : ''}`, waktu: f.diputuskan })
+  }),
+  faceReset: (emp, oleh) => update((s) => {
+    if (!s.faceRef?.[emp]) return
+    delete s.faceRef[emp]
+    s.inbox.unshift({ id: uid('n'), to: 'talent', emp, judul: 'Rekam ulang foto wajah', isi: `HR (${oleh || 'HR'}) meminta kamu merekam ulang wajah sebelum absen berikutnya.`, waktu: todayISO() + ' ' + nowTime() })
+  }),
   saveInfo: (key, item) => update((s) => { const l = s[key] || (s[key] = []); const i = l.findIndex((x) => x.id === item.id); if (i >= 0) l[i] = { ...l[i], ...item }; else l.push({ ...item, id: uid(key === 'guidebooks' ? 'gb' : 'sv'), dibuat: todayISO() }) }),
   delInfo: (key, id) => update((s) => { s[key] = (s[key] || []).filter((x) => x.id !== id) }),
   saveHoliday: (id, d) => update((s) => { if (id) Object.assign(s.holidays.find((h) => h.id === id), d); else s.holidays.push({ id: uid('h'), ...d }) }),

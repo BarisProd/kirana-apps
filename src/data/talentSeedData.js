@@ -281,6 +281,8 @@ export const talentSeedRaw = () => ({
   absenSetup: Object.fromEntries([['b1', 'PT Metra-Net', -6.2454713, 106.8444758, 'PT Metra-Net (titik dari Google Maps, 9 Des 2026 · alamat lengkap bisa disunting admin)'], ['b2', 'PT. Metranet Bandung', -6.9147, 107.6098, 'Jl. Asia Afrika No. 8, Sumur Bandung, Kota Bandung (titik contoh · atur di Setup Absen)'], ['b3', 'PT. Metranet Palangkaraya', -2.2096, 113.9139, 'Palangka Raya, Kalimantan Tengah (titik sementara di pusat kota · atur di Setup Absen)']].map(([b, nama, lat, lng, alamat]) => [b, {
     // 9 Des: semua karyawan wajib absen dalam 200 m dari titik kantor (WFA dimatikan; admin bisa menyalakan lagi per Branch)
     mode: { WFO: true, WFA: false },
+    // 17 Des (Noona): absen offline aktif default di semua Branch, batas kirim 72 jam
+    offline: { aktif: true, batasJam: 72 },
     lokasi: [{ id: b + 'l1', nama, aktif: true, lat, lng, alamat, radius: 200 }],
     shifts: [{ id: b + 's1', nama: 'Shift 1', aktif: true, masukDari: '08:30', masukSampai: '09:00', pulangDari: '17:00', pulangSampai: '17:59' }, { id: b + 's2', nama: 'Shift 2', aktif: b === 'b1', masukDari: '10:00', masukSampai: '10:30', pulangDari: '18:30', pulangSampai: '18:59' }],
     kesehatan: [{ id: b + 'h1', nama: 'Sehat', aktif: true }, { id: b + 'h2', nama: 'Sakit', aktif: true }, { id: b + 'h3', nama: 'Kurang Fit', aktif: true }],

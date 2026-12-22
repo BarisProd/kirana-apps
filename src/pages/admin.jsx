@@ -190,16 +190,50 @@ export function MitraAdmin() {
 }
 
 // ---------- Approval Remunerasi ----------
-export function ApprovalRemun({ go }) {
+const Crumb = ({ items }) => <nav className="crumb" aria-label="Breadcrumb">{items.map(([l, fn], i) => <React.Fragment key={i}>{i > 0 && <span>›</span>}{fn ? <button onClick={fn}>{l}</button> : <b>{l}</b>}</React.Fragment>)}</nav>
+// Detail pengajuan remunerasi sebagai halaman sendiri (sebelumnya pop-up) — revisi Noona 17 Des
+function ApprovalRemunDetail({ id, go }) {
+  const s = useStore(); const { branch } = useLookup(); const [t, toast] = useToast()
+  const [note, setNote] = useState(''); const [rej, setRej] = useState(false); const [yes, setYes] = useState(false)
+  const r = s.remunerations.find((x) => x.id === id)
+  const back = () => go('approval-remunerasi')
+  if (!r) return <><Crumb items={[['Approval Remunerasi', back], ['Detail']]} /><Empty text="Pengajuan remunerasi tidak ditemukan." /></>
+  const disb = s.disbursements.find((d) => d.remun === r.id && ['Success', 'Scheduled'].includes(d.status))
+  const xls = () => { try { exportRemun(r, s); toast('Excel remunerasi diunduh') } catch (e) { toast('Unduhan diblokir di pratinjau ini') } }
+  return (
+    <>
+      <Crumb items={[['Approval Remunerasi', back], [`${branch(r.branch)} · ${r.bulan}`]]} />
+      <PageHead title={`${branch(r.branch)} · ${r.bulan}`} sub={`${r.rows.length} karyawan${[r.thr && 'THR', r.kak && 'KAK'].filter(Boolean).length ? ' · ' + [r.thr && 'THR', r.kak && 'KAK'].filter(Boolean).join(' · ') : ''}`}>
+        <Badge>{r.status}</Badge>
+      </PageHead>
+      <div className="row-act remun-acts">
+        <Btn kind="ghost" icon="download" onClick={xls}>Download Excel</Btn>
+        {r.status === 'In Review' && <><Btn kind="ghost" icon="x" onClick={() => setRej(true)}>Reject</Btn><Btn icon="check" onClick={() => setYes(true)}>Accept</Btn></>}
+        {r.status === 'Approved' && (disb ? <Btn kind="ghost" onClick={() => go('disbursement/d-' + disb.id)}>{disb.status === 'Scheduled' ? 'Dijadwalkan' : 'Dibayar ✓'}</Btn> : <Btn onClick={() => go('disbursement/create')}>Bayar gaji</Btn>)}
+      </div>
+      {r.note && <Note>Catatan: {r.note}</Note>}
+      {r.files?.length > 0 && <Card title="Lampiran"><div className="chips">{r.files.map((f) => <Badge key={f} t="neutral"><Icon name="doc" size={14} /> {f}</Badge>)}</div></Card>}
+      <Card><RemunSummary remun={r} exportable={false} /></Card>
+      <Modal open={yes} title="Konfirmasi" onClose={() => setYes(false)} footer={<><Btn kind="ghost" onClick={() => setYes(false)}>Batal</Btn><Btn onClick={() => { api.decideRemun(r.id, true); setYes(false); toast('Disetujui. Dokumen & disbursement dibuat') }}>Yakin</Btn></>}><div className="center"><span className="q-ic">?</span><p>Anda akan menyetujui pengajuan remunerasi ini.<br />Anda yakin?</p></div></Modal>
+      <Modal open={rej} title="Notes" onClose={() => setRej(false)} footer={<Btn disabled={!note.trim()} onClick={() => { api.decideRemun(r.id, false, note.trim()); setRej(false); setNote(''); toast('Pengajuan dikembalikan ke Branch') }}>Submit</Btn>}>
+        <Field label="Catatan penolakan" hint="Wajib diisi. Catatan ini dibaca Branch pengaju."><textarea rows={5} value={note} onChange={(e) => setNote(e.target.value)} /></Field>
+      </Modal>{t}
+    </>
+  )
+}
+export function ApprovalRemun({ go, sub }) {
+  if (sub) return <ApprovalRemunDetail id={sub} go={go} />
+  return <ApprovalRemunList go={go} />
+}
+function ApprovalRemunList({ go }) {
   const s = useStore(); const { branch, emp } = useLookup(); const [t, toast] = useToast()
-  const [fy, setFy] = useState(''); const [fm, setFm] = useState(''); const [fb, setFb] = useState(''); const [fs, setFs] = useState(''); const [fp, setFp] = useState(''); const [open, setOpen] = useState(null); const [note, setNote] = useState(''); const [rej, setRej] = useState(false); const [yes, setYes] = useState(false)
+  const [fy, setFy] = useState(''); const [fm, setFm] = useState(''); const [fb, setFb] = useState(''); const [fs, setFs] = useState(''); const [fp, setFp] = useState('')
   const BLN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember']
   const all = s.remunerations.filter((r) => r.status !== 'Draft')
   const years = [...new Set(all.map((r) => (r.bulan || '').split(' ')[1]).filter(Boolean))]
   const disbOf = (x) => s.disbursements.find((d) => d.remun === x.id && ['Success', 'Scheduled'].includes(d.status))
   const base = all.filter((r) => (!fy || (r.bulan || '').endsWith(fy)) && (!fm || (r.bulan || '').startsWith(fm)) && (!fb || r.branch === fb))
   const rows = base.filter((r) => (!fs || r.status === fs) && (!fp || (fp === 'sudah' ? !!disbOf(r) : !disbOf(r)))).sort((a, b) => (a.status === 'In Review' ? 0 : 1) - (b.status === 'In Review' ? 0 : 1))
-  const r = s.remunerations.find((x) => x.id === open)
   const xls = (x) => { try { exportRemun(x, s); toast('Excel remunerasi diunduh') } catch (e) { toast('Unduhan diblokir di pratinjau ini') } }
   const disb = (x) => s.disbursements.find((d) => d.remun === x.id && ['Success', 'Scheduled'].includes(d.status))
   return (
@@ -232,19 +266,11 @@ export function ApprovalRemun({ go }) {
       </div>
       <div id="remun-list" className="anchor" /><Card pad={false}><Table rows={rows} empty="Tidak ada pengajuan untuk filter ini." cols={[{ h: 'Branch', r: (x) => <div className="who"><Avatar name={branch(x.branch).replace('Branch ', '')} size={32} /><strong>{branch(x.branch)}</strong></div> }, { h: 'Bulan', k: 'bulan' }, { h: 'Karyawan', r: (x) => x.rows.length + ' orang' }, { h: 'THR/KAK', r: (x) => [x.thr && 'THR', x.kak && 'KAK'].filter(Boolean).join(' · ') || '—' }, { h: 'Lampiran', r: (x) => x.files?.length || 0 }, { h: 'Status', r: (x) => <Badge>{x.status}</Badge> },
         { h: 'Action', r: (x) => <div className="row-act">
-          {x.note && <button className="icon-btn" title={'Catatan: ' + x.note} aria-label="Lihat catatan" onClick={() => setOpen(x.id)}><Icon name="inbox" size={18} /></button>}
+          {x.note && <button className="icon-btn" title={'Catatan: ' + x.note} aria-label="Lihat catatan" onClick={() => go('approval-remunerasi/' + x.id)}><Icon name="inbox" size={18} /></button>}
           <button className="icon-btn" title="Unduh Excel" aria-label="Unduh Excel" onClick={() => xls(x)}><Icon name="download" size={18} /></button>
-          <Btn kind="ghost" onClick={() => { setNote(''); setOpen(x.id) }}>Detail</Btn>
+          <Btn kind="ghost" onClick={() => go('approval-remunerasi/' + x.id)}>Detail</Btn>
           {x.status === 'Approved' && (disb(x) ? <Btn kind="ghost" onClick={() => go('disbursement/d-' + disb(x).id)}>{disb(x).status === 'Scheduled' ? 'Dijadwalkan' : 'Dibayar ✓'}</Btn> : <Btn kind="ghost" onClick={() => go('disbursement/create')}>Bayar gaji</Btn>)}</div> }]} /></Card>
-      <Modal wide open={!!r} title={r ? `${branch(r.branch)} · ${r.bulan}` : ''} onClose={() => setOpen(null)} footer={r && <>
-        <Btn kind="ghost" icon="download" onClick={() => xls(r)}>Download Excel</Btn>
-        {r.status === 'In Review' && <><Btn kind="ghost" icon="x" onClick={() => setRej(true)}>Reject</Btn><Btn icon="check" onClick={() => setYes(true)}>Accept</Btn></>}</>}>
-        {r && <>{r.files?.length > 0 && <div className="chips mb">{r.files.map((f) => <Badge key={f} t="neutral"><Icon name="doc" size={14} /> {f}</Badge>)}</div>}<RemunSummary remun={r} exportable={false} />{r.note && <Note>Catatan: {r.note}</Note>}</>}
-      </Modal>
-      <Modal open={yes} title="Konfirmasi" onClose={() => setYes(false)} footer={<><Btn kind="ghost" onClick={() => setYes(false)}>Batal</Btn><Btn onClick={() => { api.decideRemun(r.id, true); setYes(false); setOpen(null); toast('Disetujui. Dokumen & disbursement dibuat') }}>Yakin</Btn></>}><div className="center"><span className="q-ic">?</span><p>Anda akan menyetujui pengajuan remunerasi ini.<br />Anda yakin?</p></div></Modal>
-      <Modal open={rej} title="Notes" onClose={() => setRej(false)} footer={<Btn disabled={!note.trim()} onClick={() => { api.decideRemun(r.id, false, note.trim()); setRej(false); setOpen(null); setNote(''); toast('Pengajuan dikembalikan ke Branch') }}>Submit</Btn>}>
-        <Field label="Catatan penolakan" hint="Wajib diisi. Catatan ini dibaca Branch pengaju."><textarea rows={5} value={note} onChange={(e) => setNote(e.target.value)} /></Field>
-      </Modal>{t}
+      {t}
     </>
   )
 }

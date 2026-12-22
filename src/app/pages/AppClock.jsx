@@ -12,6 +12,10 @@ import { deviceClock, hhmm } from '../../services/deviceClock.js'
 import { useOutbox } from '../../services/outbox.js'
 import { haptic } from '../../services/haptics.js'
 import { Sticker } from '../../talent/components/Sticker.jsx'
+import { useStore } from '../../talent/services/store.js'
+import { ME } from '../../talent/services/session.js'
+import { faceOK, FACE_REAL } from '../../services/face.js'
+import { FaceEnroll } from '../../talent/components/FaceEnroll.jsx'
 
 const dot = (x) => String(x || '').replace(':', '.')
 const mins = (x) => { const [h, m] = String(x || '0:0').split(':').map(Number); return h * 60 + m }
@@ -35,6 +39,9 @@ export function AppClock({ kind, me, sh, onClose, onDone }) {
   const [step, setStep] = useState(1)
   const judul = kind === 'in' ? 'Absen masuk' : 'Absen pulang'
   const late = kind === 'in' ? telatMenit(hhmm(deviceClock.deviceNow()), sh) : 0
+  const st = useStore()
+  // Verifikasi wajah (17 Des): belum punya foto acuan yang disetujui HR → rekam wajah dulu
+  if (!faceOK(st, ME)) return <FaceEnroll me={me} onClose={onClose} app />
   if (step === 1) return appLayer(<Lokasi f={f} judul={judul} late={late} sh={sh} onClose={onClose} onNext={() => { haptic.tap(); setStep(2) }} />)
   return appLayer(f.foto ? <Cek f={f} kind={kind} judul={judul} late={late} sh={sh} onClose={onClose} /> : <Selfie f={f} judul={judul} me={me} onBack={() => setStep(1)} onClose={onClose} />)
 }
@@ -134,7 +141,7 @@ function Selfie({ f, judul, me, onBack, onClose }) {
         <p className="ac-tip"><b>Posisikan wajah</b><span>Pastikan wajah terlihat jelas di dalam oval</span></p>
         <button type="button" className="ac-shutter" disabled={cam.state !== 'ready'} onClick={shoot} aria-label="Ambil foto"><span /></button>
         <small className="ac-shutter-l">Ambil foto</small>
-        {cam.state !== 'ready' && web && <button type="button" className="ac-sample" onClick={() => f.setFoto(sampleSelfie(me.name))}>Kamera tidak bisa dipakai? Pakai foto contoh</button>}
+        {cam.state !== 'ready' && web && !FACE_REAL && <button type="button" className="ac-sample" onClick={() => f.setFoto(sampleSelfie(me.name))}>Kamera tidak bisa dipakai? Pakai foto contoh</button>}
       </div>
     </div>
   )
@@ -167,7 +174,7 @@ function Cek({ f, kind, judul, late, sh, onClose }) {
       </div>
       <footer className="ac-foot">
         {hint && <small>{hint}</small>}
-        <button type="button" className="btn btn-primary" disabled={!f.can} onClick={f.save}>{f.saving ? <><span className="ac-spin" aria-hidden="true" />Menyimpan…</> : `Konfirmasi ${kind === 'in' ? 'masuk' : 'pulang'}`}</button>
+        <button type="button" className="btn btn-primary" disabled={!f.can} onClick={f.save}>{f.saving ? <><span className="ac-spin" aria-hidden="true" />Mencocokkan wajah…</> : `Konfirmasi ${kind === 'in' ? 'masuk' : 'pulang'}`}</button>
       </footer>
     </div>
   )

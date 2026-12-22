@@ -68,6 +68,8 @@ export const server = {
       else { a.pulang = jam; a.fotoPulang = rec.foto; if (!a.masuk) a.status = 'Tidak clock in' }
       a['gps' + k] = rec.gps ? { lat: rec.gps.lat, lng: rec.gps.lng, acc: rec.gps.acc, demo: !!rec.gps.demo } : null
       a['kesehatan' + k] = rec.kesehatan || ''
+      a['wajah' + k] = rec.wajah || null
+      a['kantor' + k] = rec.kantor?.lat != null ? { nama: rec.kantor.nama, lat: rec.kantor.lat, lng: rec.kantor.lng, radius: rec.kantor.radius || 200 } : null // titik kantor yang berlaku saat absen
       a.mode = rec.mode
       a.sync = { ...(a.sync || {}), [rec.jenis]: { offline: j.offline, diterima: res.diterima, deviceJam: res.deviceJam, flags: j.flags, perluHR: j.perluHR, rid: rec.id } }
       if (j.perluHR) a.reviewHR = a.reviewHR === 'Disetujui' || a.reviewHR === 'Ditolak' ? a.reviewHR : 'Perlu persetujuan HR'

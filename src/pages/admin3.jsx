@@ -2,6 +2,7 @@
 import { curStep, empName, approverEmp, isHR } from '../services/approval.js'
 import React, { useEffect, useState } from 'react'
 import { useStore, api } from '../services/store.js'
+import { jarakAbsen } from '../services/attendance.js'
 import { drafts } from '../services/drafts.js'
 import { rupiah } from '../services/payroll.js'
 import { Btn, Card, Badge, Stat, Table, Modal, Field, Tabs, Toggle, useToast, Avatar, PageHead, Note, Icon, Empty } from '../components/ui.jsx'
@@ -155,10 +156,47 @@ function SyncCard({ a }) {
 }
 // Kolom Action Needed: Waiting (terlambat, belum ditinjau) · Done (sudah ditinjau) · No Action Needed
 const actionNeeded = (a) => (perluTinjau(a) ? 'Waiting' : a.verif ? 'Done' : 'No Action Needed')
+// Verifikasi Wajah (17 Des): HR menyetujui foto acuan wajah karyawan sebelum karyawan bisa absen
+function VerifWajah({ go, me }) {
+  const s = useStore(); const { emp, branch } = useLookup(); const [t, toast] = useToast()
+  const [tab, setTab] = useState('Menunggu'); const [rej, setRej] = useState(null); const [note, setNote] = useState(''); const [reset, setReset] = useState(null); const [lihat, setLihat] = useState(null)
+  const oleh = me?.name || 'Superadmin'
+  const all = Object.entries(s.faceRef || {}).map(([id, f]) => ({ id, ...f, e: emp(id) })).filter((x) => x.e?.name)
+  const rows = all.filter((x) => x.status === tab).sort((a, b) => String(b.diajukan).localeCompare(String(a.diajukan)))
+  const belum = s.employees.filter((e) => e.status !== 'Nonaktif' && !(s.faceRef || {})[e.id]).length
+  const foto = (x, sz = 56) => x.foto ? <button type="button" className="fw-thumb" style={{ width: sz, height: sz }} onClick={() => setLihat(x)} aria-label={'Perbesar foto ' + x.e.name}><img src={x.foto} alt="" /></button> : <Avatar name={x.e.name} size={sz} />
+  return (
+    <>
+      <Crumb items={[['Absensi', () => go('absensi')], ['Verifikasi Wajah']]} />
+      <PageHead title="Verifikasi Wajah" sub="Foto acuan wajah dari aplikasi. Karyawan baru bisa absen setelah fotonya disetujui; setiap absen, selfie dicocokkan dengan foto ini di HP." />
+      <Note>{belum} karyawan belum merekam wajah. Mereka diminta merekam wajah saat membuka absen pertama kali.</Note>
+      <Tabs tabs={['Menunggu', 'Disetujui', 'Ditolak'].map((k) => ({ v: k, l: `${k} (${all.filter((x) => x.status === k).length})` }))} value={tab} onChange={setTab} />
+      <Card pad={false}><Table rows={rows} empty={tab === 'Menunggu' ? 'Tidak ada foto wajah yang menunggu persetujuan.' : 'Belum ada data.'} cols={[
+        { h: 'Foto acuan', r: (x) => foto(x) },
+        { h: 'Karyawan', r: (x) => <div className="fw-who"><strong>{x.e.name}</strong><small className="muted">{x.e.role} · {branch(x.e.branch)}</small></div> },
+        { h: 'Diajukan', r: (x) => fmtDate(String(x.diajukan).slice(0, 10)) + ' · ' + String(x.diajukan).slice(11) },
+        { h: tab === 'Menunggu' ? 'Keputusan' : 'Diputuskan', r: (x) => tab === 'Menunggu'
+          ? <div className="row-act"><Btn kind="ghost" icon="x" onClick={() => { setNote(''); setRej(x) }}>Tolak</Btn><Btn icon="check" onClick={() => { api.faceDecide(x.id, true, oleh); toast(`Foto wajah ${x.e.name} disetujui`) }}>Setujui</Btn></div>
+          : <div className="fw-who"><span>{x.diputuskan ? fmtDate(String(x.diputuskan).slice(0, 10)) + ' · ' + String(x.diputuskan).slice(11) : '—'}</span><small className="muted">oleh {x.oleh || '—'}{x.catatan ? ` · ${x.catatan}` : ''}</small></div> },
+        ...(tab === 'Disetujui' ? [{ h: 'Aksi', r: (x) => <Btn kind="ghost" icon="refresh" onClick={() => setReset(x)}>Minta rekam ulang</Btn> }] : []),
+      ]} /></Card>
+      <Modal open={!!rej} title={`Tolak foto wajah ${rej?.e.name || ''}`} onClose={() => setRej(null)} footer={<><Btn kind="ghost" onClick={() => setRej(null)}>Batal</Btn><Btn disabled={!note.trim()} onClick={() => { api.faceDecide(rej.id, false, oleh, note.trim()); toast(`Foto wajah ${rej.e.name} ditolak`); setRej(null) }}>Tolak</Btn></>}>
+        <Field label="Alasan penolakan" hint="Wajib. Dibaca karyawan saat merekam ulang, mis. wajah tertutup atau foto gelap."><textarea rows={4} value={note} onChange={(e) => setNote(e.target.value)} /></Field>
+      </Modal>
+      <Modal open={!!reset} title="Minta rekam ulang?" onClose={() => setReset(null)} footer={<><Btn kind="ghost" onClick={() => setReset(null)}>Batal</Btn><Btn onClick={() => { api.faceReset(reset.id, oleh); toast(`${reset.e.name} diminta merekam ulang wajah`); setReset(null) }}>Ya, minta rekam ulang</Btn></>}>
+        <p style={{ margin: 0 }}>Foto acuan {reset?.e.name} dihapus. Ia harus merekam wajah lagi dan menunggu persetujuan HR sebelum bisa absen.</p>
+      </Modal>
+      <Modal open={!!lihat} title={lihat ? `Foto acuan · ${lihat.e.name}` : ''} onClose={() => setLihat(null)}>{lihat?.foto && <img src={lihat.foto} alt={'Foto acuan ' + lihat.e.name} className="fw-big" />}</Modal>
+      {t}
+    </>
+  )
+}
+
 export function Absensi({ sub, go, role, me }) {
   const s = useStore(); const { emp, branch } = useLookup(); const [t, toast] = useToast(); const [kor, setKor] = useState(null)
   const ex = useExport({ title: 'Absensi', rows: s.attendance, dateOf: (r) => r.tanggal, branchOf: (r) => emp(r.emp).branch,
     cols: [{ h: 'Karyawan', v: (r) => emp(r.emp).name }, { h: 'Branch', v: (r) => branch(emp(r.emp).branch) }, { h: 'Tanggal', v: (r) => fmtDate(r.tanggal) }, { h: 'Masuk', v: (r) => r.masuk }, { h: 'Pulang', v: (r) => r.pulang }, { h: 'Lokasi', v: (r) => r.lokasi }, { h: 'Status', v: (r) => r.status }, { h: 'Action Needed', v: actionNeeded }, { h: 'Hasil Approval', v: (r) => r.verif || '-' }] })
+  if (sub === 'wajah') return <VerifWajah go={go} me={me} />
   if (sub) {
     const a = s.attendance.find((x) => x.id === sub)
     if (!a) return <><Crumb items={[['Absensi', () => go('absensi')], ['Tidak ditemukan']]} /><Empty text="Data absensi tidak ditemukan." /></>
@@ -169,7 +207,13 @@ export function Absensi({ sub, go, role, me }) {
         <EmpHead e={e} status={a.verif || (perluTinjau(a) ? 'Waiting' : a.status)} />
         <div className="grid2">
           <Card title="Data kehadiran"><div className="bio-grid two"><Ro l="Tanggal" v={fmtDate(a.tanggal)} /><Ro l="Status" v={a.status} /><Ro l="Jam masuk" v={a.masuk} /><Ro l="Jam pulang" v={a.pulang} /><Ro l="Lokasi" v={a.lokasi} /><Ro l="Shift" v={e.shift} /><Ro l="Keterangan" v={a.ket || (a.status === 'Terlambat' ? 'Terlambat dari jam masuk shift' : 'Sesuai jadwal')} /></div></Card>
-          <Card title="Bukti absen"><div className="bukti">{a.fotoMasuk ? <img className="selfie-img" src={a.fotoMasuk} alt="Selfie clock in" /> : <div className="selfie-ph"><Icon name="camera" size={28} /><span>Foto selfie clock in</span></div>}{a.fotoPulang && <img className="selfie-img" src={a.fotoPulang} alt="Selfie clock out" />}<div className="selfie-ph"><Icon name="pin" size={28} /><span>Titik GPS · {a.lokasi}</span></div></div><p className="muted sm">Di aplikasi asli bagian ini menampilkan foto selfie dan peta lokasi saat absen.</p></Card>
+          <Card title="Bukti absen"><div className="bukti">{a.fotoMasuk ? <img className="selfie-img" src={a.fotoMasuk} alt="Selfie clock in" /> : <div className="selfie-ph"><Icon name="camera" size={28} /><span>Foto selfie clock in</span></div>}{a.fotoPulang && <img className="selfie-img" src={a.fotoPulang} alt="Selfie clock out" />}<div className="selfie-ph"><Icon name="pin" size={28} /><span>Titik GPS · {a.lokasi}</span></div></div>
+            <ul className="jarak-list" aria-label="Jarak absen dari titik kantor">{[['Masuk', a.masuk], ['Pulang', a.pulang]].map(([k, jam]) => { const j = jarakAbsen(s, a, e.branch, k); return (
+              <li key={k}><span className="jk-k">Clock {k === 'Masuk' ? 'in' : 'out'}{jam && jam !== '—' ? ` · ${jam}` : ''}</span>
+                {!j ? <span className="muted">Lokasi GPS tidak tercatat</span> : !j.kantor ? <span className="muted">{j.gps.lat}, {j.gps.lng} · titik kantor belum diatur</span>
+                  : <span className="jk-v"><b>{j.jarak.toLocaleString('id-ID')} m</b> dari {j.kantor} <Badge t={j.dalam ? 'ok' : 'warn'}>{j.dalam ? 'Dalam radius' : 'Di luar radius'}</Badge><small className="muted">radius {j.radius} m{j.gps.acc ? ` · akurasi GPS ±${j.gps.acc} m` : ''} · {j.gps.lat}, {j.gps.lng}</small></span>}</li>) })}</ul>
+            {(a.wajahMasuk || a.wajahPulang) && <p className="sm" style={{ margin: '4px 0' }}><Icon name="checkCircle" size={14} /> Wajah cocok dengan foto acuan{[['in', a.wajahMasuk], ['out', a.wajahPulang]].filter(([, w]) => w).map(([k, w]) => ` · clock ${k} ${Math.round((w.skor || 0) * 100)}%`).join('')}</p>}
+            <p className="muted sm">Jarak dihitung dari titik GPS saat absen ke titik kantor yang berlaku saat itu (Setup Absen Branch).</p></Card>
         </div>
         <SyncCard a={a} />
         {perluTinjau(a) && a.reviewHR === 'Perlu persetujuan HR' ? <Note>Absensi ini punya catatan dari server ({flagsOf(a).filter((f) => !/demo/.test(f)).join('; ') || 'lihat Data dari aplikasi'}). Setujui bila bisa diterima; Tolak bila tidak dihitung hadir.</Note> : perluTinjau(a) ? <Note>Absensi ini terlambat, jadi perlu ditinjau admin. Setujui bila alasannya bisa diterima; Tolak bila tetap dihitung terlambat.</Note> : <Note>Absensi ini tidak memerlukan persetujuan.</Note>}
@@ -180,7 +224,7 @@ export function Absensi({ sub, go, role, me }) {
   const rows = ex.filtered
   return (
     <>
-      <PageHead title="Absensi" sub="Data dari app & web (selfie + GPS). Input manual hanya untuk koreksi saat sistem error.">{(role === 'superadmin' || me?.perms?.includes('dashboard-absensi')) && <Btn kind="ghost" icon="chart" perm="r" onClick={() => go('dashboard-absensi')}>Dashboard Absensi</Btn>}{(role === 'superadmin' || me?.perms?.includes('potongan-absensi')) && <Btn kind="ghost" icon="wallet" perm="r" onClick={() => go('potongan-absensi')}>Potongan Absensi</Btn>}<Btn kind="ghost" icon="upload" onClick={() => setKor({ who: '', tanggal: '', masuk: '08:30', pulang: '17:30' })}>Koreksi manual</Btn></PageHead>
+      <PageHead title="Absensi" sub="Data dari app & web (selfie + GPS). Input manual hanya untuk koreksi saat sistem error."><Btn kind="ghost" icon="users" onClick={() => go('absensi/wajah')}>Verifikasi Wajah{Object.values(s.faceRef || {}).filter((f) => f.status === 'Menunggu').length ? ` (${Object.values(s.faceRef || {}).filter((f) => f.status === 'Menunggu').length})` : ''}</Btn>{(role === 'superadmin' || me?.perms?.includes('dashboard-absensi')) && <Btn kind="ghost" icon="chart" perm="r" onClick={() => go('dashboard-absensi')}>Dashboard Absensi</Btn>}{(role === 'superadmin' || me?.perms?.includes('potongan-absensi')) && <Btn kind="ghost" icon="wallet" perm="r" onClick={() => go('potongan-absensi')}>Potongan Absensi</Btn>}<Btn kind="ghost" icon="upload" onClick={() => setKor({ who: '', tanggal: '', masuk: '08:30', pulang: '17:30' })}>Koreksi manual</Btn></PageHead>
       {ex.bar}
       <div className="stats"><Stat label="Hadir" value={rows.filter((a) => a.status === 'Hadir').length} icon="checkCircle" /><Stat label="Terlambat" value={rows.filter((a) => a.status === 'Terlambat').length} icon="clock" /><Stat label="Cuti" value={rows.filter((a) => a.status === 'Cuti').length} icon="calendar" /><Stat label="Perlu ditinjau" value={rows.filter(perluTinjau).length} icon="eye" /></div>
       <Card pad={false}><Table center rows={rows} empty="Tidak ada data absensi untuk filter ini." cols={[{ h: 'Karyawan', r: (r) => <div className="who"><Avatar name={emp(r.emp).name} size={30} />{emp(r.emp).name}</div> }, { h: 'Tanggal', r: (r) => fmtDate(r.tanggal) }, { h: 'Masuk', k: 'masuk' }, { h: 'Pulang', k: 'pulang' }, { h: 'Lokasi', k: 'lokasi' }, { h: 'Status', r: (r) => <div className="row-act"><Badge>{r.status}</Badge>{isOffline(r) && <Badge t="warn">Offline</Badge>}{r.reviewHR === 'Perlu persetujuan HR' && !r.verif && <Badge t="bad">Cek HR</Badge>}</div> },

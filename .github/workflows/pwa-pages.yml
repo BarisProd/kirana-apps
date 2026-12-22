@@ -2,6 +2,7 @@
 # Aktifkan sekali: Settings › Pages › Build and deployment › Source: GitHub Actions.
 # Alamat: https://<akun>.github.io/<repo>/  (buka di HP → menu browser → "Instal aplikasi"/"Tambahkan ke Layar Utama")
 # Sekalian diterbitkan: portal Admin di …/<repo>/admin/ dan portal Public (Branch, Talent, Mitra) di …/<repo>/web/
+# Halaman legal: …/<repo>/legal/privasi.html, …/legal/syarat.html, …/legal/tentang.html (sumber src/content/*.md)
 # Firebase (opsional) dibaca dari Settings › Secrets and variables › Actions › Variables (lihat docs/FIREBASE.md).
 name: PWA (GitHub Pages)
 
@@ -42,6 +43,8 @@ jobs:
         run: |
           KIRANA_PORTAL=admin npx vite build --outDir dist-app/admin --emptyOutDir
           KIRANA_PORTAL=public npx vite build --outDir dist-app/web --emptyOutDir
+      - name: Halaman legal publik (URL kebijakan privasi untuk Google Play)
+        run: node scripts/legal-pages.mjs dist-app
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist-app

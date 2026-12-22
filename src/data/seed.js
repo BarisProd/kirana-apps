@@ -20,8 +20,12 @@ function riwayatPutri() {
     if (m < 11 && r === 0) { out.push({ emp: 'e5', tanggal: t, masuk: '—', pulang: '—', status: 'Alpha', lokasi: '—' }); continue }
     const telat = m === 9 ? r < 12 : r >= 16
     const mm = String((n * 13) % 50 + 2).padStart(2, '0')
-    out.push(telat ? { emp: 'e5', tanggal: t, masuk: '09:' + mm, pulang: '17:' + String(30 + (n % 25)), status: 'Terlambat', lokasi: n % 4 ? 'Kantor Jakarta' : 'WFA', verif: 'Approved' }
-      : { emp: 'e5', tanggal: t, masuk: '08:' + String(30 + (n % 28)).padStart(2, '0'), pulang: '17:' + String(31 + (n % 27)), status: 'Hadir', lokasi: n % 4 ? 'Kantor Jakarta' : 'WFA' })
+    // titik GPS contoh (17 Des): Kantor = sekitar titik PT Metra-Net (b1), WFA = ±3 km dari kantor
+    const kantor = n % 4; const gp = (k) => kantor ? { lat: +(-6.2454713 + ((n * 7 + k) % 11 - 5) * 0.00018).toFixed(6), lng: +(106.8444758 + ((n * 5 + k * 3) % 11 - 5) * 0.00018).toFixed(6), acc: 8 + (n % 12) } : { lat: +(-6.2454713 + 0.021 + k * 0.00005).toFixed(6), lng: +(106.8444758 + 0.014).toFixed(6), acc: 15 + (n % 20) }
+    const K = { nama: 'PT Metra-Net', lat: -6.2454713, lng: 106.8444758, radius: 200 } // saat itu Putri masih di Jakarta HQ
+    const geo = { gpsMasuk: gp(0), gpsPulang: gp(1), kantorMasuk: K, kantorPulang: K }
+    out.push(telat ? { emp: 'e5', tanggal: t, masuk: '09:' + mm, pulang: '17:' + String(30 + (n % 25)), status: 'Terlambat', lokasi: kantor ? 'Kantor Jakarta' : 'WFA', verif: 'Approved', ...geo }
+      : { emp: 'e5', tanggal: t, masuk: '08:' + String(30 + (n % 28)).padStart(2, '0'), pulang: '17:' + String(31 + (n % 27)), status: 'Hadir', lokasi: kantor ? 'Kantor Jakarta' : 'WFA', ...geo })
   }
   return out.reverse()
 }
@@ -245,8 +249,8 @@ const baseSeed = () => ({
   disbursements: [], // diisi otomatis dari remunerasi Approved (lihat seed() di bawah)
   payslips: [], // diisi otomatis dari disbursement yang Success (lihat seed() di bawah)
   attendance: [ // id diisi otomatis di bawah (ATT)
-    { emp: 'e5', tanggal: '2026-11-11', masuk: '08:52', pulang: '17:41', status: 'Hadir', lokasi: 'Kantor Jakarta' },
-    { emp: 'e5', tanggal: '2026-11-10', masuk: '09:14', pulang: '17:30', status: 'Terlambat', lokasi: 'Kantor Jakarta' },
+    { emp: 'e5', tanggal: '2026-11-11', masuk: '08:52', pulang: '17:41', status: 'Hadir', lokasi: 'Kantor Jakarta', gpsMasuk: { lat: -6.245581, lng: 106.844602, acc: 9 }, gpsPulang: { lat: -6.245398, lng: 106.844711, acc: 12 }, kantorMasuk: { nama: 'PT Metra-Net', lat: -6.2454713, lng: 106.8444758, radius: 200 }, kantorPulang: { nama: 'PT Metra-Net', lat: -6.2454713, lng: 106.8444758, radius: 200 } },
+    { emp: 'e5', tanggal: '2026-11-10', masuk: '09:14', pulang: '17:30', status: 'Terlambat', lokasi: 'Kantor Jakarta', gpsMasuk: { lat: -6.246932, lng: 106.845998, acc: 21 }, gpsPulang: { lat: -6.245501, lng: 106.844420, acc: 10 }, kantorMasuk: { nama: 'PT Metra-Net', lat: -6.2454713, lng: 106.8444758, radius: 200 }, kantorPulang: { nama: 'PT Metra-Net', lat: -6.2454713, lng: 106.8444758, radius: 200 } },
     { emp: 'e0', tanggal: '2026-11-11', masuk: '08:40', pulang: '17:35', status: 'Hadir', lokasi: 'WFA' },
     { emp: 'e1', tanggal: '2026-11-11', masuk: '—', pulang: '—', status: 'Cuti', lokasi: '—' },
     { emp: 'e3', tanggal: '2026-11-04', masuk: '—', pulang: '—', status: 'Alpha', lokasi: '—' },
@@ -443,6 +447,8 @@ const baseSeed = () => ({
   absenSetup: Object.fromEntries([['b1', 'PT Metra-Net', -6.2454713, 106.8444758, 'PT Metra-Net (titik dari Google Maps, 9 Des 2026 · alamat lengkap bisa disunting admin)'], ['b2', 'PT. Metranet Bandung', -6.9147, 107.6098, 'Jl. Asia Afrika No. 8, Sumur Bandung, Kota Bandung (titik contoh · atur di Setup Absen)'], ['b3', 'PT. Metranet Palangkaraya', -2.2096, 113.9139, 'Palangka Raya, Kalimantan Tengah (titik sementara di pusat kota · atur di Setup Absen)']].map(([b, nama, lat, lng, alamat]) => [b, {
     // 9 Des: semua karyawan wajib absen dalam 200 m dari titik kantor (WFA dimatikan; admin bisa menyalakan lagi per Branch)
     mode: { WFO: true, WFA: false },
+    // 17 Des (Noona): absen offline aktif default di semua Branch, batas kirim 72 jam
+    offline: { aktif: true, batasJam: 72 },
     lokasi: [{ id: b + 'l1', nama, aktif: true, lat, lng, alamat, radius: 200 }],
     shifts: [{ id: b + 's1', nama: 'Shift 1', aktif: true, masukDari: '08:30', masukSampai: '09:00', pulangDari: '17:00', pulangSampai: '17:59' }, { id: b + 's2', nama: 'Shift 2', aktif: b === 'b1', masukDari: '10:00', masukSampai: '10:30', pulangDari: '18:30', pulangSampai: '18:59' }],
     kesehatan: [{ id: b + 'h1', nama: 'Sehat', aktif: true }, { id: b + 'h2', nama: 'Sakit', aktif: true }, { id: b + 'h3', nama: 'Kurang Fit', aktif: true }],
@@ -458,6 +464,12 @@ const baseSeed = () => ({
     { id: 'sv1', judul: 'Survei kepuasan karyawan 2026', deskripsi: 'Isi 5 menit, hasilnya dipakai untuk perbaikan', ikon: 'star', link: 'https://docs.google.com/forms', dibuat: '2026-12-01' },
     { id: 'sv2', judul: 'Voting tema gathering akhir tahun', deskripsi: 'Pilih tema favoritmu sebelum 20 Desember', ikon: 'megaphone', link: 'https://docs.google.com/forms', dibuat: '2026-12-08' },
   ],
+  // Verifikasi wajah absen (17 Des): foto acuan disetujui HR. Contoh: Fina (e19) belum rekam wajah, Agiet (e22) menunggu HR.
+  // foto '' = data contoh tanpa gambar. Mesin wajah asli (v1.3.37) butuh gambar, jadi akun ini diminta rekam wajah dulu (lalu disetujui HR).
+  faceRef: Object.fromEntries([
+    ...['e0', 'e1', 'e2', 'e3', 'e4', 'e5', 'e6', 'e7', 'e18', 'e20', 'e21', 'e23', 'e24', 'e25'].map((id) => [id, { foto: '', status: 'Disetujui', diajukan: '2026-12-01 08:12', diputuskan: '2026-12-01 10:05', oleh: 'Rani Hapsari', catatan: '' }]),
+    ['e22', { foto: '', status: 'Menunggu', diajukan: '2026-12-16 08:41', diputuskan: '', oleh: '', catatan: '' }],
+  ]),
   approvalHR: { nama: '' }, // nama HR di approval line (kosong = pemegang jabatan Human Capital di Organisasi)
   approvalLine: [
     { modul: 'Cuti', aktif: true, level: ['Atasan langsung', 'HR'] },
